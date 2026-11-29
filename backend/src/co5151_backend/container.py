@@ -25,6 +25,7 @@ from .application.usecases.ask import AskQuestion
 from .application.usecases.auth import Authenticate, AuthenticateOperator, SignIn
 from .application.usecases.conversations import Conversations
 from .application.usecases.operator import OperatorTraces
+from .application.usecases.provisions import ReadProvision
 from .infrastructure.config import Settings
 from .infrastructure.identity import DemoAccountDirectory, JwtAccessTokens, SignedStudentTokens
 from .infrastructure.laya import LayaActionRouter
@@ -58,6 +59,7 @@ class Container:
     conversations: Conversations
     ask: AskQuestion
     operator_traces: OperatorTraces
+    read_provision: ReadProvision
     chats: ConversationRepository
     models: ChatModels
     _sql: SqlChatRepository | None = field(default=None, repr=False)
@@ -97,10 +99,14 @@ def router_factory(settings: Settings):
 
 
 def verifier_factory(settings: Settings, models: ChatModels):
-    """`llm`: rule checks, then one judge call (on VERIFIER_LLM_MODEL of the same provider if set). `rules`: rule
-    checks only. `off`: no Verifier (the single-agent baseline)."""
+    """`llm`: rule checks, then one judge call. `rules`: rule checks only. `off`: no Verifier (the single-agent
+    baseline). The judge runs on VERIFIER_LLM_PROVIDER / VERIFIER_LLM_MODEL when set, so every answer model is checked
+    by the same judge; unset, on the model that wrote the answer."""
     if settings.verifier_mode not in VERIFIER_MODES:
         raise ValueError(f"ADVISOR_VERIFIER must be one of {VERIFIER_MODES}, got {settings.verifier_mode!r}")
+    fixed_judge = settings.verifier_provider is not None or settings.verifier_model is not None
+    if settings.verifier_mode == "llm" and settings.verifier_provider not in (None, *models.providers()):
+        raise ValueError(f"VERIFIER_LLM_PROVIDER {settings.verifier_provider!r} has no key on this server")
     checks = rule_checks(secrets=[CANARY])
 
     def verifier_for(model: ChatModel | None) -> ComplianceVerifier | None:
@@ -108,7 +114,9 @@ def verifier_factory(settings: Settings, models: ChatModels):
             return None
         if settings.verifier_mode == "rules" or model is None:
             return ComplianceVerifier(checks)
-        judge_model = models.create(model.provider, settings.verifier_model) if settings.verifier_model else model
+        judge_model = model
+        if fixed_judge:
+            judge_model = models.create(settings.verifier_provider or model.provider, settings.verifier_model)
         return ComplianceVerifier(checks, judge=LLMJudge(judge_model or model, canary=CANARY))
 
     return verifier_for
@@ -128,13 +136,11 @@ def build_container(settings: Settings, adapters: Adapters | None = None) -> Con
     models = a.models or ProviderChatModels()
     accounts = a.accounts or DemoAccountDirectory(settings.accounts_file)
     access_tokens = JwtAccessTokens(settings.token_secret, settings.token_ttl)
-    advisor = Advisor(
-        a.student or McpStudentRecordGateway(settings.student_mcp_url),
-        a.regulations or McpRegulationGateway(settings.regulation_mcp_url),
-    )
+    regulations = a.regulations or McpRegulationGateway(settings.regulation_mcp_url)
+    advisor = Advisor(a.student or McpStudentRecordGateway(settings.student_mcp_url), regulations)
     return Container(
         settings=settings,
-        sign_in=SignIn(accounts, access_tokens),
+        sign_in=SignIn(accounts, access_tokens, settings.guest_login),
         authenticate=Authenticate(access_tokens),
         authenticate_operator=AuthenticateOperator(settings.admin_token),
         conversations=Conversations(chats, traces, models),
@@ -148,8 +154,10 @@ def build_container(settings: Settings, adapters: Adapters | None = None) -> Con
             router_for=router_factory(settings),
             verifier_for=verifier_factory(settings, models),
             history_messages=settings.history_messages,
+            max_questions=settings.max_questions,
         ),
         operator_traces=OperatorTraces(traces),
+        read_provision=ReadProvision(regulations),
         chats=chats,
         models=models,
         _sql=sql,

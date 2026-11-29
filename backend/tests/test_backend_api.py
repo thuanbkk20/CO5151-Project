@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from co5151_backend.api.app import create_app
 from co5151_backend.container import Adapters, build_container
 from co5151_backend.infrastructure.config import Settings
+from co5151_contracts import ErrorCode
 
 SETTINGS = Settings(token_secret=b"api-test-secret-at-least-32-bytes", student_token_secret=b"s", database_url=None,
                     planner_mode="rule", verifier_mode="rules")  # fmt: skip
@@ -42,7 +43,11 @@ def test_health_and_auth(client):
 
 def test_conversation_lifecycle(client):
     auth = login(client)
-    assert client.get("/llm/providers", headers=auth).json() == {"providers": ["fake"], "default": "fake"}
+    assert client.get("/llm/providers", headers=auth).json() == {
+        "providers": ["fake"],
+        "default": "fake",
+        "models": {"fake": []},
+    }
     res = client.post("/conversations", json={"id": CONV, "settings": {"provider": "fake"}}, headers=auth)
     assert res.status_code == 201 and res.json()["settings"] == {"provider": "fake", "model": None}
     assert client.post("/conversations", json={"settings": {"provider": "openai"}}, headers=auth).status_code == 422
@@ -61,6 +66,7 @@ def test_conversation_lifecycle(client):
 
     detail = client.get(f"/conversations/{CONV}", headers=auth).json()
     assert [m["role"] for m in detail["messages"]] == ["user", "assistant"] and detail["title"] == GRADUATION
+    assert detail["questions_left"] == 9 and answer["questions_left"] == 9
     answer_id = detail["messages"][1]["id"]
     assert client.put(f"/messages/{answer_id}/feedback", json={"value": 1}, headers=auth).status_code == 204
     assert client.put(f"/messages/{answer_id}/feedback", json={"value": 3}, headers=auth).status_code == 422
@@ -136,3 +142,20 @@ def test_admin_api_reads_every_users_traces_with_the_admin_token_only():
 
 def test_admin_api_does_not_exist_without_a_token(client):
     assert client.get("/admin/traces", headers={"Authorization": "Bearer anything"}).status_code == 404
+
+
+def test_any_signed_in_caller_reads_a_cited_provision(client):
+    assert client.get("/provisions/QD2933-2021-CL5.5").status_code == 401
+    for user in ("sv001", "khach"):
+        body = client.get("/provisions/QD2933-2021-CL5.5", headers=login(client, user)).json()
+        assert body == {"id": "QD2933-2021-CL5.5", "title": "Khoản 5.5", "source": "HCMUT_QD2933_2021.pdf",
+                        "pages": [7, 8], "text": "5.5 Đăng ký các học phần tốt nghiệp", "verified": False,
+                        "note": None}  # fmt: skip
+    assert client.get("/provisions/KHONG-CO", headers=login(client)).status_code == 404
+
+
+def test_provision_when_the_regulation_server_is_down():
+    adapters = Adapters(student=Student(), regulations=Regulations(fail=ErrorCode.INTERNAL), models=Models(None))
+    with TestClient(create_app(build_container(SETTINGS, adapters))) as c:
+        res = c.get("/provisions/QD2933-2021-CL5.5", headers=login(c))
+    assert res.status_code == 503 and res.json() == {"detail": "regulation service unavailable"}

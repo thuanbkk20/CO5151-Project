@@ -151,8 +151,12 @@ class ChatModels(Protocol):
 
     def default_provider(self) -> str: ...
 
+    def models(self, provider: str) -> list[str]:
+        """The models users may pick for that provider, the default first; empty for an unknown provider."""
+
     def create(self, provider: str | None, model: str | None) -> ChatModel | None:
-        """None when that provider has no key; raises InvalidRequest for an unknown provider."""
+        """None when that provider has no key; raises InvalidRequest for an unknown provider. Any model name works:
+        the list only limits what users pick (server settings such as VERIFIER_LLM_MODEL are not limited)."""
 
 
 class ActionRouter(Protocol):
@@ -160,8 +164,12 @@ class ActionRouter(Protocol):
 
     name: str
 
-    async def route(self, question: str, state: dict[str, bool], choices: list[Action]) -> "Routed":
-        """Never raises: a failed call comes back with `action=None` and `error` set."""
+    async def route(
+        self, question: str, state: dict[str, bool], choices: list[Action], history: Sequence["ChatTurn"] = ()
+    ) -> "Routed":
+        """Never raises: a failed call comes back with `action=None` and `error` set. A router that reads the
+        conversation (`history`) may also rewrite the question (`standalone_question`, `regulation_query`) and word
+        a clarifying question; one that does not leaves them None."""
 
 
 @dataclass(frozen=True)
@@ -170,6 +178,9 @@ class Routed:
     input_tokens: int = 0
     output_tokens: int = 0
     error: str | None = None
+    standalone_question: str | None = None  # the question with what it refers to filled in from the conversation
+    regulation_query: str | None = None  # a short search phrase for the regulations
+    clarify_question: str | None = None  # with CLARIFY: what to ask the student
 
 
 # Streaming -----------------------------------------------------------------------------------------------------

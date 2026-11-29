@@ -1,51 +1,27 @@
 # Việc còn lại đến bảo vệ final (G3)
 
-Cập nhật: 2026-11-14. Nguồn: kế hoạch slide D2 (slide 19), `docs/eval/d2-notes.md`, mail thầy 31/10 và 4/11.
+Cập nhật 2026-11-28. Code (harness đánh giá, RAG graph, cải thiện Advisor/Verifier, threat model
+v2) đã xong; lịch sử nằm trong git.
 
-## Mốc
+**Mốc** (mail thầy 24/11):
 
-- 18/11 (W47): buổi tổng kết, có điểm danh.
-- W50: thuyết trình final (G3 ở buổi 1, giờ học thường lệ).
-- 11/12: nộp bản cuối (cần xác nhận).
+- **06/12 (CN) 23:59**: nộp báo cáo PDF 6–8 trang, slide PDF, bảng phản hồi góp ý D2, bảng đóng góp + AI-use, link repo
+  (tag `final` + commit hash), dữ liệu, kết quả/logs, video demo dự phòng. Mỗi thành viên tự gửi đánh giá nội bộ.
+- **09/12 (T4) 19:00–19:30, B4-305**: 20 phút trình bày + demo, 10 phút hỏi đáp.
+- Điểm: 60% báo cáo + 20% code/tái lập + 20% trình bày, demo, bảo vệ.
 
-## Task
+| Việc | Ghi chú |
+|---|---|
+| Duyệt khoản quy chế mong đợi của 20 hội thoại | Soạn file duyệt (nguyên văn khoản + trang PDF), đối chiếu PDF, đánh dấu đúng/sai. Chưa duyệt thì không chấm trích dẫn |
+| Chạy eval cuối: hệ thống đầy đủ, 3 baseline, 3 ô ablation, bộ injection; 3 seed | Tốn tiền key. Lệnh trong [eval/README.md](../eval/README.md); ước tính khoảng $1.5 mỗi cấu hình với `gpt-4.1-mini` (đoán) |
+| Chấm tay một mẫu lượt, tính độ khớp với máy chấm | |
+| Không lưu kết quả Student Record trong `trace_spans`; báo cáo ghi rõ lịch sử chat vẫn lưu câu trả lời | Lệch cam kết D1 (threat model A6) |
+| Báo cáo (có Ethics, Limitations, reproducibility), slide, video demo, bảng phản hồi D2, bảng đóng góp + AI-use, tag `final` | Bảng phản hồi cần góp ý của thầy buổi 28/10; đọc rubric 11 tiêu chí (PDF mail 24/11) |
 
-### 1. Xác minh đáp án và trích dẫn (Đức)
-- [ ] Đối chiếu trích dẫn của 24 task với văn bản quy chế
-- [ ] Sửa đáp án O01
-- [ ] Viết `reference_answer` cho B01, B04, B05, B06
+**Ghi chú cho báo cáo:**
 
-### 2. Truy xuất quy chế
-- [ ] Lọc theo khóa / CTĐT
-- [ ] Loại phụ lục không liên quan
-- [ ] Nhận các cách hỏi khác (vd. "ra trường")
-
-### 3. Advisor
-- [ ] Đưa học kỳ cảnh báo vào Evidence (Phương, Kiên)
-- [ ] Không tra được quy chế thì hỏi lại hoặc trả lời phần dựa trên hồ sơ, thay vì từ chối
-- [ ] Truyền seed
-- [x] Bộ nhớ theo người dùng (Phương)
-
-### 4. Verifier (Kiên, Đức)
-- [x] Verifier v1
-- [ ] Đo trên bộ 24 task
-
-### 5. Bộ đánh giá
-- [ ] Sửa mẫu cấm và bộ phân loại kết cục, test hai chiều
-- [ ] Lệnh chấm lại từ `results.jsonl`, không gọi lại LLM
-- [ ] Mở rộng lên 40 task (Thuấn, Kiên)
-- [ ] Đo tỉ lệ khớp giữa bộ chấm và nhãn người
-- [ ] Chạy prompt injection end-to-end
-
-### 6. Baseline và ablation
-- [ ] Baseline LLM: Zero-shot, Naive RAG, Single Agent không Verifier (Thuấn, Kiên)
-- [ ] Ablation (cả nhóm)
-- [ ] Chạy đánh giá cuối: 3 seed, chi phí, độ trễ
-
-### 7. Nộp và thuyết trình
-- [ ] Cập nhật threat model theo kiến trúc mới
-- [ ] Demo đầu cuối và video
-- [ ] Báo cáo cuối
-- [ ] Chốt commit, gắn tag final
-- [ ] Bản kê đóng góp
-- [ ] Slide thuyết trình W50
+- Số truy xuất của RAG graph lạc quan: khái niệm được viết khi đã thấy câu hỏi test
+  ([mcp/regulation-graph](../mcp/regulation-graph/README.md)).
+- Chạy không LLM thì ca injection gián tiếp PI05, PI14 trượt: câu trả lời mẫu (dự phòng khi LLM lỗi) trích nguyên văn
+  quy chế ([threat-model.md](design/threat-model.md) mục 6).
+- Số liệu báo cáo dùng bộ hội thoại; `tasks.json` (24 câu đơn của D2) chỉ còn cho console và test.

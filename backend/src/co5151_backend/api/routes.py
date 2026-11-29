@@ -58,8 +58,8 @@ def me(caller: Caller) -> s.UserOut:
 
 @router.get("/llm/providers", tags=["chat"])
 def llm_providers(c: Deps, _caller: Caller) -> s.LLMChoicesOut:
-    providers, default = c.conversations.llm_choices()
-    return s.LLMChoicesOut(providers=providers, default=default)
+    providers, default, models = c.conversations.llm_choices()
+    return s.LLMChoicesOut(providers=providers, default=default, models=models)
 
 
 @router.get("/conversations", tags=["conversations"])
@@ -82,7 +82,8 @@ async def start_conversation(body: s.ConversationIn, c: Deps, caller: Caller) ->
 
 @router.get("/conversations/{conversation_id}", tags=["conversations"])
 async def get_conversation(conversation_id: str, c: Deps, caller: Caller) -> s.ConversationDetailOut:
-    return s.ConversationDetailOut.of(await c.conversations.get(caller, conversation_id))
+    conversation = await c.conversations.get(caller, conversation_id)
+    return s.ConversationDetailOut.of(conversation, c.ask.questions_left(conversation))
 
 
 @router.patch("/conversations/{conversation_id}", tags=["conversations"])
@@ -155,6 +156,12 @@ async def set_feedback(message_id: str, body: s.FeedbackIn, c: Deps, caller: Cal
 async def delete_feedback(message_id: str, c: Deps, caller: Caller) -> Response:
     await c.conversations.set_feedback(caller, message_id, None)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/provisions/{provision_id}", tags=["chat"])
+async def get_provision(provision_id: str, c: Deps, _caller: Caller) -> s.ProvisionOut:
+    """A provision cited by an answer (`trace.citations`), from the Regulation MCP."""
+    return s.ProvisionOut.of(await c.read_provision.execute(provision_id))
 
 
 @router.get("/traces/{trace_id}", tags=["chat"])

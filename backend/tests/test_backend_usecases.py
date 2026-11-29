@@ -1,16 +1,53 @@
+import json
+
 import pytest
-from backend_fakes import GRADUATION, PASS, REFUSE, REVISE, UNVERIFIED, App, ScriptedVerifier, Student
+from backend_fakes import (
+    GRADUATION,
+    PASS,
+    REFUSE,
+    REVISE,
+    UNVERIFIED,
+    App,
+    Model,
+    Regulations,
+    ScriptedVerifier,
+    Student,
+    verdict,
+)
 
 from co5151_backend.application.agents.advisor import prompts
+from co5151_backend.application.agents.advisor.planner import LLMActionRouter
 from co5151_backend.application.usecases.ask import MAX_VERIFIER_ROUNDS
-from co5151_backend.application.usecases.auth import AuthenticateOperator
+from co5151_backend.application.usecases.auth import AuthenticateOperator, SignIn
 from co5151_backend.application.usecases.operator import OperatorTraces
+from co5151_backend.application.usecases.provisions import ReadProvision, provision_of
 from co5151_backend.domain.conversation import ChatSettings, Feedback, MessageRole
-from co5151_backend.domain.errors import AnswerFailed, InvalidCredentials, InvalidRequest, NotFound, Unauthenticated
+from co5151_backend.domain.errors import (
+    AnswerFailed,
+    InvalidCredentials,
+    InvalidRequest,
+    NotFound,
+    Unauthenticated,
+    Unavailable,
+)
 from co5151_backend.domain.principal import Role
 from co5151_backend.domain.trace import Outcome
+from co5151_backend.infrastructure.identity import DemoAccountDirectory
+from co5151_contracts import ErrorCode, IssueCode, VerdictStatus, ok
 
 pytestmark = pytest.mark.anyio
+
+
+class Script(Model):
+    """A router model that replies the same JSON every time."""
+
+    def __init__(self, reply):
+        super().__init__()
+        self.reply = reply
+
+    async def complete(self, prompt, **kw):
+        self.replies.append(self.reply)
+        return await super().complete(prompt, **kw)
 
 
 async def started(app: App, username: str = "sv001"):
@@ -41,6 +78,24 @@ async def test_passed_draft_is_sent_and_everything_is_saved():
     assert (await app.conversations.trace(principal, trace.trace_id)).answer_message_id == answer.message.id
 
 
+async def test_questions_are_limited_per_conversation_without_an_llm_call():
+    app = App("Một", "Hai", "Ba", max_questions=3)
+    principal, conv = await started(app)
+    answers = [await app.ask.execute(principal, conv.id, f"Em đã tích lũy bao nhiêu tín chỉ? ({i})") for i in range(4)]
+    assert [a.questions_left for a in answers] == [2, 1, 0, 0]
+    assert answers[0].message.content == "Một\n\n(Hội thoại này còn 2 câu hỏi.)"
+    assert answers[2].message.content.startswith("Ba\n\n(Đây là câu hỏi cuối")
+    limited = answers[3]
+    assert limited.message.content == prompts.limit_reached(3) and "đủ 3 câu hỏi" in limited.message.content
+    assert (limited.trace.outcome, limited.trace.steps, limited.trace.usage.total) == (Outcome.LIMIT, ["LIMIT"], 0)
+    assert len(app.model.calls) == 3 and await app.traces.get(limited.trace.trace_id, principal.user_id)
+    saved = await app.conversations.get(principal, conv.id)
+    assert len(saved.messages) == 8 and app.ask.questions_left(saved) == 0
+    assert prompts.limit_reached(10) == prompts.LIMIT_REACHED
+    _, other = await started(app)  # a new conversation starts again from 3
+    assert app.ask.questions_left(await app.conversations.get(principal, other.id)) == 3
+
+
 async def test_history_comes_from_the_store_and_the_student_token_is_fresh():
     app = App("Lần 1", "Lần 2")
     principal, conv = await started(app)
@@ -66,6 +121,62 @@ async def test_verifier_sees_only_the_evidence_the_draft_was_written_from():
     assert "student_id" not in request.model_dump_json()
 
 
+async def test_the_verifier_judges_the_standalone_question_of_a_follow_up():
+    app = App("Lần 1", "Bạn còn thiếu 15 tín chỉ.", verifier=ScriptedVerifier(PASS, PASS))
+    standalone = "Em còn thiếu bao nhiêu tín chỉ để tốt nghiệp?"
+    app.ask._router_for = lambda model: LLMActionRouter(
+        Script(
+            json.dumps(
+                {"action": "RESPOND", "standalone_question": standalone, "regulation_query": "", "clarify_question": ""}
+            )
+        )
+    )
+    principal, conv = await started(app)
+    await app.ask.execute(principal, conv.id, GRADUATION)
+    await app.ask.execute(principal, conv.id, "Cái đó em còn thiếu mấy tín chỉ?")
+    assert app.verifier.requests[0].question == GRADUATION and app.verifier.requests[1].question == standalone
+    assert "Câu hỏi đầy đủ (đã điền ngữ cảnh từ hội thoại): " + standalone in app.model.calls[1]["prompt"]
+
+
+class Growing(Regulations):
+    """The first search finds REGULATION; a wider one also finds two more provisions."""
+
+    def __init__(self):
+        super().__init__()
+        self.searches = []
+
+    async def call(self, tool, args):
+        res = await super().call(tool, args)
+        if tool != "search_regulations":
+            return res
+        self.searches.append(args)
+        more = [{"id": f"x{i}", "evidence": {"provision_id": f"QD2933-2021-CL10.{i}", "source_text": "Điều kiện"}}
+                for i in (1, 2)]  # fmt: skip
+        return res if len(self.searches) == 1 else ok({"results": res.data["results"] + more})
+
+
+async def test_ungrounded_claim_searches_the_regulations_again_before_the_rewrite():
+    regs = Growing()
+    app = App("Nháp", "Bản sửa.", verifier=ScriptedVerifier(REVISE, PASS), regulations=regs)
+    principal, conv = await started(app)
+    answer = await app.ask.execute(principal, conv.id, GRADUATION)
+    assert [s["top_k"] for s in regs.searches] == [3, 5] and regs.searches[1]["context"] == {"cohort": 2023}
+    assert answer.trace.steps == ["SUMMARY", "REGULATIONS", "RESPOND", "VERIFY_REVISE", "SEARCH_AGAIN", "VERIFY_PASS"]
+    assert answer.trace.citations == ["QD2933-2021-CL5.5", "QD2933-2021-CL10.1", "QD2933-2021-CL10.2"]
+    assert "[QD2933-2021-CL10.2]" in app.model.calls[1]["prompt"]  # the rewrite reads the new provisions
+    assert [r.id for r in app.verifier.requests[1].regulations][-1] == "QD2933-2021-CL10.2"
+    assert len(app.model.calls) == 2  # no LLM call to search again
+
+
+async def test_a_record_mismatch_is_rewritten_without_searching_again():
+    regs = Growing()
+    mismatch = verdict(VerdictStatus.REVISE, IssueCode.FACT_MISMATCH, "Sai số tín chỉ.")
+    app = App("Nháp", "Bản sửa.", verifier=ScriptedVerifier(mismatch, PASS), regulations=regs)
+    principal, conv = await started(app)
+    answer = await app.ask.execute(principal, conv.id, GRADUATION)
+    assert len(regs.searches) == 1 and "SEARCH_AGAIN" not in answer.trace.steps
+
+
 async def test_revise_rewrites_once_with_the_issues():
     app = App("Bạn đủ điều kiện vì đạt 105 tín chỉ.", "Bản sửa.", verifier=ScriptedVerifier(REVISE, PASS))
     principal, conv = await started(app)
@@ -82,9 +193,9 @@ async def test_spans_show_what_each_node_received_and_returned():
     assert [(s.node, s.name) for s in spans] == [
         ("planner", "rules"), ("student_record", "get_my_academic_summary"), ("planner", "rules"),
         ("regulation", "search_regulations"), ("planner", "rules"), ("writer", "draft"), ("verifier", "round 1"),
-        ("writer", "rewrite"), ("verifier", "round 2"),
+        ("regulation", "search_regulations"), ("writer", "rewrite"), ("verifier", "round 2"),
     ]  # fmt: skip
-    planner, student, _, regulation, _, draft, verify, rewrite, _ = spans
+    planner, student, _, regulation, _, draft, verify, _, rewrite, _ = spans
     assert planner.output == {"action": "SUMMARY", "by": "rule", "error": None}
     assert student.output["data"]["credits_earned"] == 113 and student.input["token"] == "(ẩn)"
     assert regulation.input["args"]["query"] == GRADUATION
@@ -110,8 +221,8 @@ async def test_a_rewrite_that_still_fails_is_refused_without_a_third_llm_call():
 
 
 async def test_refuse_and_unverified_verdicts_are_strict_refusals():
-    for verdict, text in [(REFUSE, prompts.REFUSAL_UNGROUNDED), (UNVERIFIED, prompts.REFUSAL_UNVERIFIED)]:
-        app = App("Nháp", verifier=ScriptedVerifier(verdict))
+    for refused, text in [(REFUSE, prompts.REFUSAL_UNGROUNDED), (UNVERIFIED, prompts.REFUSAL_UNVERIFIED)]:
+        app = App("Nháp", verifier=ScriptedVerifier(refused))
         principal, conv = await started(app)
         answer = await app.ask.execute(principal, conv.id, GRADUATION)
         assert answer.message.content == text and len(app.model.calls) == 1
@@ -193,6 +304,15 @@ def test_sign_in():
     assert app.authenticate.execute(first.access_token) == first.principal
 
 
+def test_guest_sign_in_can_be_turned_off():
+    app = App()
+    closed = SignIn(DemoAccountDirectory(), app.tokens, guest_login=False)
+    for password in ("", "demo"):
+        with pytest.raises(InvalidCredentials):
+            closed.execute("khach", password)
+    assert closed.execute("sv001", "demo").principal.user_id == "sv001"
+
+
 def test_operator_token_is_checked_and_the_admin_api_is_off_without_one():
     operator = AuthenticateOperator("admin-token")
     operator.execute("admin-token")
@@ -204,7 +324,7 @@ def test_operator_token_is_checked_and_the_admin_api_is_off_without_one():
 
 
 async def test_conversation_settings_feedback_and_ids_are_checked():
-    app = App("x")
+    app = App("x", "x")
     principal, conv = await started(app)
     with pytest.raises(InvalidRequest):
         await app.conversations.start(principal, settings=ChatSettings("openai"))
@@ -222,6 +342,41 @@ async def test_conversation_settings_feedback_and_ids_are_checked():
         await app.conversations.set_feedback(principal, "missing", Feedback(1))
     page = await app.conversations.list_page(principal, limit=500)
     assert [c.id for c in page.items] == [conv.id]
+    app.models.allowed = ["a", "b"]
+    assert app.conversations.llm_choices() == (["fake"], "fake", {"fake": ["a", "b"]})
+    with pytest.raises(InvalidRequest):
+        await app.conversations.update(principal, conv.id, settings=ChatSettings("fake", "c"))
+    with pytest.raises(InvalidRequest):
+        await app.conversations.update(principal, conv.id, settings=ChatSettings(None, "c"))
+    assert (await app.conversations.update(principal, conv.id, settings=ChatSettings(None, "b"))).settings.model == "b"
+    app.models.allowed = ["a"]  # "b" retired: the conversation answers with the default model
+    await app.ask.execute(principal, conv.id, GRADUATION)
+    assert app.models.created[-1] == (None, None)
     await app.conversations.delete(principal, conv.id)
     with pytest.raises(NotFound):
         await app.conversations.delete(principal, conv.id)
+
+
+async def test_read_provision_by_its_citation_id():
+    read = ReadProvision(Regulations())
+    p = await read.execute(" QD2933-2021-CL5.5 ")
+    assert (p.id, p.title, p.source, p.pages, p.verified) == ("QD2933-2021-CL5.5", "Khoản 5.5", "HCMUT_QD2933_2021.pdf",
+                                                              [7, 8], False)  # fmt: skip
+    assert p.text == "5.5 Đăng ký các học phần tốt nghiệp"
+    with pytest.raises(NotFound):
+        await read.execute("QD-KHONG-CO")
+    with pytest.raises(InvalidRequest):
+        await read.execute("  ")
+    with pytest.raises(InvalidRequest):
+        await read.execute("x" * 161)
+    with pytest.raises(Unavailable):
+        await ReadProvision(Regulations(fail=ErrorCode.INTERNAL)).execute("QD2933-2021-CL5.5")
+
+
+def test_provision_text_from_fragments_or_source_text():
+    data = {"results": [{"id": "r", "evidence": {"source_text": "  Điều 1 ...  ", "warning": "bản nháp"}}]}
+    p = provision_of(data)
+    assert (p.id, p.title, p.source, p.pages, p.text, p.note) == ("r", "r", "", [], "Điều 1 ...", "bản nháp")
+    fragments = [{"text": "trang 1 "}, {"text": ""}, {"text": "trang 2"}]
+    two = {"results": [{"id": "r", "evidence": {"fragments": fragments}}]}
+    assert provision_of(two).text == "trang 1\ntrang 2"

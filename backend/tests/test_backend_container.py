@@ -14,7 +14,7 @@ SETTINGS = Settings(token_secret=b"t", student_token_secret=b"s", database_url=N
 def test_verifier_modes():
     model = Model()
     llm = verifier_factory(SETTINGS, Models(model))
-    assert llm(model).describe() == {"rule_checks": 2, "judge": {"provider": "fake", "model": "fake-1"}}
+    assert llm(model).describe() == {"rule_checks": 3, "judge": {"provider": "fake", "model": "fake-1"}}
     assert llm(None).describe()["judge"] is None  # no LLM key: rule checks only
     assert verifier_factory(replace(SETTINGS, verifier_mode="rules"), Models(model))(model).describe()["judge"] is None
     assert verifier_factory(replace(SETTINGS, verifier_mode="off"), Models(model))(model) is None
@@ -32,6 +32,22 @@ def test_verifier_can_use_its_own_model_of_the_same_provider():
 
     verifier_factory(replace(SETTINGS, verifier_model="cheap"), Picky(Model()))(Model())
     assert asked == [("fake", "cheap")]
+
+
+def test_verifier_can_use_a_fixed_provider_for_every_answer_model():
+    asked = []
+
+    class Picky(Models):
+        def create(self, provider, model):
+            asked.append((provider, model))
+            return Model()
+
+    answer_model = Model()
+    answer_model.provider = "other"
+    verifier_factory(replace(SETTINGS, verifier_provider="fake"), Picky(Model()))(answer_model)
+    assert asked == [("fake", None)]
+    with pytest.raises(ValueError):
+        verifier_factory(replace(SETTINGS, verifier_provider="nokey"), Models(Model()))
 
 
 def test_planner_modes():

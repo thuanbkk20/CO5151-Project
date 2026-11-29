@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ..application.usecases.ask import Answer
 from ..application.usecases.auth import Session
 from ..domain.conversation import ChatSettings, Conversation, ConversationPage, Message
+from ..domain.evidence import Provision
 from ..domain.principal import Principal
 from ..domain.trace import SessionRecord, Span, Trace, TraceRecord
 
@@ -45,6 +46,7 @@ class SessionOut(BaseModel):
 class LLMChoicesOut(BaseModel):
     providers: list[str]
     default: str
+    models: dict[str, list[str]] = Field(description="Models to pick from per provider, the default first")
 
 
 class SettingsBody(BaseModel):
@@ -101,10 +103,12 @@ class ConversationOut(BaseModel):
 
 class ConversationDetailOut(ConversationOut):
     messages: list[MessageOut]
+    questions_left: int = Field(description="Questions this conversation still accepts; 0: open a new one")
 
     @classmethod
-    def of(cls, c: Conversation) -> "ConversationDetailOut":
-        return cls(**ConversationOut.of(c).model_dump(), messages=[MessageOut.of(m) for m in c.messages])
+    def of(cls, c: Conversation, questions_left: int) -> "ConversationDetailOut":
+        return cls(**ConversationOut.of(c).model_dump(), messages=[MessageOut.of(m) for m in c.messages],
+                   questions_left=questions_left)  # fmt: skip
 
 
 class ConversationPageOut(BaseModel):
@@ -118,6 +122,22 @@ class ConversationPageOut(BaseModel):
 
 class MessageIn(_In):
     content: str = Field(min_length=1, max_length=4000)
+
+
+class ProvisionOut(BaseModel):
+    """A provision a citation points to: source text, document, PDF pages, review state."""
+
+    id: str
+    title: str
+    source: str
+    pages: list[int]
+    text: str
+    verified: bool
+    note: str | None
+
+    @classmethod
+    def of(cls, p: Provision) -> "ProvisionOut":
+        return cls(**p.model_dump())
 
 
 class TraceOut(BaseModel):
@@ -212,10 +232,11 @@ class AdminSessionListOut(BaseModel):
 class AnswerOut(BaseModel):
     message: MessageOut
     trace: TraceOut
+    questions_left: int = Field(description="Questions this conversation still accepts after this one")
 
     @classmethod
     def of(cls, a: Answer) -> "AnswerOut":
-        return cls(message=MessageOut.of(a.message), trace=TraceOut.of(a.trace))
+        return cls(message=MessageOut.of(a.message), trace=TraceOut.of(a.trace), questions_left=a.questions_left)
 
 
 class FeedbackIn(_In):

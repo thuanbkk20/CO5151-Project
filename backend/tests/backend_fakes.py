@@ -8,7 +8,7 @@ from co5151_backend.application.usecases.conversations import Conversations
 from co5151_backend.domain.errors import LLMError
 from co5151_backend.infrastructure.identity import DemoAccountDirectory, JwtAccessTokens, SignedStudentTokens
 from co5151_backend.infrastructure.persistence.memory import InMemoryChatRepository, InMemoryTraceRepository
-from co5151_contracts import IssueCode, Verdict, VerdictStatus, VerificationIssue, ok
+from co5151_contracts import ErrorCode, IssueCode, Verdict, VerdictStatus, VerificationIssue, err, ok
 from co5151_contracts.student import AcademicDecisions, AcademicSummary
 
 GRADUATION = "Với bảng điểm hiện tại em có đủ điều kiện làm luận văn tốt nghiệp kỳ tới không?"
@@ -45,7 +45,19 @@ class Student:
 
 
 class Regulations:
+    """Regulation MCP: `search_regulations` finds REGULATION; `get_provision` knows only its provision."""
+
+    def __init__(self, fail: ErrorCode | None = None):
+        self.fail = fail
+
     async def call(self, tool, args):
+        if self.fail:
+            return err(self.fail, "lỗi")
+        if tool == "get_provision":
+            if args["provision_id"] != REGULATION["evidence"]["provision_id"]:
+                return err(ErrorCode.NOT_FOUND, "Không tìm thấy điều khoản.")
+            citation = {"file_name": "HCMUT_QD2933_2021.pdf", "pdf_pages": [7, 8]}
+            return ok({"results": [{**REGULATION, "verified": False, "citation": citation}]})
         return ok({"results": [REGULATION]})
 
 
@@ -67,8 +79,10 @@ class Model:
 class Models:
     """ChatModels with one fake provider; `model` is returned for every conversation (None: no key)."""
 
-    def __init__(self, model: Model | None):
+    def __init__(self, model: Model | None, allowed: list[str] | None = None):
         self.model = model
+        self.allowed = allowed or []
+        self.created: list[tuple[str | None, str | None]] = []
 
     def providers(self):
         return ["fake"] if self.model else []
@@ -76,7 +90,11 @@ class Models:
     def default_provider(self):
         return "fake"
 
+    def models(self, provider):
+        return list(self.allowed)
+
     def create(self, provider, model):
+        self.created.append((provider, model))
         return self.model
 
 
@@ -93,7 +111,7 @@ class ScriptedVerifier:
 class App:
     """The use cases wired to in-memory and fake adapters."""
 
-    def __init__(self, *replies, verifier=None, student=None, use_llm=True):
+    def __init__(self, *replies, verifier=None, student=None, use_llm=True, max_questions=10, regulations=None):
         self.model = Model(*replies) if use_llm else None
         self.models = Models(self.model)
         self.chats = InMemoryChatRepository()
@@ -111,8 +129,9 @@ class App:
             accounts=accounts,
             student_tokens=SignedStudentTokens(b"student-secret", ttl=60),
             models=self.models,
-            advisor=Advisor(self.student, Regulations()),
+            advisor=Advisor(self.student, regulations or Regulations()),
             router_for=lambda model: None,  # rule planner: the scripted replies only write answers
             verifier_for=lambda model: self.verifier,
             history_messages=4,
+            max_questions=max_questions,
         )
