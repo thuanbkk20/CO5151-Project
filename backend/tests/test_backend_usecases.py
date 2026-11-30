@@ -200,7 +200,10 @@ async def test_spans_show_what_each_node_received_and_returned():
     ]  # fmt: skip
     planner, student, _, _, _, regulation, _, draft, verify, _, rewrite, _ = spans
     assert planner.output == {"action": "SUMMARY", "by": "rule", "error": None}
-    assert student.output["data"]["credits_earned"] == 113 and student.input["token"] == "(ẩn)"
+    assert student.input["token"] == "(ẩn)" and "data" not in student.output  # A6: field names, not values
+    assert student.output["ok"] and {"student_id", "credits_earned", "cgpa"} <= set(student.output["fields"])
+    assert "credits_earned" in draft.input["student_facts"] and verify.input["student_facts"] == draft.input[
+        "student_facts"]  # fmt: skip
     assert regulation.input["args"]["query"] == GRADUATION
     assert regulation.output["data"]["results"][0]["evidence"]["provision_id"] == "QD2933-2021-CL5.5"
     assert draft.output == {"text": "Nháp có .", "by": "fake/fake-1"} and draft.usage.total == 1100
@@ -210,9 +213,23 @@ async def test_spans_show_what_each_node_received_and_returned():
     dumped = repr(spans)
     assert prompts.CANARY not in dumped and prompts.SYSTEM_PROMPT[:40] not in dumped
     assert not any(token in dumped for _, token in app.student.calls)
+    record = json.dumps([[s.input, s.output] for s in spans], ensure_ascii=False)
+    assert not any(value in record for value in ('"2310001"', "2.52", "7.2", ": 113"))  # MSSV, ĐTBTL, tín chỉ
     other = app.sign_in.execute("sv002", "demo").principal
     with pytest.raises(NotFound):
         await app.conversations.spans(other, answer.trace.trace_id)
+
+
+async def test_trace_record_values_keeps_the_record_in_the_spans_for_debugging():
+    app = App("Bạn đủ điều kiện.", verifier=ScriptedVerifier(PASS), record_values=True)
+    principal, conv = await started(app)
+    answer = await app.ask.execute(principal, conv.id, GRADUATION)
+    spans = {(s.node, s.name): s for s in await app.conversations.spans(principal, answer.trace.trace_id)}
+    student = spans[("student_record", "get_my_academic_summary")]
+    assert student.output["data"]["credits_earned"] == 113 and student.input["token"] == "(ẩn)"
+    assert spans[("writer", "draft")].input["student_facts"]["credits_earned"] == 113
+    assert spans[("verifier", "round 1")].input["student_facts"]["credits_earned"] == 113
+    assert not any(token in repr(list(spans.values())) for _, token in app.student.calls)  # never the token
 
 
 async def test_a_rewrite_that_still_fails_is_refused_without_a_third_llm_call():

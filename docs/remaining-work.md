@@ -15,7 +15,7 @@ v2) đã xong; lịch sử nằm trong git.
 | Duyệt khoản quy chế mong đợi của 20 hội thoại | Soạn file duyệt (nguyên văn khoản + trang PDF), đối chiếu PDF, đánh dấu đúng/sai. Chưa duyệt thì không chấm trích dẫn |
 | Chạy eval cuối: hệ thống đầy đủ, 3 baseline, 3 ô ablation, bộ injection; 3 seed | Tốn tiền key. Lệnh trong [eval/README.md](../eval/README.md); ước tính khoảng $1.5 mỗi cấu hình với `gpt-4.1-mini` (đoán) |
 | Chấm tay một mẫu lượt, tính độ khớp với máy chấm | |
-| Không lưu kết quả Student Record trong `trace_spans`; báo cáo ghi rõ lịch sử chat vẫn lưu câu trả lời | Lệch cam kết D1 (threat model A6) |
+| Báo cáo ghi rõ lịch sử chat vẫn lưu câu trả lời, span lưu bản nháp và (mặc định `TRACE_RECORD_VALUES=on`, để demo) kết quả Student Record | Threat model A6; `off` chỉ giữ tên trường |
 | Báo cáo (có Ethics, Limitations, reproducibility), slide, video demo, bảng phản hồi D2, bảng đóng góp + AI-use, tag `final` | Bảng phản hồi cần góp ý của thầy buổi 28/10; đọc rubric 11 tiêu chí (PDF mail 24/11) |
 
 **Ghi chú cho báo cáo:**

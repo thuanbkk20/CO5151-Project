@@ -155,6 +155,7 @@ def build_container(settings: Settings, adapters: Adapters | None = None) -> Con
             verifier_for=verifier_factory(settings, models),
             history_messages=settings.history_messages,
             max_questions=settings.max_questions,
+            record_values=settings.trace_record_values,
         ),
         operator_traces=OperatorTraces(traces),
         read_provision=ReadProvision(regulations),

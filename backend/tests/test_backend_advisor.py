@@ -16,7 +16,7 @@ from co5151_backend.application.agents.advisor.planner import (
     parse_rewrite,
     rule_action,
 )
-from co5151_backend.application.agents.advisor.tools import RegulationSearch
+from co5151_backend.application.agents.advisor.tools import RegulationSearch, record_span_output
 from co5151_backend.application.ports import ChatTurn, Completion
 from co5151_backend.domain.errors import LLMError
 from co5151_backend.domain.evidence import Action, Evidence, Regulation
@@ -271,6 +271,15 @@ async def test_the_prompt_has_the_cohort_retakes_and_each_decision():
     assert "Khóa tuyển sinh: 2023 · CTĐT: 2023" in prompt and "Quy chế áp dụng" not in prompt
     assert "Tín chỉ đã học lại: 0" in prompt and "các học kỳ từng bị cảnh báo: Học kỳ 2 (2024 - 2025)" in prompt
     assert "Học kỳ 2 (2024 - 2025): Cảnh báo học tập: Cảnh báo học tập mức 1 (9/QĐ-ĐHBK)" in prompt
+
+
+def test_a_record_span_keeps_field_names_and_errors_never_values():
+    out = record_span_output(ok(SUMMARY))
+    assert out["ok"] and "data" not in out and {"student_id", "credits_earned", "cgpa"} <= set(out["fields"])
+    assert "2310001" not in json.dumps(out) and "2.52" not in json.dumps(out)
+    assert record_span_output(ok(SUMMARY), values=True)["data"]["credits_earned"] == 113  # TRACE_RECORD_VALUES
+    failed = record_span_output(err(ErrorCode.FORBIDDEN, "Không có quyền."))
+    assert failed == {"ok": False, "error": {"code": "FORBIDDEN", "message": "Không có quyền."}}
 
 
 async def test_internal_error_is_retried_once_others_are_refused_safely():

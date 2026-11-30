@@ -74,6 +74,7 @@ Biến làm đổi cách chạy:
 | `VERIFIER_LLM_PROVIDER`, `VERIFIER_LLM_MODEL` | tên provider, tên model | Judge riêng cho Verifier, cố định cho mọi model trả lời (trống: dùng model của câu trả lời) |
 | `REGULATION_ENGINE` | `bm25` (mặc định), `graph` | RAG quy chế: `regulation-mcp` hay `regulation-graph-mcp` (cùng tool, cùng cổng); Procfile (honcho đọc `.env`), deploy và eval trong process theo biến này |
 | `CHAT_DATABASE_URL` | trống / `off` / `postgresql+asyncpg://...` | SQLite mặc định / chỉ trong bộ nhớ / PostgreSQL (`uv sync --extra postgres`) |
+| `TRACE_RECORD_VALUES` | `on` (mặc định) / `off` | Span (xem trong console) lưu giá trị hồ sơ Student Record (`on`, để demo và debug với dữ liệu mô phỏng) hay chỉ tên trường (`off`, threat model A6) |
 
 Provider OpenAI-compatible khác dùng được ngay bằng `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`; muốn có tên riêng
 thì thêm vào `PROVIDERS` trong `backend/src/co5151_backend/infrastructure/llm.py`.

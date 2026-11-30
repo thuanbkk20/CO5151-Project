@@ -123,8 +123,8 @@ def _summary(span: dict[str, Any]) -> tuple[str, str]:
             error = out.get("error") or {}
             return _short(f"Lỗi {error.get('code', '')}: {error.get('message', '')}"), "error"
         data = out.get("data") or {}
-        if node == "student_record":
-            return f"Trả về {len(data)} trường hồ sơ", "ok"
+        if node == "student_record":  # the backend keeps field names only (A6); traces saved before kept `data`
+            return f"Trả về {len(out.get('fields') or data)} trường hồ sơ", "ok"
         ids = [(r.get("evidence") or {}).get("provision_id") or r.get("id", "?") for r in data.get("results") or []]
         return (_short(f"{len(ids)} điều khoản: {', '.join(ids)}"), "ok") if ids else ("Không có kết quả", "warn")
     if node == "writer":

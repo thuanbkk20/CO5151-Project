@@ -73,6 +73,7 @@ class AskQuestion:
         verifier_for: Callable[[ChatModel | None], ComplianceVerifier | None],
         history_messages: int = 10,
         max_questions: int = 10,
+        record_values: bool = False,
     ):
         self._chats = chats
         self._traces = traces
@@ -84,6 +85,7 @@ class AskQuestion:
         self._verifier_for = verifier_for
         self._history_messages = history_messages
         self._max_questions = max_questions
+        self._record_values = record_values  # TRACE_RECORD_VALUES: student record values in the spans
 
     def questions_left(self, conversation: Conversation) -> int:
         asked = sum(m.role is MessageRole.USER for m in conversation.messages)
@@ -124,7 +126,7 @@ class AskQuestion:
         if left == 0:  # UC9: the fixed reply R1, no planner and no LLM call
             return await self._limit_reached(conversation_id, asked, trace_id, start)
         left -= 1
-        spans = SpanRecorder(secrets=[prompts.CANARY])
+        spans = SpanRecorder(secrets=[prompts.CANARY], record_values=self._record_values)
         model = self._models.create(*self._offered(conversation.settings))
         llm = f"{model.provider}/{model.model}" if model else None
         try:
@@ -207,7 +209,7 @@ class AskQuestion:
             # The judge never sees the conversation, so it checks the follow-up made standalone (D1)
             request = _verification_request(standalone or question, turn.text, evidence)
             with spans.span(
-                "verifier", f"round {turn.verifier_rounds + 1}", _verifier_input(verifier, request)
+                "verifier", f"round {turn.verifier_rounds + 1}", _verifier_input(verifier, request, spans)
             ) as span:
                 verdict = await verifier.verify(request)
                 span.output = verdict.model_dump(mode="json", include={"status", "issues"})
@@ -271,12 +273,12 @@ def _verification_request(question: str, draft: str, evidence: Evidence) -> Veri
     )
 
 
-def _verifier_input(verifier: ComplianceVerifier, request: VerificationRequest) -> dict:
+def _verifier_input(verifier: ComplianceVerifier, request: VerificationRequest, spans: SpanRecorder) -> dict:
     describe = getattr(verifier, "describe", None)
     return {
         "checks": describe() if callable(describe) else None,
         "draft": request.draft,
-        "student_facts": request.student_facts,
+        "student_facts": spans.facts(request.student_facts),  # names only with TRACE_RECORD_VALUES=off (A6)
         "regulations": [r.id for r in request.regulations],
     }
 

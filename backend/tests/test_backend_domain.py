@@ -41,3 +41,5 @@ def test_settings_from_env():
     assert s.admin_token is None
     assert Settings.from_env({"BACKEND_ADMIN_TOKEN": " t0k "}).admin_token == "t0k"
     assert Settings.from_env({}).guest_login and not Settings.from_env({"GUEST_LOGIN": "Off"}).guest_login
+    assert Settings.from_env({}).trace_record_values  # on by default for the demo
+    assert not Settings.from_env({"TRACE_RECORD_VALUES": " Off "}).trace_record_values  # A6: names only

@@ -70,3 +70,16 @@ def test_configuration_problems_show_on_the_page(tmp_path):
     assert disabled.get("/traces/t1").status_code == 404
     down = client(tmp_path, FakeBackend(), token="sai").get("/traces/t1")
     assert down.status_code == 502 and "từ chối token admin" in down.text
+
+
+def test_a_record_read_counts_field_names_old_traces_count_data():
+    new = {"node": "student_record", "name": "get_my_academic_summary", "output": {"ok": True, "fields": ["a", "b"]}}
+    old = {**new, "output": {"ok": True, "data": {"a": 1, "b": 2, "c": 3}}}
+    item = {**ITEM, "spans": [new, old]}
+
+    class Admin:
+        def trace(self, trace_id):
+            return item
+
+    assert [n.summary for n in TraceBrowser(Admin()).detail("t1").nodes] == ["Trả về 2 trường hồ sơ",
+                                                                             "Trả về 3 trường hồ sơ"]  # fmt: skip
