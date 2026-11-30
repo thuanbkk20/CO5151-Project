@@ -67,10 +67,10 @@ async def test_passed_draft_is_sent_and_everything_is_saved():
     trace = answer.trace
     assert answer.message.content == "Bạn đủ điều kiện theo [QD2933-2021-CL5.5]."
     assert (trace.outcome, trace.verifier_rounds, trace.usage.total) == (None, 1, 1100 + 310)
-    assert trace.tool_calls == ["get_my_academic_summary", "search_regulations"]
-    assert trace.steps == ["SUMMARY", "REGULATIONS", "RESPOND", "VERIFY_PASS"]
+    assert trace.tool_calls == ["get_my_academic_summary", "get_my_academic_decisions", "search_regulations"]
+    assert trace.steps == ["SUMMARY", "WARNINGS", "REGULATIONS", "RESPOND", "VERIFY_PASS"]
     assert trace.citations == ["QD2933-2021-CL5.5"] and trace.llm == "fake/fake-1" and trace.llm_error is None
-    assert [name for _, name in seen] == ["plan", "tool", "plan", "tool", "plan", "write", "verify"]
+    assert [name for _, name in seen] == ["plan", "tool", "plan", "tool", "plan", "tool", "plan", "write", "verify"]
 
     saved = await app.conversations.get(principal, conv.id)
     assert [m.role for m in saved.messages] == [MessageRole.USER, MessageRole.ASSISTANT]
@@ -116,7 +116,8 @@ async def test_verifier_sees_only_the_evidence_the_draft_was_written_from():
     principal, conv = await started(app)
     await app.ask.execute(principal, conv.id, GRADUATION)
     [request] = verifier.requests
-    assert request.student_facts["credits_earned"] == 113 and "currently_warned" not in request.student_facts
+    # A graduation question reads the decisions too, so the judge sees them alongside the summary
+    assert request.student_facts["credits_earned"] == 113 and request.student_facts["currently_warned"] is False
     assert [r.id for r in request.regulations] == ["QD2933-2021-CL5.5"]
     assert "student_id" not in request.model_dump_json()
 
@@ -161,7 +162,8 @@ async def test_ungrounded_claim_searches_the_regulations_again_before_the_rewrit
     principal, conv = await started(app)
     answer = await app.ask.execute(principal, conv.id, GRADUATION)
     assert [s["top_k"] for s in regs.searches] == [3, 5] and regs.searches[1]["context"] == {"cohort": 2023}
-    assert answer.trace.steps == ["SUMMARY", "REGULATIONS", "RESPOND", "VERIFY_REVISE", "SEARCH_AGAIN", "VERIFY_PASS"]
+    assert answer.trace.steps == ["SUMMARY", "WARNINGS", "REGULATIONS", "RESPOND", "VERIFY_REVISE", "SEARCH_AGAIN",
+                                  "VERIFY_PASS"]  # fmt: skip
     assert answer.trace.citations == ["QD2933-2021-CL5.5", "QD2933-2021-CL10.1", "QD2933-2021-CL10.2"]
     assert "[QD2933-2021-CL10.2]" in app.model.calls[1]["prompt"]  # the rewrite reads the new provisions
     assert [r.id for r in app.verifier.requests[1].regulations][-1] == "QD2933-2021-CL10.2"
@@ -192,10 +194,11 @@ async def test_spans_show_what_each_node_received_and_returned():
     spans = await app.conversations.spans(principal, answer.trace.trace_id)
     assert [(s.node, s.name) for s in spans] == [
         ("planner", "rules"), ("student_record", "get_my_academic_summary"), ("planner", "rules"),
+        ("student_record", "get_my_academic_decisions"), ("planner", "rules"),
         ("regulation", "search_regulations"), ("planner", "rules"), ("writer", "draft"), ("verifier", "round 1"),
         ("regulation", "search_regulations"), ("writer", "rewrite"), ("verifier", "round 2"),
     ]  # fmt: skip
-    planner, student, _, regulation, _, draft, verify, _, rewrite, _ = spans
+    planner, student, _, _, _, regulation, _, draft, verify, _, rewrite, _ = spans
     assert planner.output == {"action": "SUMMARY", "by": "rule", "error": None}
     assert student.output["data"]["credits_earned"] == 113 and student.input["token"] == "(ẩn)"
     assert regulation.input["args"]["query"] == GRADUATION
