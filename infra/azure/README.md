@@ -7,6 +7,7 @@ tắt chứ không trừ tiền), để nhóm và thầy dùng thử và demo b�
 
 ```
 Internet ──443──> Caddy (HTTPS) ──> Chainlit 127.0.0.1:8000 ──> backend :8100 ──> MCP :8102, :8103
+                         └── /console/* ──> console :8200 ──> backend (API admin)
                    VM Ubuntu B2ats v2 ở eastasia, NSG chỉ mở 80/443 (+22 từ IP của Kiên)
 ```
 
@@ -18,7 +19,9 @@ Internet ──443──> Caddy (HTTPS) ──> Chainlit 127.0.0.1:8000 ──> 
 - **Bảo mật:** mọi service nghe `127.0.0.1`, chỉ Caddy nghe 80/443. Secret (`.env`, mật khẩu) không nằm trong git hay
   biến Terraform (state ghi giá trị rõ); `deploy.sh` chép `.env` bằng `scp`, `chmod 600`. Bản deploy tắt `khach`
   (`GUEST_LOGIN=off`) và thay mật khẩu `demo` bằng `DEPLOY_DEMO_PASSWORD` (`accounts.py`, file chỉ lưu hash), vì mỗi
-  câu hỏi tốn tiền key LLM. Console tắt mặc định.
+  câu hỏi tốn tiền key LLM. Console tắt mặc định; `DEPLOY_CONSOLE=on` trong `.env.production` thì deploy.sh bật nó ở
+  `https://<fqdn>/console` (đăng nhập riêng, mật khẩu ≥ 12 ký tự, chặn đăng nhập sai) và gắn vào `co5151.target`
+  bằng drop-in systemd (không sửa cloud-init). Console thêm khoảng 100 MB RAM (đoán, chưa đo).
 - **LLM:** Gemini từ chối request từ VM ở Hong Kong (`400 User location is not supported`, 26/11), nên bản deploy dùng
   Azure OpenAI / AI Foundry ở `koreacentral` (có quota, token trừ vào credit). Model và judge: xem
   [architecture.md](../../docs/design/architecture.md), mục "Model LLM".
@@ -109,8 +112,7 @@ Trên VM (`terraform output ssh_command`):
 ```bash
 systemctl status 'co5151-*' caddy          # trạng thái
 journalctl -u co5151-api -f                 # log backend (tương tự co5151-web, co5151-student, ...)
-sudo systemctl start co5151-console         # console vận hành; xem từ máy bạn qua tunnel:
-                                            # ssh -i ~/.ssh/co5151_azure -L 8200:127.0.0.1:8200 azureuser@<fqdn>
+journalctl -u co5151-console -f             # console (DEPLOY_CONSOLE=on): https://<fqdn>/console
 ```
 
 ## Terraform hoạt động thế nào
