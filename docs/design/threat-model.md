@@ -64,7 +64,8 @@ Thay đổi so với v1: E2 nay đi vào router (viết lại câu hỏi) và ju
 | E5 | Lẫn dữ liệu giữa người dùng đồng thời | Token theo từng request (context-local) | Đã cài + có test | S16 |
 | E5 | Đọc hội thoại của người khác qua API backend | Mọi truy vấn lọc theo chủ hội thoại; hội thoại của người khác trả 404 | Đã cài + có test | `backend/tests/test_backend_api.py` |
 | E7 | Dùng access token người dùng gọi `/admin/*` | Chỉ nhận `BACKEND_ADMIN_TOKEN`, không nhận access token | Đã cài + có test | `test_backend_api.py` (admin) |
-| E7 | Console lộ ra mạng | Mặc định nghe `127.0.0.1`; mật khẩu vận hành trong `.env` | Đã cài; HTTPS / reverse proxy: kế hoạch | `.env.example` (`CONSOLE_HOST`) |
+| E7 | Console lộ ra mạng | Nghe `127.0.0.1`; trên VM chỉ ra Internet qua Caddy (HTTPS, `/console`, `DEPLOY_CONSOLE=on`); mật khẩu vận hành ≥ 12 ký tự (deploy.sh kiểm); cookie `HttpOnly`, `SameSite=Lax`, `Secure`; đăng nhập sai 5 lần / 15 phút theo IP thì chặn | Đã cài + có test | `test_console_web.py` (root path, throttle) |
+| E7 | Người có tài khoản console sửa prompt để Advisor / Verifier làm sai (bỏ quy tắc, cho qua mọi bản nháp) | Chỉ tài khoản vận hành; mỗi lần lưu là một phiên bản mới có tên người sửa, quay lại được; span ghi phiên bản đã dùng; canary do code thêm (text chứa canary bị từ chối); luật Verifier (trích dẫn, số liệu, bí mật) chạy trong code, không đổi theo prompt | Đã cài + có test; chưa có duyệt hai người | `test_backend_prompts.py` |
 
 ### Tầng agent
 

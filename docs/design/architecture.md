@@ -62,6 +62,11 @@ sách đó (mục "Model LLM" bên dưới).
     `GET /traces/{id}/spans`, không stream: nháp bị Verifier loại chỉ thấy sau khi có câu trả lời cuối. Không lưu system prompt, token;
     canary được thay bằng `[đã ẩn]`. Giá trị hồ sơ trong span theo `TRACE_RECORD_VALUES`: `on` (mặc định, để demo)
     lưu cả giá trị; `off` chỉ giữ tên trường / tên fact (threat model A6).
+12. **Prompt có phiên bản trong database** (bảng `prompt_versions`, port `PromptStore`, use case `ManagePrompts`, API
+    `/admin/prompts`): chỉ phần chỉ dẫn của Advisor, Router, Verifier sửa được trên console; dữ liệu code ghép quanh
+    chỉ dẫn, câu cố định R1/R2 và canary thì không. Mỗi lượt đọc bản đang dùng một lần (`PromptSet`); key chưa có bản
+    nào dùng text trong code, database lỗi cũng dùng text trong code. Span ghi bản đã dùng; eval dùng store trong bộ
+    nhớ nên luôn chạy prompt mặc định.
 
 ## Verifier và chi phí LLM
 
