@@ -1,13 +1,56 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, outcome, tools %}
 {% block title %}Tổng quan{% endblock %}
 {% block content %}
-<h1>Tổng quan</h1>
-<div class="cards">
-  {% for path, name, description in features %}
-  <a class="card" href="{{ path }}">
-    <strong>{{ name }}</strong>
-    <span class="muted">{{ description }}</span>
-  </a>
-  {% endfor %}
+<div class="page-head">
+  <div><h1>Tổng quan</h1><p>{{ stats.answers }} câu trả lời gần nhất của hệ thống Advisor + Verifier.</p></div>
+  <a class="button" href="{{ base }}/traces">Xem mọi trace →</a>
+</div>
+{% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+<div class="tiles">
+  <div class="tile"><div class="label">Câu trả lời</div><div class="value">{{ stats.answers }}<small>{{ stats.users }} người dùng</small></div>
+    <div class="bar">
+      <span style="width: {{ stats.share(stats.llm_answers) }}%; background: var(--ok)"></span>
+      <span style="width: {{ stats.share(stats.clarified) }}%; background: var(--warn)"></span>
+      <span style="width: {{ stats.share(stats.refused) }}%; background: var(--error)"></span>
+    </div>
+    <div class="hint">{{ stats.share(stats.llm_answers) }}% trả lời · {{ stats.share(stats.clarified) }}% hỏi lại · {{ stats.share(stats.refused) }}% từ chối</div></div>
+  <div class="tile"><div class="label">Verifier trả lại bản nháp</div><div class="value">{{ stats.rewritten }}<small>{{ stats.share(stats.rewritten) }}%</small></div>
+    <div class="hint">Advisor phải viết lại ít nhất một lần</div></div>
+  <div class="tile"><div class="label">Độ trễ trung bình</div><div class="value">{{ stats.avg_seconds }}<small>s</small></div>
+    <div class="hint">p95: {{ stats.p95_seconds }} s</div></div>
+  <div class="tile"><div class="label">Token / câu</div><div class="value">{{ "{:,}".format(stats.avg_tokens).replace(",", " ") }}</div>
+    <div class="hint">planner + writer + Verifier</div></div>
+  <div class="tile"><div class="label">Lỗi</div><div class="value {{ 'error' if stats.errors }}">{{ stats.errors }}</div>
+    <div class="hint">câu trả lời không tạo được</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2>Câu trả lời gần đây</h2><a class="small" href="{{ base }}/traces">Tất cả →</a></div>
+    {% if not recent %}<div class="empty">Chưa có câu trả lời nào.</div>{% else %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Câu hỏi</th><th>Kết cục</th><th class="num">Giây</th></tr></thead>
+      <tbody>
+      {% for r in recent %}
+      <tr>
+        <td><a class="question" href="{{ base }}/traces/{{ r.trace_id }}" data-panel>{{ r.question or "(không có)" }}</a>
+          <div class="muted small">{{ r.owner }} · {{ r.created_at }}</div></td>
+        <td>{{ outcome(r) }}</td>
+        <td class="num">{{ r.seconds }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% endif %}
+  </div>
+  <div class="features">
+    {% for path, name, icon_name, description in features %}
+    <a class="card feature" href="{{ base }}{{ path }}">
+      <span class="icon-box">{{ icon(icon_name) }}</span>
+      <div><strong>{{ name }}</strong><span>{{ description }}</span></div>
+    </a>
+    {% endfor %}
+  </div>
 </div>
 {% endblock %}

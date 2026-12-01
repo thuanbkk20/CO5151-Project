@@ -1,37 +1,48 @@
-<!doctype html>
+{% from "_ui.html" import icon %}<!doctype html>
 <html lang="vi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Console{% endblock %} · G3</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+  <title>{% block title %}Console{% endblock %} · G3 Console</title>
+  <link rel="stylesheet" href="{{ base }}/static/style.css">
   {% block head %}{% endblock %}
 </head>
 <body>
-  <nav class="sidebar">
-    <div class="brand">G3 Console</div>
-    {% for path, label in nav %}
-      <a href="{{ path }}" class="{{ 'active' if request.url.path == path or (path != '/' and request.url.path.startswith(path)) }}">{{ label }}</a>
-    {% endfor %}
+  <aside class="sidebar">
+    <a class="brand" href="{{ base }}/">
+      <span class="logo">G3</span>
+      <div><strong>G3 Console</strong><span>Cố vấn học vụ · vận hành</span></div>
+    </a>
+    <div class="nav-label">Điều hướng</div>
+    <nav>
+      {% set here = request.url.path[base|length:] or "/" %}
+      {% for path, label, name in nav %}
+        <a href="{{ base }}{{ path }}" title="{{ label }}" class="{{ 'active' if here == path or (path != '/' and here.startswith(path)) }}">{{ icon(name) }}<span>{{ label }}</span></a>
+      {% endfor %}
+    </nav>
     {% if request.state.user %}
-      <form class="signout" method="post" action="/logout">
-        <span class="muted">{{ request.state.user }}</span>
-        <button type="submit">Đăng xuất</button>
-      </form>
+      <div class="account">
+        <span class="avatar">{{ request.state.user[:2] }}</span>
+        <span>{{ request.state.user }}</span>
+        <form class="signout" method="post" action="{{ base }}/logout">
+          <button type="submit" title="Đăng xuất" aria-label="Đăng xuất">{{ icon("logout") }}<span hidden>Đăng xuất</span></button>
+        </form>
+      </div>
     {% endif %}
-  </nav>
-  <main>
-    {% block content %}{% endblock %}
-  </main>
+  </aside>
+  <main><div class="page">{% block content %}{% endblock %}</div></main>
   {# Side panel: links with data-panel open here (static/panel.js); click outside or Esc to close. #}
   <div id="panel-backdrop" class="panel-backdrop" hidden></div>
   <aside id="panel" class="panel" hidden>
     <div class="panel-bar">
-      <span><button id="panel-back" type="button" hidden>← Quay lại</button> <a id="panel-page" href="#">Mở trang riêng</a></span>
-      <button id="panel-close" type="button">Đóng ✕</button>
+      <span>
+        <button id="panel-back" class="small" type="button" hidden>{{ icon("back") }} Quay lại</button>
+        <a id="panel-page" class="button small" href="#">{{ icon("external") }} Mở trang riêng</a>
+      </span>
+      <button id="panel-close" class="small" type="button">{{ icon("close") }} Đóng</button>
     </div>
     <div id="panel-body"></div>
   </aside>
-  <script src="{{ url_for('static', path='panel.js') }}"></script>
+  <script src="{{ base }}/static/panel.js"></script>
 </body>
 </html>

@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ "Sửa " ~ editing if editing else "Thêm câu" }}{% endblock %}
 {% block content %}
-<p><a href="/question-sets/{{ qs.id }}">← {{ qs.name }}</a></p>
-<h1>{{ "Sửa câu " ~ editing if editing else "Thêm câu" }}</h1>
+<a class="crumb" href="{{ base }}/question-sets/{{ qs.id }}">← {{ qs.name }}</a>
+<div class="page-head"><div><h1>{{ "Sửa câu " ~ editing if editing else "Thêm câu" }}</h1></div></div>
 {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
-<form method="post" action="/question-sets/{{ qs.id }}/tasks" class="stack">
+<div class="card" style="max-width: 820px"><div class="card-body">
+<form method="post" action="{{ base }}/question-sets/{{ qs.id }}/tasks" class="stack">
   <input type="hidden" name="editing" value="{{ editing or '' }}">
   <label>ID <span class="muted">(chữ in hoa + 2 số, vd. B07)</span>
     <input name="id" value="{{ form.id if form }}" required></label>
@@ -27,4 +28,5 @@
   <label>Ghi chú <textarea name="notes" rows="2">{{ form.notes if form }}</textarea></label>
   <div><button class="primary" type="submit">Lưu</button></div>
 </form>
+</div></div>
 {% endblock %}

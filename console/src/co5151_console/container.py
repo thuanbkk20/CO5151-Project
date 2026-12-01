@@ -8,6 +8,7 @@ from .adapters.sqlite_store import SqliteStore
 from .config import Settings
 from .ports import AnswerAgent, BackendAdmin
 from .services.evaluation import Evaluation
+from .services.prompts import PromptEditor
 from .services.question_sets import QuestionSets
 from .services.sessions import SessionBrowser
 from .services.traces import TraceBrowser
@@ -20,6 +21,7 @@ class Container:
     sessions: SessionBrowser
     question_sets: QuestionSets
     evaluation: Evaluation
+    prompts: PromptEditor
 
 
 def build_container(
@@ -32,4 +34,5 @@ def build_container(
     store.interrupt_running()  # a run cannot survive a restart of the console
     evaluation = Evaluation(store, store, agent, **({"background": background} if background else {}))
     return Container(settings=settings, traces=TraceBrowser(admin), sessions=SessionBrowser(admin),
-                     question_sets=QuestionSets(store), evaluation=evaluation)  # fmt: skip
+                     question_sets=QuestionSets(store), evaluation=evaluation,
+                     prompts=PromptEditor(admin))  # fmt: skip

@@ -1,0 +1,49 @@
+{# The flow graph of one trace (services.flow.FlowGraph): fixed boxes, the edges the answer took, numbered. A box
+   opens its spans in the list below (static/panel.js). #}
+{% set g = detail.graph %}
+<div class="flow-wrap">
+<svg class="flow" viewBox="0 0 {{ g.width }} {{ g.height }}" role="img" aria-label="Đường đi của câu trả lời qua các agent">
+  <defs>
+    {% for tone in ("muted", "accent", "ok", "warn", "error") %}
+    <marker id="head-{{ tone }}" class="head-{{ tone }}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+    {% endfor %}
+  </defs>
+  {% for e in g.edges %}
+    <path class="edge {{ e.tone }}" d="{{ e.path }}" marker-end="url(#head-{{ e.tone }})"><title>{{ e.source }} → {{ e.target }}{% if e.steps %} (bước {{ e.steps }}){% endif %}</title></path>
+  {% endfor %}
+  {% for n in g.nodes %}
+  <g class="node {{ n.tone }} {{ 'visited' if n.visited }} {{ 'pill' if n.key in ('start', 'end') }}" {% if n.visited and n.key not in ('start', 'end') %}data-node="{{ n.key }}" tabindex="0"{% endif %}>
+    <title>{{ n.title }}{% if n.stats %} · {{ n.stats }}{% endif %}{% if n.detail %} · {{ n.detail }}{% endif %}</title>
+    <rect x="{{ n.x }}" y="{{ n.y }}" width="{{ n.w }}" height="{{ n.h }}" rx="{{ n.h // 2 if n.key in ('start', 'end') else 12 }}"/>
+    {% set cx = n.x + n.w // 2 %}
+    {% if n.key in ('start', 'end') %}
+      <text class="title" x="{{ cx }}" y="{{ n.y + n.h // 2 + 4 }}">{{ n.title }}</text>
+    {% else %}
+      <text class="title" x="{{ cx }}" y="{{ n.y + 19 }}">{{ n.title }}</text>
+      {% if n.visited %}
+        <text class="detail" x="{{ cx }}" y="{{ n.y + 36 }}">{{ n.detail or n.role }}</text>
+        <text class="stats" x="{{ cx }}" y="{{ n.y + 52 }}">{{ n.stats }}</text>
+      {% else %}
+        <text class="role" x="{{ cx }}" y="{{ n.y + 38 }}">{{ n.role }} · không dùng</text>
+      {% endif %}
+    {% endif %}
+  </g>
+  {% endfor %}
+  {% for e in g.edges if e.visited %}
+  {% set w = 12 + 7 * e.steps|length %}
+  <g class="step {{ e.tone }}">
+    <rect x="{{ e.label_x - w / 2 }}" y="{{ e.label_y - 10 }}" width="{{ w }}" height="20" rx="10"/>
+    <text x="{{ e.label_x }}" y="{{ e.label_y }}">{{ e.steps }}</text>
+    {% if e.note %}<text class="note" x="{{ e.label_x }}" y="{{ e.label_y - 15 }}">{{ e.note }}</text>{% endif %}
+  </g>
+  {% endfor %}
+</svg>
+</div>
+<div class="legend">
+  <span><i style="border-color: var(--accent)"></i>đường đã đi (số = thứ tự bước)</span>
+  <span><i style="border-color: var(--warn)"></i>Verifier trả lại: tìm thêm / viết lại</span>
+  <span><i style="border-color: var(--line); border-top-style: dashed"></i>không dùng ở lượt này</span>
+  <span>Bấm một node để lọc các bước của nó bên dưới.</span>
+</div>

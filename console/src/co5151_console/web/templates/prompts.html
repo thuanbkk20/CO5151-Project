@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Prompts{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Prompts</h1><p>Chỉ dẫn mà các agent gửi cho LLM. Lưu một bản mới là lượt chat tiếp theo dùng ngay; bản cũ vẫn giữ để quay lại.</p></div>
+</div>
+{% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+{% for agent, cards in groups %}
+<div class="section">
+  <h3>{{ agent }}</h3>
+  <div class="prompt-list">
+    {% for c in cards %}
+    <a class="card prompt-card" href="{{ base }}/prompts/{{ c.key }}">
+      <div class="top">
+        <div><strong>{{ c.title }}</strong><div class="muted small"><code>{{ c.key }}</code></div></div>
+        {% if c.is_default %}<span class="badge plain">Mặc định</span>{% else %}<span class="badge accent">v{{ c.version }}</span>{% endif %}
+      </div>
+      <div class="muted small">{{ c.description }}</div>
+      <div class="snippet">{{ c.text }}</div>
+      {% if not c.is_default %}<div class="muted small">Sửa bởi {{ c.author }} · {{ c.saved_at }} (UTC)</div>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

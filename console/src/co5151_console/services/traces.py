@@ -4,10 +4,12 @@ Pure functions over the admin API's JSON; the page templates only print what the
 """
 
 import json
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
 from ..ports import BackendAdmin
+from .flow import FlowGraph, build
 
 NODE_LABELS = {
     "planner": "Planner",
@@ -31,6 +33,7 @@ class TraceRow:
     tools: str
     tokens: int
     seconds: float
+    rounds: int | None = None  # Verifier rounds: 2 = the draft was rewritten once
 
 
 @dataclass(frozen=True)
@@ -44,6 +47,10 @@ class Node:
     input: str  # pretty JSON
     output: str
     error: str | None = None
+    key: str = ""  # planner | student_record | regulation | writer | verifier: its box in the flow graph
+    start_ms: int = 0
+    offset: float = 0.0  # where its bar starts and how wide it is on the timeline, in % of the answer's time
+    width: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -55,6 +62,8 @@ class TraceDetail:
     llm_error: str | None
     error: str | None
     nodes: list[Node] = field(default_factory=list)
+    graph: FlowGraph | None = None
+    total_ms: int = 0  # the timeline's scale: the answer's latency, or the end of its last span
 
 
 class TraceBrowser:
@@ -70,7 +79,10 @@ class TraceBrowser:
         item = self._admin.trace(trace_id)
         if item is None:
             return None
-        t = item["trace"]
+        t, spans = item["trace"], item.get("spans") or []
+        total = max(
+            [t.get("latency_ms") or 0] + [(s.get("start_ms") or 0) + (s.get("duration_ms") or 0) for s in spans]
+        )
         return TraceDetail(
             row=row_of(item),
             question=item.get("question"),
@@ -78,7 +90,9 @@ class TraceBrowser:
             llm=t.get("llm"),
             llm_error=t.get("llm_error"),
             error=t.get("error"),
-            nodes=[_node(s) for s in item.get("spans") or []],
+            nodes=[_node(s, total) for s in spans],
+            graph=build(t, spans) if spans else None,
+            total_ms=total,
         )
 
 
@@ -107,6 +121,7 @@ def row_of(item: dict[str, Any]) -> TraceRow:
         tools=", ".join(t.get("tool_calls") or []) or "—",
         tokens=(t.get("input_tokens") or 0) + (t.get("output_tokens") or 0),
         seconds=round((t.get("latency_ms") or 0) / 1000, 2),
+        rounds=t.get("verifier_rounds"),
     )
 
 
@@ -138,16 +153,59 @@ def _summary(span: dict[str, Any]) -> tuple[str, str]:
     return "", "ok"
 
 
-def _node(span: dict[str, Any]) -> Node:
+def _node(span: dict[str, Any], total_ms: int = 0) -> Node:
     summary, tone = _summary(span)
+    start, ms = span.get("start_ms") or 0, span.get("duration_ms") or 0
+    scale = 100 / total_ms if total_ms else 0
     return Node(
+        key=span["node"],
+        start_ms=start,
+        offset=round(min(start * scale, 99.5), 2),
+        width=round(max(ms * scale, 0.5), 2),
         label=NODE_LABELS.get(span["node"], span["node"]),
         name=span.get("name", ""),
         summary=summary,
         tone=tone,
-        ms=span.get("duration_ms", 0),
+        ms=ms,
         tokens=(span.get("input_tokens") or 0) + (span.get("output_tokens") or 0),
         input=json.dumps(span.get("input") or {}, ensure_ascii=False, indent=2),
         output=json.dumps(span.get("output") or {}, ensure_ascii=False, indent=2),
         error=span.get("error"),
+    )
+
+
+@dataclass(frozen=True)
+class Overview:
+    """The home page tiles, over the most recent answers."""
+
+    answers: int
+    llm_answers: int  # written by the LLM and passed the Verifier (or no Verifier)
+    refused: int
+    clarified: int
+    errors: int
+    rewritten: int  # the Verifier sent the draft back once
+    avg_seconds: float
+    p95_seconds: float
+    avg_tokens: int
+    users: int
+
+    def share(self, count: int) -> int:
+        return round(100 * count / self.answers) if self.answers else 0
+
+
+def overview(rows: list[TraceRow]) -> Overview:
+    """Raises nothing: an empty list gives zeros."""
+    seconds = sorted(r.seconds for r in rows)
+    p95 = seconds[min(len(seconds) - 1, math.ceil(0.95 * len(seconds)) - 1)] if seconds else 0.0
+    return Overview(
+        answers=len(rows),
+        llm_answers=sum(r.result == "LLM viết" for r in rows),
+        refused=sum(r.result == "refuse" for r in rows),
+        clarified=sum(r.result == "clarify" for r in rows),
+        errors=sum(r.result == "lỗi" for r in rows),
+        rewritten=sum((r.rounds or 0) > 1 for r in rows),
+        avg_seconds=round(sum(seconds) / len(seconds), 2) if seconds else 0.0,
+        p95_seconds=p95,
+        avg_tokens=round(sum(r.tokens for r in rows) / len(rows)) if rows else 0,
+        users=len({r.owner for r in rows}),
     )

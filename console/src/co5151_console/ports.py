@@ -29,6 +29,19 @@ class BackendAdmin(Protocol):
         """Conversations, most recently active first: `{conversation_id, owner_id, title, turns, created_at,
         updated_at}`. Raises BackendError."""
 
+    def prompts(self) -> list[dict[str, Any]]:
+        """The prompts operators may tune: `{key, agent, title, description, default, active: {version, text, author,
+        created_at, active} | None}`. Raises BackendError."""
+
+    def prompt_versions(self, key: str) -> list[dict[str, Any]] | None:
+        """Every saved version of `key`, newest first; None for an unknown key. Raises BackendError."""
+
+    def save_prompt(self, key: str, text: str, author: str) -> dict[str, Any]:
+        """The new active version. Raises BackendError (a refused text: its reason)."""
+
+    def activate_prompt(self, key: str, version: int | None) -> None:
+        """`version` None: back to the default in code. Raises BackendError."""
+
 
 class QuestionSetStore(Protocol):
     def list_sets(self) -> list[QuestionSetSummary]:

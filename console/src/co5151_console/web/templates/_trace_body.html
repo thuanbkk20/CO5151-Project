@@ -1,41 +1,62 @@
 {# One trace: shown as its own page (trace.html) and inside the side panel (trace_panel.html). #}
-<h1>Trace <code>{{ trace_id }}</code></h1>
+{% from "_ui.html" import outcome, tools %}
+<div class="page-head">
+  <div><h1>Trace <code>{{ trace_id[:12] }}</code></h1>
+    {% if detail %}<p>{{ detail.row.owner }} · {{ detail.row.created_at }} (UTC) · session <a href="{{ base }}/sessions/{{ detail.row.session }}" data-panel><code>{{ detail.row.session[:8] }}</code></a></p>{% endif %}
+  </div>
+  {% if detail %}{{ outcome(detail.row) }}{% endif %}
+</div>
 {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
-{% if not error and not detail %}<p class="muted">Không có trace này.</p>{% endif %}
+{% if not error and not detail %}<div class="card"><div class="empty">Không có trace này.</div></div>{% endif %}
 {% if detail %}
 {% set r = detail.row %}
-<table class="kv">
-  <tr><th>Session</th><td><a href="/sessions/{{ r.session }}"><code>{{ r.session }}</code></a></td></tr>
-  <tr><th>Người hỏi</th><td>{{ r.owner }}</td></tr>
-  <tr><th>Thời gian (UTC)</th><td>{{ r.created_at }}</td></tr>
-  <tr><th>Kết cục</th><td class="{{ r.tone }}">{{ r.result }}</td></tr>
-  <tr><th>LLM</th><td>{{ detail.llm or "không có (mẫu)" }}</td></tr>
-  <tr><th>Token · thời gian</th><td>{{ r.tokens }} token · {{ r.seconds }} s</td></tr>
-  {% if detail.llm_error %}<tr><th>Lỗi LLM</th><td class="warn">{{ detail.llm_error }}</td></tr>{% endif %}
-  {% if detail.error %}<tr><th>Lỗi</th><td class="error">{{ detail.error }}</td></tr>{% endif %}
-</table>
+<div class="tiles">
+  <div class="tile"><div class="label">Thời gian</div><div class="value">{{ r.seconds }}<small>s</small></div></div>
+  <div class="tile"><div class="label">Token</div><div class="value">{{ r.tokens }}</div></div>
+  <div class="tile"><div class="label">Vòng Verifier</div><div class="value">{{ r.rounds if r.rounds is not none else "—" }}</div>
+    <div class="hint">{{ "đã viết lại" if r.rounds and r.rounds > 1 else "không viết lại" }}</div></div>
+  <div class="tile"><div class="label">LLM</div><div class="value" style="font-size: 15px">{{ detail.llm or "không có (mẫu)" }}</div></div>
+</div>
+{% if detail.llm_error %}<div class="notice warn">Lỗi LLM (đã dùng phương án dự phòng): {{ detail.llm_error }}</div>{% endif %}
+{% if detail.error %}<div class="notice error">Lỗi: {{ detail.error }}</div>{% endif %}
 
-<h2>Câu hỏi</h2>
-<div class="notice">{{ detail.question or "(không có)" }}</div>
+<div class="card">
+  <div class="card-body">
+    <div class="bubble user">{{ detail.question or "(không có câu hỏi)" }}</div>
+    <div class="bubble bot">{{ detail.answer or "(không có câu trả lời — xem lỗi ở trên)" }}</div>
+  </div>
+</div>
 
-<h2>Luồng node</h2>
-{% if not detail.nodes %}<p class="muted">Trace này không có span (câu trả lời cũ hơn tính năng ghi span).</p>{% endif %}
-<ol class="flow">
-  {% for n in detail.nodes %}
-  <li>
-    <details>
-      <summary>
-        <strong>{{ n.label }}</strong> <code>{{ n.name }}</code>
-        <span class="muted">· {{ n.ms }} ms{% if n.tokens %} · {{ n.tokens }} token{% endif %}</span><br>
-        <span class="{{ n.tone }}">{{ n.summary }}</span>
-      </summary>
-      <div class="muted">Input</div><pre>{{ n.input }}</pre>
-      <div class="muted">Output</div><pre>{{ n.output }}</pre>
-    </details>
-  </li>
-  {% endfor %}
-</ol>
+<div class="card">
+  <div class="card-head"><h2>Luồng xử lý</h2><span class="muted small">{{ tools(r.tools) }}</span></div>
+  <div class="card-body">
+    {% if detail.graph %}{% include "_flow_graph.html" %}{% else %}<div class="empty">Trace này không có span (câu trả lời cũ hơn tính năng ghi span).</div>{% endif %}
+  </div>
+</div>
 
-<h2>Câu trả lời gửi người dùng</h2>
-<div class="notice">{{ detail.answer or "(không có — xem lỗi ở trên)" }}</div>
+{% if detail.nodes %}
+<div class="card">
+  <div class="card-head"><h2>Các bước theo thời gian</h2>
+    <span class="toolbar"><span class="muted small">tổng {{ detail.total_ms }} ms</span><button class="small" type="button" data-node-reset hidden>Bỏ lọc</button></span></div>
+  <ol class="spans">
+    {% for n in detail.nodes %}
+    <li data-span-node="{{ n.key }}">
+      <details>
+        <summary>
+          <span class="span-no">{{ loop.index }}</span>
+          <span class="span-name"><strong>{{ n.label }} <code class="muted">{{ n.name }}</code></strong>
+            <span class="summary {{ n.tone }}" title="{{ n.summary }}">{{ n.summary }}</span></span>
+          <span class="track" title="bắt đầu {{ n.start_ms }} ms · {{ n.ms }} ms"><span class="{{ n.tone }}" style="left: {{ n.offset }}%; width: {{ n.width }}%"></span></span>
+          <span class="span-ms">{{ n.ms }} ms{% if n.tokens %}<br>{{ n.tokens }} tk{% endif %}</span>
+        </summary>
+        <div class="span-io">
+          <div><h3>Input</h3><pre>{{ n.input }}</pre></div>
+          <div><h3>Output</h3><pre>{{ n.output }}</pre></div>
+        </div>
+      </details>
+    </li>
+    {% endfor %}
+  </ol>
+</div>
+{% endif %}
 {% endif %}

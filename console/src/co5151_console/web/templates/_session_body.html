@@ -1,20 +1,28 @@
 {# One session: its own page (session.html) and the side panel (session_panel.html). #}
-<h1>Session <code>{{ session_id }}</code></h1>
+{% from "_ui.html" import outcome, tools %}
+<div class="page-head">
+  <div><h1>Session <code>{{ session_id[:12] }}</code></h1>
+    {% if detail and detail.turns %}<p>Người dùng {{ detail.owner }} · {{ detail.turns|length }} lượt. Bấm “Xem trace” để mở graph của lượt đó.</p>{% endif %}
+  </div>
+  <a class="button small" href="{{ base }}/traces?session={{ session_id }}">Các trace của session</a>
+</div>
 {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
 {% if detail %}
-{% if not detail.turns %}<p class="muted">Session này chưa có lượt nào được trả lời.</p>{% else %}
-<p class="muted">Người dùng {{ detail.owner }} · {{ detail.turns|length }} lượt. Bấm “Xem trace” để mở luồng node của lượt đó.</p>
+<div class="card">
+{% if not detail.turns %}<div class="empty">Session này chưa có lượt nào được trả lời.</div>{% else %}
 <ol class="turns">
   {% for t in detail.turns %}{% set r = t.row %}
   <li>
-    <div class="bubble user"><span class="muted">{{ r.created_at }} · {{ r.owner }}</span><br>{{ t.question or "(không có)" }}</div>
+    <div class="turn-no">Lượt {{ loop.index }} · {{ r.created_at }}</div>
+    <div class="bubble user">{{ t.question or "(không có)" }}</div>
     <div class="bubble bot">{{ t.answer or "(không có câu trả lời)" }}</div>
     <div class="turn-meta">
-      <span class="{{ r.tone }}">{{ r.result }}</span> · {{ r.tools }} · {{ r.tokens }} token · {{ r.seconds }} s ·
-      <a href="/traces/{{ r.trace_id }}" data-panel>Xem trace</a>
+      {{ outcome(r) }} {{ tools(r.tools) }} <span>{{ r.tokens }} token · {{ r.seconds }} s</span>
+      <a href="{{ base }}/traces/{{ r.trace_id }}" data-panel>Xem trace →</a>
     </div>
   </li>
   {% endfor %}
 </ol>
 {% endif %}
+</div>
 {% endif %}

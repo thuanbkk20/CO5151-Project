@@ -1,11 +1,10 @@
 """Evaluation pages: pick a set, confirm (every answer costs LLM calls), follow the run, read its results."""
 
 from fastapi import APIRouter, Form, Request
-from fastapi.responses import RedirectResponse
 
 from ..models import InvalidInput
 from ..services.evaluation import MAX_LLM_CALLS_PER_TASK
-from .render import container, render
+from .render import container, redirect, render
 
 router = APIRouter(prefix="/eval")
 
@@ -48,7 +47,7 @@ def start(request: Request, set_id: int = Form(...)):
     except InvalidInput as e:
         return render(request, "eval_runs.html", status_code=422, runs=c.evaluation.runs(),
                       sets=c.question_sets.all(), error=str(e))  # fmt: skip
-    return RedirectResponse(f"/eval/runs/{run_id}", status_code=303)
+    return redirect(request, f"/eval/runs/{run_id}")
 
 
 @router.get("/runs/{run_id}")

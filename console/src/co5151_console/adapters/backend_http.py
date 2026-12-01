@@ -15,11 +15,13 @@ class HttpBackendAdmin:
         self._http = httpx.Client(base_url=base_url, timeout=TIMEOUT, transport=transport)
 
     def _get(self, path: str, **params: Any) -> httpx.Response:
+        return self._send("GET", path, params={k: v for k, v in params.items() if v is not None})
+
+    def _send(self, method: str, path: str, **kw: Any) -> httpx.Response:
         if not self._token:
             raise BackendError("Chưa đặt BACKEND_ADMIN_TOKEN trong .env (phải giống bên backend).")
         try:
-            res = self._http.get(path, params={k: v for k, v in params.items() if v is not None},
-                                 headers={"Authorization": f"Bearer {self._token}"})  # fmt: skip
+            res = self._http.request(method, path, headers={"Authorization": f"Bearer {self._token}"}, **kw)
         except httpx.HTTPError as e:
             raise BackendError(f"Không kết nối được backend ({self._http.base_url}): {type(e).__name__}") from e
         if res.status_code == 401:
@@ -46,6 +48,40 @@ class HttpBackendAdmin:
             return None
         _raise_for(res)
         return res.json()
+
+    def prompts(self) -> list[dict[str, Any]]:
+        res = self._get("/admin/prompts")
+        if res.status_code == 404:
+            raise BackendError("Backend chưa bật API admin hoặc chưa có API prompt (cập nhật backend).")
+        _raise_for(res)
+        return res.json()["items"]
+
+    def prompt_versions(self, key: str) -> list[dict[str, Any]] | None:
+        res = self._get(f"/admin/prompts/{key}/versions")
+        if res.status_code == 404:
+            return None
+        _raise_for(res)
+        return res.json()["items"]
+
+    def save_prompt(self, key: str, text: str, author: str) -> dict[str, Any]:
+        res = self._send("POST", f"/admin/prompts/{key}/versions", json={"text": text, "author": author})
+        if res.status_code == 422:
+            raise BackendError(f"Backend không nhận prompt này: {_detail(res)}")
+        _raise_for(res)
+        return res.json()
+
+    def activate_prompt(self, key: str, version: int | None) -> None:
+        _raise_for(self._send("PUT", f"/admin/prompts/{key}/active", json={"version": version}))
+
+
+def _detail(res: httpx.Response) -> str:
+    try:
+        detail = res.json().get("detail")
+    except ValueError:
+        return res.text[:200]
+    if isinstance(detail, list):  # FastAPI validation errors
+        return "; ".join(str(d.get("msg", d)) for d in detail)[:200]
+    return str(detail)[:200]
 
 
 def _raise_for(res: httpx.Response) -> None:
