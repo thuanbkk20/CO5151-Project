@@ -40,6 +40,7 @@ class Settings:
     max_questions: int = 10  # per conversation (UC9)
     admin_token: str | None = None  # the operator console's token; None: no admin API
     guest_login: bool = True  # `khach` signs in without a password
+    trace_record_values: bool = True  # spans keep student record values (demo); off: only their names (A6)
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -74,4 +75,5 @@ class Settings:
             max_questions=int(env.get("MAX_QUESTIONS_PER_CONVERSATION", cls.max_questions)),
             admin_token=env.get("BACKEND_ADMIN_TOKEN", "").strip() or None,
             guest_login=env.get("GUEST_LOGIN", "on").strip().lower() not in OFF_VALUES,
+            trace_record_values=env.get("TRACE_RECORD_VALUES", "on").strip().lower() not in OFF_VALUES,
         )

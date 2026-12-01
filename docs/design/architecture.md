@@ -60,7 +60,8 @@ sách đó (mục "Model LLM" bên dưới).
 10. **eval dùng gateway trong process** (gọi thẳng service của MCP server) để chạy nhanh; app luôn đi qua MCP.
 11. **Span từng node** (planner, MCP, writer, Verifier) lưu cùng trace trong bảng `trace_spans`, đọc qua
     `GET /traces/{id}/spans`, không stream: nháp bị Verifier loại chỉ thấy sau khi có câu trả lời cuối. Không lưu system prompt, token;
-    canary được thay bằng `[đã ẩn]`.
+    canary được thay bằng `[đã ẩn]`. Giá trị hồ sơ trong span theo `TRACE_RECORD_VALUES`: `on` (mặc định, để demo)
+    lưu cả giá trị; `off` chỉ giữ tên trường / tên fact (threat model A6).
 
 ## Verifier và chi phí LLM
 
@@ -105,7 +106,8 @@ câu "có thể chưa đạt" của `gpt-5-mini`; judge `gpt-oss-120b` cho cả 
 
 ## Còn mở
 
-1. **Dữ liệu điểm trong lịch sử chat** lệch cam kết D1 (threat model A6): `messages` và `trace_spans` lưu nguyên văn
-   số liệu học vụ, chưa có hạn tự xóa.
+1. **Dữ liệu điểm trong lịch sử chat** lệch cam kết D1 (threat model A6): `messages` (câu trả lời) và bản nháp trong
+   `trace_spans` có thể nêu số liệu học vụ, chưa có hạn tự xóa. Span lưu kết quả thô của Student Record khi
+   `TRACE_RECORD_VALUES=on` (mặc định, để demo); `off` chỉ giữ tên trường.
 2. Ngoài phạm vi final: migration (Alembic, hiện chỉ tạo bảng còn thiếu), PostgreSQL với server thật, đăng nhập qua
    endpoint của student-server, lịch sử của `khach` (mỗi lần đăng nhập là một danh tính mới).

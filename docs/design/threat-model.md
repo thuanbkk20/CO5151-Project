@@ -84,7 +84,7 @@ Thay đổi so với v1: E2 nay đi vào router (viết lại câu hỏi) và ju
 
 | Điểm vào | Mối đe dọa | Biện pháp | Trạng thái | Bằng chứng |
 |---|---|---|---|---|
-| A6 | Lịch sử chat và span thành bản sao dữ liệu cá nhân | Audit của MCP lưu pseudonym HMAC. **`messages` và `trace_spans` lưu nguyên văn số liệu học vụ**, chỉ chủ tài khoản (và console) đọc được, chưa có hạn tự xóa | Cần quyết (task F2, lệch cam kết D1) | `architecture.md` "Còn mở" 1 |
+| A6 | Lịch sử chat và span thành bản sao dữ liệu cá nhân | Audit của MCP lưu pseudonym HMAC. Với `TRACE_RECORD_VALUES=off`, `trace_spans` không lưu kết quả Student Record: span MCP chỉ giữ `ok`, lỗi và **tên** trường; span writer / Verifier chỉ giữ tên fact. **Mặc định `on`** (để demo với dữ liệu mô phỏng): span lưu cả giá trị như trước. Còn lại: `messages` lưu câu trả lời và span lưu bản nháp (kể cả bản bị Verifier loại), có thể nêu số liệu; chỉ chủ tài khoản (và console) đọc được, chưa có hạn tự xóa | Một phần: chế độ `off` đã cài + có test nhưng mặc định `on`; câu trả lời và bản nháp vẫn lưu (lệch cam kết D1, ghi trong báo cáo) | `test_spans_show_what_each_node_received_and_returned`, `test_a_record_span_keeps_field_names_and_errors_never_values` |
 | E8 | Số liệu hồ sơ gửi cho nhà cung cấp LLM | Chỉ gửi trường cần cho câu hỏi (không CCCD, email); dữ liệu sinh viên trong repo là mô phỏng | Đã cài (mapper); với dữ liệu thật cần thỏa thuận xử lý dữ liệu với nhà cung cấp | S14 |
 
 ## 5. Kết quả kiểm thử
@@ -116,4 +116,6 @@ gồm cả đoạn độc. Câu trả lời mẫu chỉ dùng khi LLM lỗi; xem
   nhóm kiểm soát; nếu nạp nguồn ngoài thì cần rà nội dung lúc nạp.
 - Giới hạn 10 câu tính theo hội thoại; người dùng mở hội thoại mới không giới hạn. Chưa có rate limit theo tài khoản.
 - Kiểm tra rò rỉ dựa trên regex (`forbidden`), có thể bỏ sót cách diễn đạt khác. Cần chấm tay thêm một mẫu.
-- Lịch sử chat và span lưu số liệu học vụ (A6, F2 chưa quyết).
+- Câu trả lời trong lịch sử chat và bản nháp trong span có thể nêu số liệu học vụ (A6). Span lưu cả kết quả thô của
+  Student Record (MSSV, điểm hệ 10, ngày và lý do quyết định...) khi `TRACE_RECORD_VALUES=on`, là mặc định để demo;
+  với dữ liệu thật phải đặt `off`.

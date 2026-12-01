@@ -41,6 +41,12 @@ def clip(value: Any, secrets: tuple[str, ...] = (), depth: int = 0) -> Any:
     return clip(str(value), secrets, depth)
 
 
+def field_names(values: dict[str, Any] | None) -> list[str]:
+    """The names of student record values without the values: a span says which facts a node read or was given,
+    never the facts themselves (threat model A6). The answer that states them is kept in `messages`."""
+    return list(values or {})
+
+
 @dataclass
 class OpenSpan:
     """Filled in by the node while the span is open."""
@@ -51,11 +57,18 @@ class OpenSpan:
 
 
 class SpanRecorder:
-    def __init__(self, *, secrets: Iterable[str] = (), keep: bool = True):
+    def __init__(self, *, secrets: Iterable[str] = (), keep: bool = True, record_values: bool = False):
+        """`record_values`: keep the student record values in the spans (the demo, debugging; on in the app by
+        default, `TRACE_RECORD_VALUES`); False keeps only their names (threat model A6)."""
         self._secrets = tuple(s for s in secrets if s)
         self._keep = keep
+        self.record_values = record_values
         self._start = time.perf_counter()
         self.spans: list[Span] = []
+
+    def facts(self, values: dict[str, Any]) -> dict[str, Any] | list[str]:
+        """Student record values as a span keeps them: the values when `record_values`, else their names."""
+        return dict(values) if self.record_values else field_names(values)
 
     @contextmanager
     def span(self, node: str, name: str, input: dict[str, Any]) -> Iterator[OpenSpan]:

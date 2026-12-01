@@ -7,7 +7,7 @@ from co5151_contracts import ErrorCode
 
 from ....domain.evidence import Action, Decision, Regulation
 from ...ports import RegulationGateway, StudentRecordGateway
-from ...tracing import DISCARD, SpanRecorder
+from ...tracing import DISCARD, SpanRecorder, field_names
 
 STUDENT_TOOLS = {Action.SUMMARY: "get_my_academic_summary", Action.WARNINGS: "get_my_academic_decisions"}
 REGULATION_TOOL = "search_regulations"
@@ -85,8 +85,21 @@ class StudentTools:
     async def _call(self, tool: str, token: str, spans: SpanRecorder):
         with spans.span("student_record", tool, {"tool": tool, "args": {}, "token": "(ẩn)"}) as span:
             res = await self._gateway.call(tool, token)
-            span.output = res.model_dump(mode="json", exclude_none=True)
+            span.output = record_span_output(res, values=spans.record_values)
         return res
+
+
+def record_span_output(res: Any, *, values: bool = False) -> dict[str, Any]:
+    """What a trace keeps of a Student Record read: the whole result with `values` (TRACE_RECORD_VALUES, on by
+    default for the demo), else whether it worked and which fields came back (threat model A6). A failure has no
+    data and keeps its error code and safe message."""
+    out = res.model_dump(mode="json", exclude_none=True)
+    if values:
+        return out
+    data = out.pop("data", None)
+    if isinstance(data, dict):
+        out["fields"] = field_names(data)
+    return out
 
 
 class RegulationSearch:

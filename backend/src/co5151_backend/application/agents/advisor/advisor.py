@@ -182,7 +182,7 @@ class Advisor:
     ) -> Draft | None:
         """The answer. Without a usable LLM: the template answer, or None for a rewrite (nothing can rewrite it)."""
         name = "rewrite" if revise else "draft"
-        with spans.span("writer", name, _writer_input(question, evidence, revise)) as span:
+        with spans.span("writer", name, _writer_input(question, evidence, revise, spans)) as span:
             draft = await self._write(question, evidence, model=model, history=history, token=token, revise=revise,
                                       standalone=standalone)  # fmt: skip
             span.output = _writer_output(draft, model)
@@ -253,11 +253,11 @@ def _planner_output(decision: Decision) -> dict:
     return out
 
 
-def _writer_input(question: str, evidence: Evidence, revise: tuple[str, Verdict] | None) -> dict:
+def _writer_input(question: str, evidence: Evidence, revise: tuple[str, Verdict] | None, spans: SpanRecorder) -> dict:
     """What the answer is written from; the system prompt is left out (it carries the canary)."""
     data = {
         "question": question,
-        "student_facts": evidence.student_facts(),
+        "student_facts": spans.facts(evidence.student_facts()),  # names only with TRACE_RECORD_VALUES=off (A6)
         "regulations": [{"id": r.id, "title": r.title} for r in evidence.regulations],
     }
     if revise is not None:
