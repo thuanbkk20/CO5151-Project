@@ -17,6 +17,7 @@ from ...domain.conversation import ChatSettings, Conversation, Message, MessageR
 from ...domain.errors import AnswerFailed, InvalidRequest, NotFound
 from ...domain.evidence import Evidence
 from ...domain.principal import Principal, Role
+from ...domain.prompts import PromptSet
 from ...domain.trace import Outcome, Trace, Usage, new_trace_id
 from .. import events
 from ..agents.advisor import prompts
@@ -32,10 +33,12 @@ from ..ports import (
     ChatTurn,
     ConversationRepository,
     EventSink,
+    PromptStore,
     StudentTokenIssuer,
     TraceRepository,
 )
 from ..tracing import SpanRecorder
+from .prompts import active_prompts
 
 logger = logging.getLogger(__name__)
 
@@ -69,12 +72,14 @@ class AskQuestion:
         student_tokens: StudentTokenIssuer,
         models: ChatModels,
         advisor: Advisor,
-        router_for: Callable[[ChatModel | None], ActionRouter | None],
-        verifier_for: Callable[[ChatModel | None], ComplianceVerifier | None],
+        router_for: Callable[[ChatModel | None, PromptSet], ActionRouter | None],
+        verifier_for: Callable[[ChatModel | None, PromptSet], ComplianceVerifier | None],
+        prompts: PromptStore | None = None,
         history_messages: int = 10,
         max_questions: int = 10,
         record_values: bool = False,
     ):
+        """`prompts`: the versions tuned on the console, read at the start of every turn; None: the defaults."""
         self._chats = chats
         self._traces = traces
         self._accounts = accounts
@@ -83,6 +88,7 @@ class AskQuestion:
         self._advisor = advisor
         self._router_for = router_for
         self._verifier_for = verifier_for
+        self._prompts = prompts
         self._history_messages = history_messages
         self._max_questions = max_questions
         self._record_values = record_values  # TRACE_RECORD_VALUES: student record values in the spans
@@ -130,7 +136,9 @@ class AskQuestion:
         model = self._models.create(*self._offered(conversation.settings))
         llm = f"{model.provider}/{model.model}" if model else None
         try:
-            turn = await self._answer(question, history, model, self._student_token(principal), emit, spans)
+            prompt_set = await active_prompts(self._prompts)
+            turn = await self._answer(question, history, model, self._student_token(principal), emit, spans,
+                                      prompt_set)  # fmt: skip
         except Exception as e:
             logger.exception("trace=%s failed", trace_id)
             failed = Trace(trace_id=trace_id, conversation_id=conversation_id, user_message_id=asked.id,
@@ -185,9 +193,11 @@ class AskQuestion:
         token: str | None,
         emit: EventSink,
         spans: SpanRecorder,
+        prompt_set: PromptSet,
     ) -> "_Turn":
-        verifier = self._verifier_for(model)
-        gathered = await self._advisor.gather(question, token=token, planner=Planner(self._router_for(model)),
+        verifier = self._verifier_for(model, prompt_set)
+        router = self._router_for(model, prompt_set)
+        gathered = await self._advisor.gather(question, token=token, planner=Planner(router),
                                               history=history, need_standalone=bool(getattr(verifier, "judges", False)),
                                               emit=emit, spans=spans)  # fmt: skip
         turn = _Turn(gathered.steps, gathered.tool_calls, gathered.citations, gathered.usage, list(gathered.llm_errors))
@@ -199,7 +209,7 @@ class AskQuestion:
         await emit(events.step("write"))
         standalone = gathered.standalone_question
         draft = await self._advisor.write(question, evidence, model=model, history=history, token=token,
-                                          standalone=standalone, spans=spans)  # fmt: skip
+                                          standalone=standalone, prompt_set=prompt_set, spans=spans)  # fmt: skip
         turn.add_draft(draft)
         if verifier is None:
             return turn
@@ -226,7 +236,7 @@ class AskQuestion:
                 await emit(events.step("write", revision=True))
                 rewrite = await self._advisor.write(question, evidence, model=model, history=history, token=token,
                                                     revise=(turn.text, verdict), standalone=standalone,
-                                                    spans=spans)  # fmt: skip
+                                                    prompt_set=prompt_set, spans=spans)  # fmt: skip
             if rewrite is None:
                 turn.text, turn.outcome = prompts.refusal(verdict), Outcome.REFUSE
                 return turn

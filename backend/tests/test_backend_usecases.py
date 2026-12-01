@@ -125,7 +125,7 @@ async def test_verifier_sees_only_the_evidence_the_draft_was_written_from():
 async def test_the_verifier_judges_the_standalone_question_of_a_follow_up():
     app = App("Lần 1", "Bạn còn thiếu 15 tín chỉ.", verifier=ScriptedVerifier(PASS, PASS))
     standalone = "Em còn thiếu bao nhiêu tín chỉ để tốt nghiệp?"
-    app.ask._router_for = lambda model: LLMActionRouter(
+    app.ask._router_for = lambda model, prompt_set: LLMActionRouter(
         Script(
             json.dumps(
                 {"action": "RESPOND", "standalone_question": standalone, "regulation_query": "", "clarify_question": ""}

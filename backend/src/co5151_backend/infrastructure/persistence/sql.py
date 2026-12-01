@@ -29,8 +29,9 @@ from ...domain.conversation import (
     utcnow,
 )
 from ...domain.errors import NotFound
+from ...domain.prompts import PromptVersion
 from ...domain.trace import Outcome, SessionRecord, Span, Trace, TraceRecord, Usage
-from .tables import Base, ConversationRow, MessageRow, SpanRow, TraceRow
+from .tables import Base, ConversationRow, MessageRow, PromptVersionRow, SpanRow, TraceRow
 
 SUPPORTED_BACKENDS = ("sqlite", "postgresql")
 _INSERT = {"sqlite": sqlite.insert, "postgresql": postgresql.insert}
@@ -334,6 +335,55 @@ class SqlTraceRepository:
 
     async def sessions(self, *, limit: int = 50) -> list[SessionRecord]:
         return await self._chats.sessions(limit)
+
+
+class SqlPromptStore:
+    """The PromptStore on the same database as the chat history."""
+
+    def __init__(self, chats: SqlChatRepository):
+        self._chats = chats
+
+    async def active(self) -> list[PromptVersion]:
+        async with self._chats._session() as s:
+            rows = await s.scalars(select(PromptVersionRow).where(PromptVersionRow.active.is_(True)))
+            return [_prompt(row) for row in rows]
+
+    async def versions(self, key: str) -> list[PromptVersion]:
+        async with self._chats._session() as s:
+            rows = await s.scalars(
+                select(PromptVersionRow).where(PromptVersionRow.key == key).order_by(PromptVersionRow.version.desc())
+            )
+            return [_prompt(row) for row in rows]
+
+    async def save(self, key: str, text: str, author: str) -> PromptVersion:
+        async with self._chats._session() as s:
+            last = await s.scalar(select(func.max(PromptVersionRow.version)).where(PromptVersionRow.key == key))
+            await s.execute(update(PromptVersionRow).where(PromptVersionRow.key == key).values(active=False))
+            row = PromptVersionRow(key=key, version=(last or 0) + 1, text=text, author=author, active=True,
+                                   created_at=utcnow())  # fmt: skip
+            s.add(row)
+        return _prompt(row)
+
+    async def activate(self, key: str, version: int | None) -> bool:
+        async with self._chats._session() as s:
+            if version is not None:
+                found = await s.scalar(
+                    select(PromptVersionRow.version).where(
+                        PromptVersionRow.key == key, PromptVersionRow.version == version
+                    )
+                )
+                if found is None:
+                    return False
+            await s.execute(
+                update(PromptVersionRow)
+                .where(PromptVersionRow.key == key)
+                .values(active=PromptVersionRow.version == version if version is not None else False)
+            )
+            return True
+
+
+def _prompt(row: PromptVersionRow) -> PromptVersion:
+    return PromptVersion(row.key, row.version, row.text, row.author, _utc(row.created_at), bool(row.active))
 
 
 def _title(title: str | None) -> str | None:

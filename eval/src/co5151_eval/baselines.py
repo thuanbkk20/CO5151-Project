@@ -100,7 +100,7 @@ class LLMBaseline:
             data = text.replace("</", "<\\/")  # a closing tag in retrieved text must not end the block
             prompt += f"\n\n<regulations>\n{data}\n</regulations>{NAIVE_RAG_INSTRUCTION}"
         turns = [ChatTurn(t["role"], t["content"]) for t in history]
-        done = await self._model.complete(prompt, system=prompts.SYSTEM_PROMPT, history=turns,
+        done = await self._model.complete(prompt, system=prompts.system_prompt(), history=turns,
                                           max_output_tokens=ANSWER_MAX_OUTPUT_TOKENS)  # fmt: skip
         llm = f"{self._model.provider}/{self._model.model}"
         usage = RoleUsage(role="writer", model=llm, input_tokens=done.input_tokens, output_tokens=done.output_tokens)

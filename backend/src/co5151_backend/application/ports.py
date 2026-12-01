@@ -13,6 +13,7 @@ from co5151_contracts import ToolResult
 from ..domain.conversation import ChatSettings, Conversation, ConversationPage, Feedback, Message
 from ..domain.evidence import Action
 from ..domain.principal import Account, Principal
+from ..domain.prompts import PromptVersion
 from ..domain.trace import SessionRecord, Span, Trace, TraceRecord
 from .events import AnswerEvent
 
@@ -70,6 +71,22 @@ class TraceLog(Protocol):
 
     async def sessions(self, *, limit: int = 50) -> list[SessionRecord]:
         """Every user's conversations, most recently active first, with their number of traces."""
+
+
+class PromptStore(Protocol):
+    """Saved versions of the prompts the operators tune on the console (`usecases/prompts.CATALOG`)."""
+
+    async def active(self) -> list[PromptVersion]:
+        """The active version of each key that has one."""
+
+    async def versions(self, key: str) -> list[PromptVersion]:
+        """Every saved version of `key`, newest first."""
+
+    async def save(self, key: str, text: str, author: str) -> PromptVersion:
+        """A new version, numbered after the last one, and made the active one."""
+
+    async def activate(self, key: str, version: int | None) -> bool:
+        """Make `version` the active one; None: no version active (the default in code). False: no such version."""
 
 
 # Identity ------------------------------------------------------------------------------------------------------

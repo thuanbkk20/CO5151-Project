@@ -197,3 +197,30 @@ async def admin_sessions(c: Deps, limit: int = 50) -> s.AdminSessionListOut:
     """Every user's conversations, most recently active first; their turns are `/admin/traces?conversation_id=`."""
     sessions = await c.operator_traces.sessions(limit=limit)
     return s.AdminSessionListOut(items=[s.AdminSessionOut.of(r) for r in sessions])
+
+
+@router.get("/admin/prompts", tags=["admin"], dependencies=[Operator])
+async def admin_prompts(c: Deps) -> s.PromptListOut:
+    """The prompts operators may tune, with their default and the active version."""
+    return s.PromptListOut(items=[s.PromptOut.of(v) for v in await c.manage_prompts.all()])
+
+
+@router.get("/admin/prompts/{key}/versions", tags=["admin"], dependencies=[Operator])
+async def admin_prompt_versions(key: str, c: Deps) -> s.PromptVersionListOut:
+    """Every saved version of one prompt, newest first."""
+    return s.PromptVersionListOut(items=[s.PromptVersionOut.of(p) for p in await c.manage_prompts.versions(key)])
+
+
+@router.post("/admin/prompts/{key}/versions", status_code=status.HTTP_201_CREATED, tags=["admin"],
+             dependencies=[Operator])  # fmt: skip
+async def admin_save_prompt(key: str, body: s.PromptIn, c: Deps) -> s.PromptVersionOut:
+    """Save a new version and make it active: the next turn is written with it."""
+    return s.PromptVersionOut.of(await c.manage_prompts.save(key, body.text, body.author))
+
+
+@router.put("/admin/prompts/{key}/active", status_code=status.HTTP_204_NO_CONTENT, tags=["admin"],
+            dependencies=[Operator])  # fmt: skip
+async def admin_activate_prompt(key: str, body: s.ActivePromptIn, c: Deps) -> Response:
+    """Use an older version again, or (`version: null`) the default in code."""
+    await c.manage_prompts.activate(key, body.version)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

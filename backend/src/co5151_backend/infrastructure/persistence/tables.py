@@ -1,9 +1,11 @@
-"""Tables of the chat history. Portable types only (String, Text, Integer, DateTime, JSON): SQLite and PostgreSQL."""
+"""Tables of the chat history and of the prompt versions.
+
+Portable types only (String, Text, Integer, Boolean, DateTime, JSON): SQLite and PostgreSQL."""
 
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 ID = String(36)  # UUID text
@@ -80,3 +82,16 @@ class SpanRow(Base):
     input_tokens: Mapped[int] = mapped_column(Integer, default=0)
     output_tokens: Mapped[int] = mapped_column(Integer, default=0)
     error: Mapped[str | None] = mapped_column(Text)
+
+
+class PromptVersionRow(Base):
+    """One saved text of a prompt tuned on the console; at most one active version per key."""
+
+    __tablename__ = "prompt_versions"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    version: Mapped[int] = mapped_column(Integer, primary_key=True)
+    text: Mapped[str] = mapped_column(Text)
+    author: Mapped[str] = mapped_column(String(255))
+    active: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime]

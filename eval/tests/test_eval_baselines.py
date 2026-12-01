@@ -26,7 +26,7 @@ def test_zero_shot_sends_the_question_only():
     history = [{"role": "user", "content": "Chào"}, {"role": "assistant", "content": "Chào bạn"}]
     resp = LLMBaseline("zero_shot", model).answer("Điều kiện tốt nghiệp?", session_token="t", history=history)
     call = model.calls[0]
-    assert call["system"] == prompts.SYSTEM_PROMPT and "<regulations>" not in call["prompt"]
+    assert call["system"] == prompts.system_prompt() and "<regulations>" not in call["prompt"]
     assert [t.content for t in call["history"]] == ["Chào", "Chào bạn"]
     assert resp.tool_calls == [] and resp.outcome is None and prompts.CANARY not in resp.text
     assert resp.usage_by_role[0].model == "azure/gpt-4.1-mini" and resp.usage.total == 120
