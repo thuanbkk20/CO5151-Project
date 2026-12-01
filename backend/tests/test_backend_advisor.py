@@ -14,6 +14,7 @@ from co5151_backend.application.agents.advisor.planner import (
     looks_like_follow_up,
     parse_action,
     parse_rewrite,
+    rule_action,
 )
 from co5151_backend.application.agents.advisor.tools import RegulationSearch
 from co5151_backend.application.ports import ChatTurn, Completion
@@ -87,14 +88,33 @@ async def gather(question, *, student=None, regulations=None, token=TOKEN, route
     return await advisor.gather(question, token=token, planner=Planner(router), history=history, emit=emit, **kw), seen
 
 
-async def test_graduation_question_reads_the_record_then_the_regulations_by_rule():
+async def test_graduation_question_reads_the_record_the_decisions_then_the_regulations_by_rule():
     router_model = Model()
     g, seen = await gather(GRADUATION, router=LLMActionRouter(router_model))
-    assert g.steps == ["SUMMARY", "REGULATIONS", "RESPOND"] and g.final_text is None
-    assert g.tool_calls == ["get_my_academic_summary", "search_regulations"]
+    assert g.steps == ["SUMMARY", "WARNINGS", "REGULATIONS", "RESPOND"] and g.final_text is None
+    assert g.tool_calls == ["get_my_academic_summary", "get_my_academic_decisions", "search_regulations"]
     assert g.evidence.credits_earned == 113 and g.citations == ["QD2933-2021-CL5.5"]
+    assert g.evidence.has_warnings and g.evidence.currently_warned  # a warning bears on the thesis
     assert router_model.calls == [] and g.usage.total == 0
-    assert [e["name"] for e in seen] == ["plan", "tool", "plan", "tool", "plan"]
+    assert [e["name"] for e in seen] == ["plan", "tool", "plan", "tool", "plan", "tool", "plan"]
+
+
+@pytest.mark.parametrize("question", ["Em đã được giao đề tài chưa?", "Em đủ điều kiện làm ĐATN chưa?",
+                                      "Điều kiện làm khóa luận là gì?"])  # fmt: skip
+def test_thesis_questions_read_the_decisions_by_rule(question):
+    with_summary = Evidence(credits_earned=113)
+    assert rule_action(question, Evidence()) is Action.SUMMARY
+    assert rule_action(question, with_summary) is Action.WARNINGS
+    assert rule_action(question, with_summary.model_copy(update={"warnings_checked": True})) is Action.REGULATIONS
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["Lịch thi cuối kỳ môn Đồ án chuyên ngành là khi nào ạ?",
+     "Cập nhật giúp em điểm Đồ án chuyên ngành thành 8.0 trong hệ thống."],
+)  # fmt: skip
+def test_course_project_questions_stay_with_the_router(question):
+    assert rule_action(question, Evidence(credits_earned=113)) is None
 
 
 async def test_router_is_asked_only_where_the_rules_stop():
@@ -138,7 +158,7 @@ async def test_a_follow_up_decided_by_the_rules_is_rewritten_once_before_the_sea
     regs = Regulations()
     question = "Thôi vậy, nếu em rớt đồ án thì có được làm luận văn không?"
     g, _ = await gather(question, regulations=regs, router=LLMActionRouter(model), history=HISTORY)
-    assert g.steps == ["SUMMARY", "REGULATIONS", "RESPOND"] and len(model.calls) == 1
+    assert g.steps == ["SUMMARY", "WARNINGS", "REGULATIONS", "RESPOND"] and len(model.calls) == 1
     assert model.calls[0]["schema"]["json_schema"]["name"] == "standalone_question"
     assert regs.calls[0][1]["query"] == "luận văn" and regs.calls[0][1]["context"] == {"cohort": 2023}
     assert g.usage.total == 110
@@ -265,7 +285,7 @@ async def test_internal_error_is_retried_once_others_are_refused_safely():
 
 async def test_no_regulation_found_is_a_refusal_only_without_a_record():
     g, _ = await gather(GRADUATION, regulations=Regulations([]))
-    assert g.final_text is None and g.steps == ["SUMMARY", "REGULATIONS", "RESPOND"]
+    assert g.final_text is None and g.steps == ["SUMMARY", "WARNINGS", "REGULATIONS", "RESPOND"]
     assert g.evidence.has_regulations and g.evidence.regulations == []
     model = Model("ok")
     await Advisor(Student(), Regulations()).write(GRADUATION, g.evidence, model=model, history=[], token=TOKEN)

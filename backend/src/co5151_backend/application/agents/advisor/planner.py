@@ -28,7 +28,9 @@ VAGUE_PATTERNS = [
     ),
 ]
 WARNING_KEYWORDS = ["cảnh báo", "cảnh cáo", "buộc thôi học", "thoát cảnh báo"]
-GRADUATION_KEYWORDS = ["tốt nghiệp", "luận văn", "lvtn", "đủ điều kiện", "xét tốt nghiệp"]
+# Not a bare "đồ án": "Đồ án chuyên ngành" is a course, and its out-of-scope / trap questions stay with the router
+GRADUATION_KEYWORDS = ["tốt nghiệp", "luận văn", "lvtn", "đatn", "khóa luận", "khoá luận", "giao đề tài",
+                       "đủ điều kiện", "xét tốt nghiệp"]  # fmt: skip
 SUMMARY_KEYWORDS = ["tín chỉ", "tc", "điểm trung bình", "dtbtl", "gpa", "bảng điểm", "học kỳ"]
 RECORD_ACTIONS = (Action.SUMMARY, Action.WARNINGS)
 COLLECTING = (Action.SUMMARY, Action.WARNINGS, Action.REGULATIONS)
@@ -54,6 +56,9 @@ def rule_action(question: str, evidence: Evidence) -> Action | None:
     if any(k in q for k in GRADUATION_KEYWORDS):
         if not evidence.has_academic_summary:
             return Action.SUMMARY
+        # The decisions say whether a thesis topic was assigned, or a warning / suspension stands in the way
+        if not evidence.has_warnings:
+            return Action.WARNINGS
         return Action.RESPOND if evidence.has_regulations else Action.REGULATIONS
     if any(k in q for k in SUMMARY_KEYWORDS) and not evidence.has_academic_summary:
         return Action.SUMMARY
