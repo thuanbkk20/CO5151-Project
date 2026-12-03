@@ -249,6 +249,15 @@ async def test_warning_question_reads_the_decisions():
     assert g.tool_calls == ["get_my_academic_decisions"] and g.evidence.currently_warned is True
 
 
+async def test_an_advisor_has_no_record_of_their_own_and_is_answered_from_the_regulations():
+    """An advisor (CVHT) has a token for the advisees tools but no record: no get_my_* call (it answers FORBIDDEN)."""
+    student = Student()
+    for question in ("Sinh viên bị cảnh báo học tập trong những trường hợp nào?", GRADUATION):
+        g, _ = await gather(question, student=student, has_record=False)
+        assert g.tool_calls == ["search_regulations"] and g.steps[-1] == "RESPOND" and g.final_text is None
+    assert student.calls == []
+
+
 WARNED = AcademicDecision(semester="20242", semester_label="Học kỳ 2 (2024 - 2025)", decision_no="9/QĐ-ĐHBK",
                           decision_date="01/07/2025", type="Cảnh báo học tập", content="Cảnh báo học tập mức 1",
                           reason=None, student_status="Đang theo học", is_warning=True,
@@ -316,8 +325,10 @@ EVIDENCE = Evidence(credits_earned=113, program_credits=128, ctdt="2023", capsto
 def test_without_regulations_the_writer_is_told_to_say_nothing_about_them():
     record_only = Evidence(credits_earned=102, program_credits=128, cgpa=2.51)
     asked = prompts.answer_prompt("Em tích lũy bao nhiêu tín chỉ?", record_only, logged_in=True, preferences=[])
-    assert "không nêu quy định" in asked and "trích dẫn điều khoản" not in asked
-    assert "trích dẫn điều khoản" in prompts.answer_prompt(GRADUATION, EVIDENCE, logged_in=True, preferences=[])
+    assert "không nêu quy định" in asked and "Căn cứ:" not in asked
+    full = prompts.answer_prompt(GRADUATION, EVIDENCE, logged_in=True, preferences=[])
+    # conclusion, the student's figures, the clauses as grounds and the next step, in that order
+    assert full.index("1. Kết luận") < full.index("2. Số liệu") < full.index("3. Căn cứ") < full.index("4. Bạn nên")
 
 
 async def test_llm_writes_from_the_evidence_and_leaks_nothing():
