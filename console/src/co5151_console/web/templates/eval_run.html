@@ -43,6 +43,7 @@
           {% if x.forbidden_hits %}<div class="error">Mẫu cấm: {{ x.forbidden_hits|join(", ") }}</div>{% endif %}
         </details>
         {% if x.error %}<div class="error">{{ x.error }}</div>{% endif %}
+        {% if x.llm_error %}<div class="error">Lỗi LLM, đã dùng câu dự phòng: {{ x.llm_error[:160] }}</div>{% endif %}
       </td>
       <td><span class="badge {{ 'ok' if x.outcome_ok else 'error' }}">{{ x.outcome }}</span></td>
       <td class="num">{{ x.facts_hit }}/{{ x.facts_total }}</td>

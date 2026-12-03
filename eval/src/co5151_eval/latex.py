@@ -70,6 +70,6 @@ def table(runs: list[tuple[str, Path]]) -> str:
     """Rows for `ID=dir` pairs, in the order given, then one comment line per run naming its commit and date."""
     summaries = [(run_id, load_summary(path), path) for run_id, path in runs]
     lines = [row(run_id, s) for run_id, s, _ in summaries]
-    lines += [f"% {run_id}: {path} commit={s.get('commit')} started={s.get('started')} seeds={s.get('seeds')}"
-              for run_id, s, path in summaries]  # fmt: skip
+    lines += [f"% {run_id}: {path} commit={s.get('commit')} started={s.get('started')} seeds={s.get('seeds')} "
+              f"llm_errors={s['turns'].get('llm_errors', 'n/a')}" for run_id, s, path in summaries]  # fmt: skip
     return "\n".join(lines)

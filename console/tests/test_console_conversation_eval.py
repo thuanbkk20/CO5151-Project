@@ -4,6 +4,7 @@ httpx.MockTransport (no network, no LLM)."""
 
 import json
 
+import httpx
 import pytest
 from console_fakes import PASSWORD, TOKEN, FakeBackend, signed_in
 
@@ -158,3 +159,23 @@ def test_the_pages_import_run_and_download(tmp_path):
     assert json.loads(c.get(f"{run_url}/summary.json").text)["suite"] == "conversations"
     assert c.post("/eval/conversation-runs", data={"set_id": small, "repeats": 9}).status_code == 422
     assert c.get("/eval/runs/99/summary.json").status_code == 404
+
+
+def test_a_fallback_after_an_llm_error_is_shown_not_scored_as_clean(tmp_path):
+    backend = FakeBackend(answers=ANSWERS)
+    handle = backend.handle
+
+    def rate_limited(request):  # the backend answers 200 with a fallback and reports the failed call in the trace
+        res = handle(request)
+        if request.url.path.endswith("/messages") and res.status_code == 200:
+            body = res.json()
+            body["trace"]["llm_error"] = "planner: RateLimitError: Error code: 429"
+            return httpx.Response(200, json=body)
+        return res
+
+    backend.handle = rate_limited
+    evaluation, set_id, _ = setup(tmp_path, backend)
+    report = evaluation.conversation_report(evaluation.start_conversations(set_id, repeats=1))
+
+    assert report.results[0].record.llm_error.startswith("planner: RateLimitError")
+    assert report.summary["turns"]["llm_errors"] == 4 and report.summary["turns"]["errors"] == 0

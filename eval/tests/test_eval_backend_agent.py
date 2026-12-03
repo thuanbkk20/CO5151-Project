@@ -85,6 +85,8 @@ def test_ablation_cells_override_the_environment(monkeypatch):
     assert (
         cells["ablation_rule_planner"]["planner"] == "rule" and cells["ablation_rules_verifier"]["verifier"] == "rules"
     )
+    rule_planner = cells["ablation_rule_planner"]  # only the planner changes: the configured judge stays
+    assert (rule_planner["verifier_provider"], rule_planner["verifier_model"]) == ("foundry", "gpt-5-mini")
     same = cells["ablation_same_model_judge"]
     assert (same["verifier_provider"], same["verifier_model"], same["seed"]) == (None, None, 3)
     judged = make_agent_config(judge="foundry/Phi-4").describe()

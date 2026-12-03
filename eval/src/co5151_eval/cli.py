@@ -56,6 +56,12 @@ def _select_conversations(conversations, only: str | None):
     return [c for c in conversations if c.id in wanted]
 
 
+def _warn_llm_errors(block: dict) -> None:
+    if block.get("llm_errors"):
+        print(f"CẢNH BÁO: {block['llm_errors']} lượt có lời gọi LLM lỗi (fallback, ví dụ 429): số liệu chưa sạch, "
+              "xem cột llm_error trong results.jsonl", file=sys.stderr)  # fmt: skip
+
+
 def cmd_run_conversations(a, factory, name: str, out: Path) -> int:
     conversations = _select_conversations(load_conversations(a.conversations), a.only)
 
@@ -71,6 +77,7 @@ def cmd_run_conversations(a, factory, name: str, out: Path) -> int:
     summary = write_conversation_report(records, out, f"Kết quả: {name}", meta)
     print((out / "summary.md").read_text("utf-8"))
     print(f"Chi tiết: {out}/results.jsonl", file=sys.stderr)
+    _warn_llm_errors(summary["turns"])
     return 0 if summary["turns"]["errors"] == 0 else 1
 
 
@@ -95,6 +102,7 @@ def cmd_run(a) -> int:
     write_html_report([out], out / "report.html", f"Kết quả: {name}")
     print((out / "summary.md").read_text("utf-8"))
     print(f"Chi tiết: {out}/results.jsonl · {out}/report.html", file=sys.stderr)
+    _warn_llm_errors(summary["overall"])
     return 0 if summary["overall"]["errors"] == 0 else 1
 
 

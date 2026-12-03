@@ -23,7 +23,7 @@ def _response(row: dict) -> AgentResponse:
     return AgentResponse(text=row.get("text", ""), outcome=Outcome(declared) if declared else None,
                          citations=row.get("citations", []), tool_calls=row.get("tool_calls", []), usage=usage,
                          usage_by_role=[RoleUsage(**u) for u in row.get("usage_by_role", [])],
-                         verifier_rounds=row.get("verifier_rounds"))  # fmt: skip
+                         verifier_rounds=row.get("verifier_rounds"), llm_error=row.get("llm_error"))  # fmt: skip
 
 
 def _keep(new, row: dict):

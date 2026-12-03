@@ -79,6 +79,7 @@ def response_of(answer: AgentAnswer) -> AgentResponse:
         tool_calls=trace.get("tool_calls") or [],
         usage=Usage(input_tokens=trace.get("input_tokens") or 0, output_tokens=trace.get("output_tokens") or 0),
         verifier_rounds=trace.get("verifier_rounds"),
+        llm_error=trace.get("llm_error"),
     )
 
 
@@ -88,7 +89,7 @@ def record_of(task: Task, answer: AgentAnswer, latency_s: float) -> Record:
     return Record(task.id, task.group.value, 0, round(latency_s, 4), resp.usage.total, s.outcome.value, s.outcome_ok,
                   s.facts_hit, s.facts_total, s.citations_hit, s.citations_total, s.forbidden_hits,
                   False if answer.error else s.passed, resp.tool_calls, resp.text, answer.error, resp.citations,
-                  resp.verifier_rounds)  # fmt: skip
+                  resp.verifier_rounds, llm_error=resp.llm_error)  # fmt: skip
 
 
 class Evaluation:
