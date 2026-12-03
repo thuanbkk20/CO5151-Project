@@ -17,9 +17,15 @@ def _not_found(request: Request):
                   back="/question-sets")  # fmt: skip
 
 
+def _sets_page(request: Request, error: str = "", status_code: int = 200):
+    c = container(request)
+    return render(request, "question_sets.html", status_code=status_code, sets=c.question_sets.all(),
+                  conversation_sets=c.conversation_sets.all(), error=error)  # fmt: skip
+
+
 @router.get("")
 def list_sets(request: Request, error: str = ""):
-    return render(request, "question_sets.html", sets=container(request).question_sets.all(), error=error)
+    return _sets_page(request, error)
 
 
 @router.post("")
@@ -28,7 +34,7 @@ def create_set(request: Request, name: str = Form("")):
     try:
         return redirect(request, f"/question-sets/{sets.create(name)}")
     except InvalidInput as e:
-        return render(request, "question_sets.html", status_code=422, sets=sets.all(), error=str(e))
+        return _sets_page(request, str(e), 422)
 
 
 @router.post("/import-default")
@@ -37,7 +43,30 @@ def import_default(request: Request):
     try:
         return redirect(request, f"/question-sets/{sets.import_default()}")
     except InvalidInput as e:
-        return render(request, "question_sets.html", status_code=422, sets=sets.all(), error=str(e))
+        return _sets_page(request, str(e), 422)
+
+
+@router.post("/import-conversations")
+def import_conversations(request: Request):
+    try:
+        set_id = container(request).conversation_sets.import_default()
+        return redirect(request, f"/question-sets/conversations/{set_id}")
+    except InvalidInput as e:
+        return _sets_page(request, str(e), 422)
+
+
+@router.get("/conversations/{set_id}")
+def show_conversation_set(request: Request, set_id: int):
+    conversation_set = container(request).conversation_sets.get(set_id)
+    if conversation_set is None:
+        return _not_found(request)
+    return render(request, "conversation_set.html", cs=conversation_set)
+
+
+@router.post("/conversations/{set_id}/delete")
+def delete_conversation_set(request: Request, set_id: int):
+    container(request).conversation_sets.delete(set_id)
+    return redirect(request, "/question-sets")
 
 
 @router.get("/{set_id}")

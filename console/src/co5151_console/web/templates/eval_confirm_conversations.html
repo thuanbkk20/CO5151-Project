@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Chạy bộ hội thoại{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ base }}/eval">← Đánh giá</a>
+<div class="page-head"><div><h1>Chạy “{{ cs.name }}” {{ repeats }} lần?</h1></div></div>
+{% set asked = (cs.turns + prefill) * repeats %}
+<div class="notice warn">
+  {{ cs.conversations|length }} hội thoại, {{ cs.turns }} lượt chấm{% if prefill %} + {{ prefill }} câu dựng sẵn hỏi thật (không chấm){% endif %},
+  × {{ repeats }} lần = <strong>{{ asked }} câu hỏi backend thật</strong>, tối đa khoảng
+  <strong>{{ asked * max_calls }} lời gọi LLM</strong> (~{{ max_calls }}/câu) bằng key đang cấu hình ở backend.
+  Mỗi hội thoại test là một hội thoại của đúng người dùng đó, tiêu đề <code>[eval #… s…] H..</code> (xem ở Sessions).
+  Chạy tuần tự; cần backend và hai MCP server đang chạy.
+</div>
+<form class="toolbar" method="post" action="{{ base }}/eval/conversation-runs">
+  <input type="hidden" name="set_id" value="{{ cs.id }}">
+  <input type="hidden" name="repeats" value="{{ repeats }}">
+  <button class="primary" type="submit">Chạy</button>
+  <a class="button" href="{{ base }}/eval">Hủy</a>
+</form>
+{% endblock %}

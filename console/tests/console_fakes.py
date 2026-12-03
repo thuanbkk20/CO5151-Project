@@ -45,6 +45,7 @@ class FakeBackend:
         self.logins: list[str] = []
         self.requests: list[httpx.Request] = []
         self.prompt_versions: dict[str, list[dict]] = {}
+        self.chats: dict[str, dict] = {}  # conversation id -> {"user", "title", "questions"}
 
     def handle(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -60,15 +61,21 @@ class FakeBackend:
             self.logins.append(body["username"])
             return httpx.Response(200, json={"access_token": f"user-{body['username']}", "expires_in": 60})
         if path == "/conversations":
-            return httpx.Response(201, json={"id": json.loads(request.content)["id"]})
+            body = json.loads(request.content)
+            user = request.headers["authorization"].removeprefix("Bearer user-")
+            self.chats[body["id"]] = {"user": user, "title": body.get("title"), "questions": []}
+            return httpx.Response(201, json={"id": body["id"]})
         if path.endswith("/messages"):
             question = json.loads(request.content)["content"]
+            conversation = path.split("/")[2]
+            self.chats.setdefault(conversation, {"questions": []})["questions"].append(question)
             if question in self.fail_questions:
                 return httpx.Response(500, json={"detail": "answer failed", "trace_id": "t-failed"})
             answer = self.answers.get(question, "Theo Điều 22...")
-            conversation = path.split("/")[2]
             return httpx.Response(200, json={"message": {"id": "m2", "content": answer},
                                              "trace": {**TRACE, "conversation_id": conversation}})  # fmt: skip
+        if path.startswith("/traces/") and path.endswith("/spans"):  # a user's own trace
+            return httpx.Response(200, json={"trace_id": path.split("/")[2], "spans": SPANS})
         if path.startswith("/admin/prompts"):
             return self.prompt_api(request, path)
         if path == "/admin/sessions":

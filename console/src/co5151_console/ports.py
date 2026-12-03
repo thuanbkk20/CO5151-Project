@@ -3,13 +3,14 @@
 Services only see these: the backend's HTTP API or the SQLite file can change without touching a service.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from co5151_eval.conversations import Conversation
 from co5151_eval.runner import Record
 from co5151_eval.tasks import Task
 
-from .models import QuestionSet, QuestionSetSummary, Run, RunResult
+from .models import ConversationSet, ConversationSetSummary, QuestionSet, QuestionSetSummary, Run, RunResult, TurnResult
 
 
 class BackendError(Exception):
@@ -61,20 +62,48 @@ class QuestionSetStore(Protocol):
     def delete_task(self, set_id: int, task_id: str) -> None: ...
 
 
+class ConversationSetStore(Protocol):
+    def list_conversation_sets(self) -> list[ConversationSetSummary]:
+        """Newest first."""
+
+    def get_conversation_set(self, set_id: int) -> ConversationSet | None:
+        """With its conversations in the order they were imported."""
+
+    def create_conversation_set(self, name: str, conversations: list[Conversation]) -> int:
+        """Raises InvalidInput when the name is taken."""
+
+    def delete_conversation_set(self, set_id: int) -> None: ...
+
+
 @dataclass(frozen=True)
 class AgentAnswer:
-    """One answer of the backend: the text and its trace (the API's TraceOut JSON), or the error."""
+    """One answer of the backend: the text, its trace (the API's TraceOut JSON) and spans (SpanOut JSON, empty when
+    not read), or the error."""
 
     text: str
     trace: dict[str, Any] | None
     error: str | None = None
+    spans: list[dict[str, Any]] = field(default_factory=list)
+
+
+class Chat(Protocol):
+    """One conversation of one user on the backend; every question goes into it, after the earlier ones."""
+
+    id: str | None  # the backend's conversation id once it is open
+
+    def ask(self, question: str) -> AgentAnswer:
+        """Never raises: failures (sign-in, opening the conversation, the answer) come back in `error`."""
 
 
 class AnswerAgent(Protocol):
-    """Asks the backend one question as a user would: sign in, open a conversation, ask."""
+    """Asks the backend as a user would: sign in, open a conversation, ask."""
 
     def answer(self, question: str, *, user: str | None) -> AgentAnswer:
-        """`user`: a demo account, or None for a guest. Never raises: failures come back in `error`."""
+        """One question in a new conversation. `user`: a demo account, or None for a guest. Never raises: failures
+        come back in `error`."""
+
+    def chat(self, *, user: str, title: str) -> Chat:
+        """A new conversation titled `title` (the Sessions page shows it), opened on the first question."""
 
 
 class RunStore(Protocol):
@@ -94,3 +123,11 @@ class RunStore(Protocol):
 
     def results(self, run_id: int) -> list[RunResult]:
         """In the order the tasks ran."""
+
+    def create_conversation_run(self, set_name: str, total: int, repeats: int, commit: str | None) -> int:
+        """`total`: scored turns of every repeat."""
+
+    def add_turn_result(self, run_id: int, result: TurnResult) -> None: ...
+
+    def turn_results(self, run_id: int) -> list[TurnResult]:
+        """In the order the turns ran."""
