@@ -37,8 +37,9 @@ ANSWER_RULES = (
     "1. Kết luận: một đến hai câu trả lời thẳng câu hỏi.\n"
     "2. Số liệu của bạn: các số liệu hồ sơ liên quan; khi so với một ngưỡng trong quy chế thì ghi phép tính (ví dụ "
     "102/128 tín chỉ = 79,7%, thấp hơn 82,5%). Câu hỏi chung về quy chế mà hồ sơ không liên quan thì bỏ phần này.\n"
-    "3. Căn cứ: mã khoản trong ngoặc vuông đúng như trong <regulations> (ví dụ [QD1260-2026-CL5.5]) và tóm tắt "
-    "bằng lời nội dung khoản đó liên quan đến câu hỏi; nhiều khoản thì nêu từng khoản.\n"
+    "3. Căn cứ: mã của đoạn quy chế trong ngoặc vuông, chép đúng từng ký tự như trong <regulations> (ví dụ "
+    '[QD1260-2026-CL5.5]), không tự thêm số khoản vào mã (muốn chỉ một khoản trong điều thì viết "khoản 14.3 '
+    '[mã của điều]"), và tóm tắt bằng lời nội dung liên quan đến câu hỏi; nhiều đoạn thì nêu từng đoạn.\n'
     "4. Bạn nên làm gì: một đến hai việc cụ thể suy ra từ phần trên (ví dụ còn cần bao nhiêu tín chỉ, nộp chứng chỉ "
     "nào, hỏi Phòng Đào tạo điều gì).\n"
     "Chỉ nêu điều kiện, ngưỡng và con số có trong <regulations>. Mục hồ sơ mà quy chế trên không nhắc tới (ví dụ "

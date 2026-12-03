@@ -83,8 +83,7 @@ def looks_like_follow_up(question: str) -> bool:
 
 def fallback_action(evidence: Evidence) -> Action:
     """When neither the rules nor the router decide: answer from what was collected, or ask what is needed."""
-    collected = evidence.has_academic_summary or evidence.has_warnings or evidence.has_regulations
-    return Action.RESPOND if collected else Action.CLARIFY
+    return Action.RESPOND if _collected_any(evidence) else Action.CLARIFY
 
 
 @dataclass(frozen=True)
@@ -150,7 +149,23 @@ class Planner:
         routed: Routed = await self._router.route(question, state, choices, history)
         if routed.action is None or routed.action not in choices:
             return _decision(fallback_action(evidence), "fallback", routed)
+        if routed.action is Action.RESPOND and logged_in and _record_unread(evidence):
+            # A student asks about their own situation ("Em chưa học xong GDQP, có sao không?", a follow-up answered
+            # from the conversation): without the record the writer takes the student's word or the history, and
+            # the Verifier has no facts to check it against. Read it first (a tool call, no LLM).
+            return _decision(Action.SUMMARY, f"{self._router.name}+record", routed)
         return _decision(routed.action, self._router.name, routed)
+
+
+def _record_unread(evidence: Evidence) -> bool:
+    """The summary is not read yet, and the question is not one the regulations searched know nothing about (out of
+    scope: refused, not answered from the record)."""
+    searched_in_vain = evidence.has_regulations and not evidence.regulations
+    return not evidence.has_academic_summary and not searched_in_vain
+
+
+def _collected_any(evidence: Evidence) -> bool:
+    return evidence.has_academic_summary or evidence.has_warnings or evidence.has_regulations
 
 
 def _without_record(action: Action, evidence: Evidence, logged_in: bool) -> Action:

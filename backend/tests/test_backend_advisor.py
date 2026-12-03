@@ -141,7 +141,7 @@ def routed(action="", standalone="", query="", clarify=""):
 
 async def test_router_reads_the_conversation_and_writes_the_regulation_query():
     model = Model(routed("REGULATIONS", "Quá thời gian đào tạo tối đa thì bị xử lý thế nào?", "quá thời gian đào tạo"),
-                  routed("RESPOND"))  # fmt: skip
+                  routed("RESPOND"), routed("RESPOND"))  # fmt: skip
     regs = Regulations()
     g, _ = await gather("Quá thời gian đó thì sao?", regulations=regs, router=LLMActionRouter(model), history=HISTORY)
     first = model.calls[0]
@@ -150,7 +150,9 @@ async def test_router_reads_the_conversation_and_writes_the_regulation_query():
     assert set(first["schema"]["json_schema"]["schema"]["required"]) == {
         "action", "standalone_question", "regulation_query", "clarify_question"}  # fmt: skip
     assert regs.calls[0][1]["query"] == "quá thời gian đào tạo" and "context" not in regs.calls[0][1]
-    assert g.standalone_question == "Quá thời gian đào tạo tối đa thì bị xử lý thế nào?" and len(model.calls) == 2
+    assert g.standalone_question == "Quá thời gian đào tạo tối đa thì bị xử lý thế nào?" and len(model.calls) == 3
+    # the student's own record is read before the answer, the router is asked again
+    assert g.steps == ["REGULATIONS", "SUMMARY", "RESPOND"]
 
 
 async def test_a_follow_up_decided_by_the_rules_is_rewritten_once_before_the_search():
@@ -177,6 +179,19 @@ async def test_the_judge_gets_a_standalone_question_even_without_a_search():
                         need_standalone=True)  # fmt: skip
     assert g.steps == ["SUMMARY", "RESPOND"] and g.standalone_question == "Em còn thiếu mấy tín chỉ để tốt nghiệp?"
     assert len(model.calls) == 2
+
+
+async def test_a_student_answered_from_the_conversation_alone_has_the_record_read_first():
+    """The router may answer a follow-up from the history; the writer and the judge then need the record's facts."""
+    model = Model(routed("RESPOND"), routed("RESPOND"))
+    student = Student()
+    g, _ = await gather("Đồ án chuyên ngành của em đạt chưa?", student=student, router=LLMActionRouter(model),
+                        history=HISTORY)  # fmt: skip
+    assert g.steps == ["SUMMARY", "RESPOND"] and g.tool_calls == ["get_my_academic_summary"]
+    # a guest has no record: the router's choice stands
+    guest_router = LLMActionRouter(Model(routed("RESPOND")))
+    g, _ = await gather("Đồ án chuyên ngành của em đạt chưa?", token=None, router=guest_router, history=HISTORY)
+    assert g.steps == ["RESPOND"] and g.tool_calls == []
 
 
 async def test_router_words_the_clarifying_question():
