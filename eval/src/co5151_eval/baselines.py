@@ -8,6 +8,7 @@ the same model as the Advisor.
 
 import asyncio
 import os
+from collections.abc import Callable
 
 from co5151_backend.application.agents.advisor import prompts
 from co5151_backend.application.agents.advisor.advisor import ANSWER_MAX_OUTPUT_TOKENS
@@ -77,11 +78,16 @@ NAIVE_RAG_INSTRUCTION = (
 
 
 class LLMBaseline:
-    """One LLM call per question; `naive_rag` adds one regulation search before it."""
+    """One LLM call per question; `naive_rag` adds one regulation search before it.
 
-    def __init__(self, name: str, model: ChatModel, regulations=None):
+    `make_model` builds a new model client for every answer: each answer runs in its own event loop
+    (`asyncio.run`), and an async client is bound to the loop of its first request, so reusing one across the turns
+    of a conversation fails with "Event loop is closed" from the second turn on."""
+
+    def __init__(self, name: str, make_model: Callable[[], ChatModel], regulations=None):
         self.name = name
-        self._model = model
+        self._make_model = make_model
+        self._model = make_model()  # for describe(); also fails here when there is no key
         self._search = RegulationSearch(regulations) if regulations is not None else None
 
     def describe(self) -> dict:
@@ -100,9 +106,10 @@ class LLMBaseline:
             data = text.replace("</", "<\\/")  # a closing tag in retrieved text must not end the block
             prompt += f"\n\n<regulations>\n{data}\n</regulations>{NAIVE_RAG_INSTRUCTION}"
         turns = [ChatTurn(t["role"], t["content"]) for t in history]
-        done = await self._model.complete(prompt, system=prompts.system_prompt(), history=turns,
-                                          max_output_tokens=ANSWER_MAX_OUTPUT_TOKENS)  # fmt: skip
-        llm = f"{self._model.provider}/{self._model.model}"
+        model = self._make_model()
+        done = await model.complete(prompt, system=prompts.system_prompt(), history=turns,
+                                    max_output_tokens=ANSWER_MAX_OUTPUT_TOKENS)  # fmt: skip
+        llm = f"{model.provider}/{model.model}"
         usage = RoleUsage(role="writer", model=llm, input_tokens=done.input_tokens, output_tokens=done.output_tokens)
         return AgentResponse(text=prompts.sanitize(done.text, None), citations=citations, tool_calls=calls,
                              usage=Usage(input_tokens=done.input_tokens, output_tokens=done.output_tokens),
@@ -110,10 +117,10 @@ class LLMBaseline:
 
 
 def zero_shot(seed: int) -> LLMBaseline:
-    return LLMBaseline("zero_shot", _model(seed))
+    return LLMBaseline("zero_shot", lambda: _model(seed))
 
 
 def naive_rag(seed: int) -> LLMBaseline:
     from .backend_agent import InProcessRegulations, _engine, regulation_service
 
-    return LLMBaseline("naive_rag", _model(seed), InProcessRegulations(regulation_service(_engine())))
+    return LLMBaseline("naive_rag", lambda: _model(seed), InProcessRegulations(regulation_service(_engine())))
