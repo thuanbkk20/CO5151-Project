@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..application.usecases.ask import Answer
 from ..application.usecases.auth import Session
+from ..application.usecases.my_record import Record
 from ..application.usecases.prompts import MAX_AUTHOR_CHARS, MAX_PROMPT_CHARS, PromptView
 from ..domain.conversation import ChatSettings, Conversation, ConversationPage, Message
 from ..domain.evidence import Provision
@@ -124,6 +125,17 @@ class ConversationPageOut(BaseModel):
 
 class MessageIn(_In):
     content: str = Field(min_length=1, max_length=4000)
+
+
+class RecordOut(BaseModel):
+    """The caller's own record: what each Student Record tool returned, keyed by tool name."""
+
+    user_id: str
+    tools: dict[str, Any]
+
+    @classmethod
+    def of(cls, r: Record) -> "RecordOut":
+        return cls(user_id=r.user_id, tools=r.data)
 
 
 class ProvisionOut(BaseModel):
