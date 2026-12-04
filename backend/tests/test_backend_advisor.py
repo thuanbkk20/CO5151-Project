@@ -7,6 +7,7 @@ import pytest
 
 from co5151_backend.application.agents.advisor import prompts
 from co5151_backend.application.agents.advisor.advisor import Advisor
+from co5151_backend.application.agents.advisor.excerpt import ExcerptLimit
 from co5151_backend.application.agents.advisor.memory import MemoryGate, stated_preferences
 from co5151_backend.application.agents.advisor.planner import (
     LLMActionRouter,
@@ -441,7 +442,7 @@ async def test_every_eval_question_finds_regulations_with_text_in_the_real_corpu
 
     search = RegulationSearch(Local())
     docs = [d for task in load_tasks() for d in await search.search(task.question)]
-    assert docs and all(d.content and len(d.content) <= 1500 for d in docs)
+    assert docs and all(d.content and len(d.content) <= ExcerptLimit().max_chars for d in docs)
 
 
 async def test_laya_unreachable_is_no_decision():

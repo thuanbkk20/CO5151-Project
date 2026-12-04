@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .application.agents.advisor.advisor import Advisor
+from .application.agents.advisor.excerpt import ExcerptLimit
 from .application.agents.advisor.planner import LLMActionRouter
 from .application.agents.advisor.prompts import CANARY
 from .application.agents.verifier import ComplianceVerifier, LLMJudge, rule_checks
@@ -144,7 +145,8 @@ def build_container(settings: Settings, adapters: Adapters | None = None) -> Con
     accounts = a.accounts or DemoAccountDirectory(settings.accounts_file)
     access_tokens = JwtAccessTokens(settings.token_secret, settings.token_ttl)
     regulations = a.regulations or McpRegulationGateway(settings.regulation_mcp_url)
-    advisor = Advisor(a.student or McpStudentRecordGateway(settings.student_mcp_url), regulations)
+    excerpt = ExcerptLimit(settings.regulation_max_chars, settings.regulation_excerpt)
+    advisor = Advisor(a.student or McpStudentRecordGateway(settings.student_mcp_url), regulations, excerpt=excerpt)
     return Container(
         settings=settings,
         sign_in=SignIn(accounts, access_tokens, settings.guest_login),

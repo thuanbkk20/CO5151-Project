@@ -18,6 +18,7 @@ from ... import events
 from ...ports import ChatModel, ChatTurn, EventSink, RegulationGateway, Routed, StudentRecordGateway
 from ...tracing import DISCARD, SpanRecorder
 from . import prompts
+from .excerpt import ExcerptLimit
 from .memory import stated_preferences
 from .planner import Decision, Planner, looks_like_follow_up
 from .tools import REGULATION_TOOL, STUDENT_TOOLS, RegulationSearch, StudentTools
@@ -62,9 +63,11 @@ async def _no_events(_event) -> None:
 
 
 class Advisor:
-    def __init__(self, student: StudentRecordGateway, regulations: RegulationGateway):
+    def __init__(
+        self, student: StudentRecordGateway, regulations: RegulationGateway, *, excerpt: ExcerptLimit | None = None
+    ):
         self._student = StudentTools(student)
-        self._regulations = RegulationSearch(regulations)
+        self._regulations = RegulationSearch(regulations, limit=excerpt)
 
     async def gather(
         self,

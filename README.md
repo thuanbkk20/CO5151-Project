@@ -77,6 +77,7 @@ Biến làm đổi cách chạy:
 | `REGULATION_ENGINE` | `bm25` (mặc định), `graph` | RAG quy chế: `regulation-mcp` hay `regulation-graph-mcp` (cùng tool, cùng cổng); Procfile (honcho đọc `.env`), deploy và eval trong process theo biến này |
 | `CHAT_DATABASE_URL` | trống / `off` / `postgresql+asyncpg://...` | SQLite mặc định / chỉ trong bộ nhớ / PostgreSQL (`uv sync --extra postgres`) |
 | `TRACE_RECORD_VALUES` | `on` (mặc định) / `off` | Span (xem trong console) lưu giá trị hồ sơ Student Record (`on`, để demo và debug với dữ liệu mô phỏng) hay chỉ tên trường (`off`, threat model A6) |
+| `REGULATION_MAX_CHARS`, `REGULATION_EXCERPT` | số ký tự (mặc định `4000`); `query` (mặc định) / `head` | Mỗi khoản quy chế vào prompt writer và judge tối đa bao nhiêu ký tự; khoản dài hơn giữ đoạn đầu + các đoạn khớp câu hỏi (`query`) hay chỉ phần đầu (`head`, cách cũ với `1500`). Span `search_regulations` ghi cấu hình này |
 
 Provider OpenAI-compatible khác dùng được ngay bằng `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`; muốn có tên riêng
 thì thêm vào `PROVIDERS` trong `backend/src/co5151_backend/infrastructure/llm.py`.

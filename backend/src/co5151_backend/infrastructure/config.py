@@ -41,6 +41,8 @@ class Settings:
     admin_token: str | None = None  # the operator console's token; None: no admin API
     guest_login: bool = True  # `khach` signs in without a password
     trace_record_values: bool = True  # spans keep student record values (demo); off: only their names (A6)
+    regulation_max_chars: int = 4000  # of each provision, in the writer's and the judge's prompt
+    regulation_excerpt: str = "query"  # query: passages matching the question; head: the first max_chars (old)
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -76,4 +78,6 @@ class Settings:
             admin_token=env.get("BACKEND_ADMIN_TOKEN", "").strip() or None,
             guest_login=env.get("GUEST_LOGIN", "on").strip().lower() not in OFF_VALUES,
             trace_record_values=env.get("TRACE_RECORD_VALUES", "on").strip().lower() not in OFF_VALUES,
+            regulation_max_chars=int(env.get("REGULATION_MAX_CHARS", cls.regulation_max_chars)),
+            regulation_excerpt=env.get("REGULATION_EXCERPT", cls.regulation_excerpt).strip().lower(),
         )

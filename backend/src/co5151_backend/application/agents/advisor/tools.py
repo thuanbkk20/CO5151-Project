@@ -8,6 +8,7 @@ from co5151_contracts import ErrorCode
 from ....domain.evidence import Action, Decision, Regulation
 from ...ports import RegulationGateway, StudentRecordGateway
 from ...tracing import DISCARD, SpanRecorder, field_names
+from .excerpt import ExcerptLimit, excerpt
 
 STUDENT_TOOLS = {Action.SUMMARY: "get_my_academic_summary", Action.WARNINGS: "get_my_academic_decisions"}
 REGULATION_TOOL = "search_regulations"
@@ -103,11 +104,11 @@ def record_span_output(res: Any, *, values: bool = False) -> dict[str, Any]:
 
 
 class RegulationSearch:
-    def __init__(self, gateway: RegulationGateway, *, top_k: int = 3, hops: int = 1, max_chars: int = 1500):
+    def __init__(self, gateway: RegulationGateway, *, top_k: int = 3, hops: int = 1, limit: ExcerptLimit | None = None):
         self._gateway = gateway
         self._top_k = top_k
         self._hops = hops
-        self._max_chars = max_chars
+        self._limit = limit or ExcerptLimit()
 
     @property
     def top_k(self) -> int:
@@ -119,14 +120,18 @@ class RegulationSearch:
         args: dict = {"query": query, "top_k": min(top_k or self._top_k, MAX_TOP_K), "hops": self._hops}
         if context:
             args["context"] = context
-        with spans.span("regulation", REGULATION_TOOL, {"tool": REGULATION_TOOL, "args": args}) as span:
+        # `excerpt` is not sent to the server: it says how much of each provision the prompt got
+        excerpt_cfg = {"mode": self._limit.mode, "max_chars": self._limit.max_chars}
+        with spans.span(
+            "regulation", REGULATION_TOOL, {"tool": REGULATION_TOOL, "args": args, "excerpt": excerpt_cfg}
+        ) as span:
             res = await self._gateway.call(REGULATION_TOOL, args)
             span.output = res.model_dump(mode="json", exclude_none=True)
         if not res.ok:
             return []
-        return [self._regulation(r) for r in res.data.get("results", [])]
+        return [self._regulation(r, query) for r in res.data.get("results", [])]
 
-    def _regulation(self, result: dict) -> Regulation:
+    def _regulation(self, result: dict, query: str = "") -> Regulation:
         evidence = result.get("evidence") or {}
         citation = result.get("citation") or {}
         pages = citation.get("pdf_pages") or []
@@ -143,5 +148,5 @@ class RegulationSearch:
         return Regulation(
             id=evidence.get("provision_id") or result["id"],
             title=f"{title} ({where})" if where else title,
-            content=" ".join(text.split())[: self._max_chars],
+            content=excerpt(text, query, self._limit),
         )
