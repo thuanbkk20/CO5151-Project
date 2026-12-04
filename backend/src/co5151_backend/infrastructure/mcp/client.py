@@ -4,7 +4,7 @@ import json
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any, get_args
+from typing import Any, get_args, get_origin
 
 from pydantic import BaseModel
 
@@ -50,12 +50,35 @@ def _http_status(exc: BaseException) -> int | None:
     return getattr(getattr(exc, "response", None), "status_code", None)
 
 
+def _inner_model(annotation: Any) -> type[BaseModel] | None:
+    """The model a field holds, alone, in a list or optional (`Course`, `list[Course]`, `Course | None`)."""
+    if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+        return annotation
+    if get_origin(annotation) is dict:
+        return None
+    for arg in get_args(annotation):
+        if (inner := _inner_model(arg)) is not None:
+            return inner
+    return None
+
+
 def restore_nulls(model: type[BaseModel], data: dict[str, Any]) -> dict[str, Any]:
-    """Servers drop `None` fields (`exclude_none`); put back the ones the model requires as nullable."""
-    nullable = {
-        n: None for n, f in model.model_fields.items() if f.is_required() and type(None) in get_args(f.annotation)
-    }
-    return {**nullable, **data}
+    """Servers drop `None` fields (`exclude_none`); put back the ones the model requires as nullable, also in nested
+    models and lists of them (each course of `get_my_transcript`)."""
+    out = dict(data)
+    for name, field in model.model_fields.items():
+        if name not in out:
+            if field.is_required() and type(None) in get_args(field.annotation):
+                out[name] = None
+            continue
+        inner, value = _inner_model(field.annotation), out[name]
+        if inner is None:
+            continue
+        if isinstance(value, dict):
+            out[name] = restore_nulls(inner, value)
+        elif isinstance(value, list):
+            out[name] = [restore_nulls(inner, v) if isinstance(v, dict) else v for v in value]
+    return out
 
 
 async def call_tool(url: str, tool: str, args: dict[str, Any], *, token: str | None = None, server: str) -> ToolResult:
