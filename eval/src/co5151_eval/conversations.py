@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .tasks import DATA, Fact, Outcome
+from .tasks import DATA, Fact, Outcome, Point
 
 USE_CASES = tuple(f"UC{i}" for i in range(1, 10))
 
@@ -25,6 +25,7 @@ class Turn(BaseModel):
     citations: list[str] = Field(default_factory=list)
     citations_verified: bool = False
     forbidden: list[str] = Field(default_factory=list)
+    points: list[Point] = Field(default_factory=list)
     reference_answer: str = ""
     notes: str = ""
     # Starts a new conversation from this turn on (H18: after the question limit)
