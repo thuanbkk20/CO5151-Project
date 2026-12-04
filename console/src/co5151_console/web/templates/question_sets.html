@@ -14,12 +14,15 @@
     <form class="inline" method="post" action="{{ base }}/question-sets/import-conversations">
       <button type="submit">Nhập bộ hội thoại (conversations.json)</button>
     </form>
+    <form class="inline" method="post" action="{{ base }}/question-sets/import-conversations-extra">
+      <button type="submit">Nhập bộ 2 mở rộng (conversations_extra.json)</button>
+    </form>
   </div>
 </div>
 {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
 <div class="card">
 <div class="card-head"><h2>Bộ hội thoại</h2></div>
-{% if not conversation_sets %}<div class="empty">Chưa có bộ hội thoại. Nút “Nhập bộ hội thoại” chép các hội thoại test của <code>co5151_eval</code> vào console.</div>{% else %}
+{% if not conversation_sets %}<div class="empty">Chưa có bộ hội thoại. Nút “Nhập bộ hội thoại” (20 hội thoại) và “Nhập bộ 2 mở rộng” (13 hội thoại, chủ đề bộ 1 chưa hỏi) chép các hội thoại test của <code>co5151_eval</code> vào console.</div>{% else %}
 <div class="table-wrap"><table>
   <thead><tr><th>Tên</th><th class="num">Hội thoại</th><th class="num">Lượt chấm</th><th>Tạo lúc (UTC)</th></tr></thead>
   <tbody>

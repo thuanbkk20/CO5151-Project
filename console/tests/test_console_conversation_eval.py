@@ -17,7 +17,7 @@ from co5151_console.models import InvalidInput
 from co5151_console.services.evaluation import Evaluation
 from co5151_console.services.question_sets import ConversationSets
 from co5151_console.web.app import create_app
-from co5151_eval.conversations import Conversation, load_conversations
+from co5151_eval.conversations import Conversation, load_conversations, load_extra_conversations
 from co5151_eval.rescore import rescore
 
 H01 = {"id": "H01", "user": "sv001", "title": "Tín chỉ", "use_cases": ["UC1"], "turns": [
@@ -53,6 +53,9 @@ def test_import_copies_the_test_conversations_of_the_eval():
     assert ConversationSets(store).import_default() == 7
     name, conversations = store.saved
     assert "conversations.json" in name and conversations == load_conversations()
+    assert ConversationSets(store).import_extra() == 7
+    name, conversations = store.saved
+    assert "conversations_extra.json" in name and conversations == load_extra_conversations()
 
 
 def test_each_test_conversation_is_one_backend_conversation_asked_turn_by_turn(tmp_path):
@@ -142,6 +145,8 @@ def test_the_pages_import_run_and_download(tmp_path):
     shown = c.get(page).text
     assert "H01-1" in shown and "20 hội thoại" in shown and "62 lượt chấm" in shown
     assert "20 hội thoại, 62 lượt" in c.get("/eval").text
+    extra = c.post("/question-sets/import-conversations-extra", follow_redirects=False).headers["location"]
+    assert "H21-1" in c.get(extra).text and "Bộ 2 mở rộng" in c.get("/question-sets").text
     confirm = c.get("/eval/confirm-conversations", params={"set_id": set_id, "repeats": 2}).text
     assert "× 2 lần" in confirm and "câu dựng sẵn hỏi thật" in confirm
 

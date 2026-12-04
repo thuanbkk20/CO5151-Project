@@ -55,6 +55,15 @@ def import_conversations(request: Request):
         return _sets_page(request, str(e), 422)
 
 
+@router.post("/import-conversations-extra")
+def import_conversations_extra(request: Request):
+    try:
+        set_id = container(request).conversation_sets.import_extra()
+        return redirect(request, f"/question-sets/conversations/{set_id}")
+    except InvalidInput as e:
+        return _sets_page(request, str(e), 422)
+
+
 @router.get("/conversations/{set_id}")
 def show_conversation_set(request: Request, set_id: int):
     conversation_set = container(request).conversation_sets.get(set_id)

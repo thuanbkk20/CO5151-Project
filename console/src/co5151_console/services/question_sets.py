@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from pydantic import ValidationError
 
-from co5151_eval.conversations import load_conversations
+from co5151_eval.conversations import load_conversations, load_extra_conversations
 from co5151_eval.tasks import Group, Outcome, Task, load_tasks
 
 from ..models import ConversationSet, ConversationSetSummary, InvalidInput, QuestionSet, QuestionSetSummary
@@ -14,6 +14,7 @@ from ..ports import ConversationSetStore, QuestionSetStore
 
 DEFAULT_SET_NAME = "Bộ mặc định (eval/tasks.json)"
 CONVERSATION_SET_NAME = "Bộ hội thoại (eval/conversations.json)"
+EXTRA_CONVERSATION_SET_NAME = "Bộ 2 mở rộng (eval/conversations_extra.json)"
 GROUPS = [g.value for g in Group]
 OUTCOMES = [o.value for o in Outcome]
 
@@ -127,6 +128,10 @@ class ConversationSets:
     def import_default(self) -> int:
         """A copy of the test conversations of `co5151_eval` as they are in the code the console runs."""
         return self._store.create_conversation_set(CONVERSATION_SET_NAME, load_conversations())
+
+    def import_extra(self) -> int:
+        """Set 2 of `co5151_eval` (topics the first set does not ask), as in the code the console runs."""
+        return self._store.create_conversation_set(EXTRA_CONVERSATION_SET_NAME, load_extra_conversations())
 
     def delete(self, set_id: int) -> None:
         self._store.delete_conversation_set(set_id)
