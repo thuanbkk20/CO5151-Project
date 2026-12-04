@@ -224,6 +224,23 @@ trong file này.
 
 Hai câu bộ 1 (H05-1, H19-4) khác lần chạy final eval (commit `1c34131`); so trước/sau thì so trên các câu còn lại.
 
+## Bỏ chấm tay: "ý phải có" (04/12)
+
+Trước: câu `answer` không có số liệu hồ sơ, trích dẫn đã kiểm hay mẫu cấm thì máy để "chấm tay", và hội thoại có câu
+đó không bao giờ được tính đạt (bộ 1: 13/62 câu, trần Pass hội thoại 0,60; bộ 2: 24/36 câu, trần 0,08). Sau: 37 câu đó
+có `points` ("ý phải có"), mỗi ý ghi khoản nguồn, ví dụ H01-1 "tối đa 12 học kỳ chính (Khoản 3.1)", H17-1 "50%",
+"24", "0,8", "1,2"; H22-1 "năm nhất", "năm cuối", "trúng tuyển". Cách so và định nghĩa: [eval/README.md](../../eval/README.md),
+mục "Bộ task". Ý nào có hai phiên bản quy chế (QĐ 2933 / QĐ 1260) thì chấp nhận số của cả hai (H03-1, H17-3).
+
+Kiểm tra luật trước khi dùng (không gọi LLM): chấm các câu trả lời đã lưu của báo cáo final. Cấu hình F nêu được 75/83
+ý, B1 (LLM không tra quy chế) 25/89, N2 (chỉ đọc hồ sơ) 6/66: luật tách được câu đúng và câu bịa. Các câu F bị trượt
+đọc lại từng câu: thiếu ý thật (H02-1 chỉ nêu A+, H04-3 nói "quy chế không nêu" thay vì quy đổi IELTS). Một luật đã
+nới sau khi đọc: H02-1 nhận "4,0" (mức D thấp nhất) thay vì bắt chữ "F".
+
+Giới hạn: luật dò chữ, nên câu đúng mà diễn đạt khác hẳn có thể bị trượt, và câu nêu đúng con số nhưng kết luận sai có
+thể lọt (ví dụ H04-3 "600" mà kết luận "chưa đủ"). Console có cột **Người chấm** để sửa từng lượt (xem
+[../eval/test-sets.md](../eval/test-sets.md)).
+
 ## Bộ 2 mở rộng (H21–H33)
 
 13 hội thoại, 36 câu, file riêng `eval/.../data/conversations_extra.json`; không trộn vào bộ 20 hội thoại trên. Chủ đề

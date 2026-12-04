@@ -1,6 +1,6 @@
 # Các bộ test và use case demo
 
-Cập nhật: 2026-12-04. Người viết: Kiên (Claude soạn). Kịch bản use case: [../design/use-cases.md](../design/use-cases.md).
+Cập nhật: 2026-12-05. Người viết: Kiên (Claude soạn). Kịch bản use case: [../design/use-cases.md](../design/use-cases.md).
 Chi tiết từng hội thoại: [../design/test-conversations.md](../design/test-conversations.md).
 
 ## 1. Tất cả các bộ test
@@ -60,18 +60,42 @@ H04-2, H04-3, H06-3, H07-1, H07-3, H08-1, H08-3, H10-2, H11-1, H11-2, H17-1, H17
 hit/recall không đổi vì sửa này không đổi kết quả tìm, chỉ đổi phần chữ đưa vào prompt. "Bị cắt bớt" ở cột "sau"
 là đã chọn đoạn theo câu hỏi, chưa chắc mất đáp án.
 
-### 3.2 Đo trên câu trả lời (có LLM, chạy trên console) — chưa chạy
+### 3.2 Đo trên câu trả lời (có LLM, chạy trên console)
 
-Điền sau khi chạy. Mỗi ô: tỉ lệ câu đạt, trung bình 3 lần chạy.
+Hai lần chạy trên console VM, mỗi lần 20 hội thoại × 3 lần: **#1** commit `1c34131` (trước: `head`/1500), **#2** commit
+`54d3732` (sau: `query`/4000). Cả hai được **chấm lại trên console** bằng cùng luật hiện tại (có "ý phải có", 0 lượt
+chấm tay; mục 5), nên so được với nhau. Số dưới tính trên bản sao DB của VM lúc 16:06 UTC 04/12 bằng đúng code của nút
+"Chấm lại"; trên console là hai lần chạy "chấm lại từ #1" và "chấm lại từ #2".
 
-| Bộ | Trước (`head`/1500) | Sau (`query`/4000) | Ghi chú |
+| Bộ | Trước (#1, `head`/1500) | Sau (#2, `query`/4000) | Ghi chú |
 |---|---|---|---|
-| Bộ 1 (62 câu) | kết quả final eval (commit 1c34131, 04/12) | | |
-| Bộ 1, 18 câu có khoản dài | kết quả final eval (commit 1c34131, 04/12) | | |
-| Bộ 2 (36 câu) | không chạy (Kiên, 04/12) | | Bộ 2 chỉ đo bản cuối, không so trước/sau |
+| Bộ 1, Pass hội thoại (mean ± SD 3 lần) | 0,45 ± 0,07 | 0,52 ± 0,06 | lệch nằm trong ~1 SD: chưa đủ để kết luận cải thiện |
+| Bộ 1, Pass lượt (186 lượt) | 0,742 | 0,769 | |
+| Bộ 1, Ý phải có | 0,817 | 0,849 | |
+| Bộ 1, 18 câu có khoản dài (54 lượt) | 40/54 | 43/54 | |
+| Bộ 2 (36 câu) | không chạy (Kiên, 04/12) | chưa chạy | Bộ 2 chỉ đo bản cuối, không so trước/sau |
+
+H05-1 đã sửa câu hỏi sau cả hai lần chạy (mục "Sửa ngày 04/12" của test-conversations.md); console ghi chú điều này ở
+trang lần chạy. Máy chấm H05-1 theo luật của câu mới.
 
 ## 4. Điểm yếu đã biết (bộ 2)
 
 Graph trả thiếu kết luận của Hội đồng học vụ (HĐHV): các điểm kết luận chưa nối với concept và chưa có cạnh phiên bản
 giữa các kỳ, nên H23-3, H30-2, H31-1 không tìm ra khoản mong đợi trong 3 kết quả đầu; H24-3, H25-2 cũng trượt. Chưa
 sửa, vì sửa theo bộ 2 thì bộ 2 không còn là bộ chưa thấy.
+
+## 5. Cách chấm: không còn "chấm tay"; người chấm trên console
+
+- Mọi câu `answer` của bộ 1 và bộ 2 có luật máy chấm được: số liệu hồ sơ (`facts`), hoặc **ý phải có** (`points`), hoặc
+  mẫu cấm. Định nghĩa: [../../eval/README.md](../../eval/README.md); 37 câu mới thêm luật và cách kiểm luật:
+  [../design/test-conversations.md](../design/test-conversations.md), mục "Bỏ chấm tay".
+- Console, trang một lần chạy hội thoại:
+  - **Chấm lại theo luật hiện tại**: tạo lần chạy mới "chấm lại từ #N", giữ câu trả lời, trace, token, người chấm; luật
+    lấy từ bộ test trong code đang chạy (khớp theo id lượt). 0 lời gọi LLM.
+  - Cột **Người chấm**: bấm vào một lượt → panel bên phải có câu hỏi, câu AI trả lời, link trace, máy chấm thấy gì (kết
+    cục, số liệu hồ sơ, từng ý có/thiếu, trích dẫn, mẫu cấm) và form: giữ theo máy / đạt / trượt, ghi chú, đáp án
+    đúng (điền sẵn đáp án mẫu). Tổng kết hiện hai số: theo máy và sau người chấm.
+  - Tải **reviews.json** (mọi lượt đã chấm, kèm câu trả lời và đáp án mẫu) để cập nhật luật sau; `results.jsonl` có
+    thêm `human_passed`, `human_note`, `corrected_answer`.
+- Trang bộ hội thoại: cột "Ý phải có"; nút **Cập nhật từ eval** thay hội thoại của bộ đã nhập bằng bản trong code (cảnh
+  báo khi khác). Bộ 2 trên VM nhập trước khi sửa câu, phải cập nhật trước khi chạy.
