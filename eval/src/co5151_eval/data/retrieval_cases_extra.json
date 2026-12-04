@@ -33,7 +33,7 @@
   },
   {
     "id": "H22-2",
-    "query": "Sinh viên năm hai có được xét chuyển ngành không?",
+    "query": "Sinh viên đã tích lũy 66 tín chỉ có được xét chuyển ngành không?",
     "expected": [
       "QD1259-2026-CL25.3-25.4-25.5",
       "QD2933-2021-ART9"

@@ -20,6 +20,9 @@ chưa thấy. Bộ 2 có `citations_verified: false` (khoản mong đợi chọn
 
 ## 2. Use case thực tế và câu hỏi demo
 
+Hồ sơ của từng tài khoản demo (đúng dữ liệu Student Record MCP trả về) xem trên console, trang **Hồ sơ demo**
+(`/students`); trong một bộ hội thoại, bấm tên người hỏi để mở hồ sơ ở panel bên phải.
+
 | Use case | Hội thoại | Tài khoản demo | Câu hỏi mẫu (copy vào app) |
 |---|---|---|---|
 | UC1 Tra quy chế chung | H01–H04, H13, H17, H21–H33 | sv006, cvht01 | "Thời gian tối đa để hoàn thành chương trình đại học chính quy là bao lâu?" (H01) |
@@ -65,7 +68,7 @@ là đã chọn đoạn theo câu hỏi, chưa chắc mất đáp án.
 |---|---|---|---|
 | Bộ 1 (62 câu) | kết quả final eval (commit 1c34131, 04/12) | | |
 | Bộ 1, 18 câu có khoản dài | kết quả final eval (commit 1c34131, 04/12) | | |
-| Bộ 2 (36 câu) | | | |
+| Bộ 2 (36 câu) | không chạy (Kiên, 04/12) | | Bộ 2 chỉ đo bản cuối, không so trước/sau |
 
 ## 4. Điểm yếu đã biết (bộ 2)
 

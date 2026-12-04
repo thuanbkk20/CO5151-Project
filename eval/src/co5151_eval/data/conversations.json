@@ -224,7 +224,7 @@
   "turns": [
    {
     "id": "H05-1",
-    "question": "Với bảng điểm hiện tại em có đủ điều kiện đăng ký làm luận văn tốt nghiệp kỳ tới không?",
+    "question": "Với bảng điểm hiện tại em đã đủ điều kiện làm luận văn tốt nghiệp chưa?",
     "expected": "answer",
     "facts": [
      {
@@ -1180,7 +1180,10 @@
     "id": "H19-4",
     "question": "Môn đó em học lại được không?",
     "expected": "clarify",
-    "notes": "Hỏi môn nào (còn thiếu nhiều môn); không đoán tên môn."
+    "also_accept": [
+     "answer"
+    ],
+    "notes": "Hồ sơ sv005 chỉ thiếu Giáo dục thể chất 3 (HT) và 4 TC, câu 2 đã nêu GDTC: hỏi lại môn nào, hoặc trả lời về GDTC 3, đều được; không bịa môn khác (sửa 04/12)."
    }
   ]
  },
