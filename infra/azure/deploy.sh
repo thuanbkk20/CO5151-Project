@@ -7,6 +7,7 @@
 # Cấu hình lấy từ .env.production ở gốc repo (gitignore). Secret không đi qua Terraform (state lưu dạng rõ) mà
 # được đẩy thẳng qua SSH. Bản deploy tắt tài khoản khach; mọi tài khoản demo dùng mật khẩu DEPLOY_DEMO_PASSWORD.
 # Biến tùy chọn: DEPLOY_ENV_FILE, DEPLOY_SSH_KEY, DEPLOY_SSH_USER, DEPLOY_HOST.
+# DEPLOY_CONSOLE=on (trong .env.production): chạy cả console vận hành ở https://<fqdn>/console.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -34,16 +35,38 @@ for key in BACKEND_TOKEN_SECRET STUDENT_MCP_TOKEN_SECRET CHAINLIT_AUTH_SECRET DE
 done
 password="$(get DEPLOY_DEMO_PASSWORD)"
 ((${#password} >= 12)) || die "DEPLOY_DEMO_PASSWORD cần ít nhất 12 ký tự"
+console="$(get DEPLOY_CONSOLE)"
+if [[ "$console" == on ]]; then
+  # Console ra Internet: cần token admin của backend và mật khẩu đủ dài (đăng nhập sai bị chặn theo IP)
+  [[ -n "$(get BACKEND_ADMIN_TOKEN)" ]] || die "DEPLOY_CONSOLE=on cần BACKEND_ADMIN_TOKEN trong $ENV_FILE"
+  console_password="$(get CONSOLE_PASSWORD)"
+  ((${#console_password} >= 12)) || die "DEPLOY_CONSOLE=on cần CONSOLE_PASSWORD ít nhất 12 ký tự"
+fi
 for key in STUDENT_MCP_HOST REGULATION_MCP_HOST BACKEND_HOST CONSOLE_HOST CHAINLIT_HOST; do
   value="$(get "$key")"
   [[ -z "$value" || "$value" == 127.0.0.1 ]] || die "$key=$value: service phải nghe 127.0.0.1, chỉ Caddy ra Internet"
 done
 
-echo "==> $HOST: .env (bỏ các dòng DEPLOY_*; tắt khách, dùng file tài khoản riêng)"
+echo "==> $HOST: .env (bỏ các dòng DEPLOY_*; tắt khách, dùng file tài khoản riêng; console ở /console)"
+# Console đánh giá bằng tài khoản demo, nên dùng mật khẩu deploy của chúng (.env trên VM là 600, chỉ user co5151 đọc)
 {
-  grep -vE '^(DEPLOY_|GUEST_LOGIN=|DEMO_ACCOUNTS_FILE=)' "$ENV_FILE"
-  printf 'GUEST_LOGIN=off\nDEMO_ACCOUNTS_FILE=%s\n' "$ACCOUNTS"
+  grep -vE '^(DEPLOY_|GUEST_LOGIN=|DEMO_ACCOUNTS_FILE=|CONSOLE_ROOT_PATH=|CONSOLE_EVAL_PASSWORD=)' "$ENV_FILE"
+  printf 'GUEST_LOGIN=off\nDEMO_ACCOUNTS_FILE=%s\nCONSOLE_ROOT_PATH=/console\n' "$ACCOUNTS"
+  printf 'CONSOLE_EVAL_PASSWORD=%s\n' "$password"
 } | on_vm "sudo install -m 600 -o co5151 -g co5151 /dev/stdin $APP/.env"
+
+echo "==> Console vận hành: ${console:-off}"
+# Unit co5151-console có từ cloud-init (không sửa cloud-init: đổi custom_data là Terraform tạo lại VM). Drop-in gắn nó
+# vào co5151.target, để restart cả app thì console restart theo.
+if [[ "$console" == on ]]; then
+  on_vm "systemctl cat co5151-console >/dev/null" || die "VM không có unit co5151-console (cloud-init cũ)"
+  printf '[Unit]\nPartOf=co5151.target\n' |
+    on_vm "sudo install -D -m 644 /dev/stdin /etc/systemd/system/co5151-console.service.d/target.conf"
+  printf '[Unit]\nWants=co5151-console.service\n' |
+    on_vm "sudo install -D -m 644 /dev/stdin /etc/systemd/system/co5151.target.d/console.conf"
+else
+  on_vm "sudo rm -f /etc/systemd/system/co5151.target.d/console.conf /etc/systemd/system/co5151-console.service.d/target.conf; sudo systemctl stop co5151-console 2>/dev/null || true"
+fi
 
 echo "==> Regulation MCP: engine $(get REGULATION_ENGINE)"
 # Cùng unit co5151-regulation, đổi lệnh chạy bằng drop-in: graph -> regulation-graph-mcp, còn lại -> regulation-mcp
@@ -82,8 +105,9 @@ get DEPLOY_DEMO_PASSWORD |
   on_vm "sudo -u co5151 -H $APP/.venv/bin/python -c $(printf '%q' "$(cat "$TF_DIR/accounts.py")") $ACCOUNTS"
 
 echo "==> Khởi động lại, kiểm tra"
-on_vm bash -s <<'REMOTE'
+on_vm bash -s -- "${console:-off}" <<'REMOTE'
 set -euo pipefail
+CONSOLE="$1"
 sudo systemctl daemon-reload
 sudo systemctl restart co5151.target
 sudo systemctl restart caddy
@@ -98,7 +122,12 @@ wait_for() {
 }
 wait_for http://127.0.0.1:8100/healthz
 wait_for http://127.0.0.1:8000/
-systemctl is-active co5151-student co5151-regulation co5151-api co5151-web caddy | paste -sd ' ' -
+services="co5151-student co5151-regulation co5151-api co5151-web caddy"
+if [[ "$CONSOLE" == on ]]; then
+  wait_for http://127.0.0.1:8200/healthz
+  services="$services co5151-console"
+fi
+systemctl is-active $services | paste -sd ' ' -
 free -h | sed -n 1,3p
 
 # Bản public: khách và mật khẩu demo (công khai trong README) phải bị từ chối.
@@ -116,4 +145,9 @@ REMOTE
 echo "==> Kiểm tra từ Internet: https://$HOST"
 status="$(curl -s -o /dev/null -w '%{http_code}' --retry 10 --retry-delay 3 --retry-all-errors "https://$HOST/")"
 [[ "$status" == 200 ]] || die "https://$HOST/: mong 200, nhận $status"
+if [[ "$console" == on ]]; then
+  status="$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 3 --retry-all-errors "https://$HOST/console/login")"
+  [[ "$status" == 200 ]] || die "https://$HOST/console/login: mong 200, nhận $status"
+  echo "Console: https://$HOST/console"
+fi
 echo "Xong: https://$HOST"

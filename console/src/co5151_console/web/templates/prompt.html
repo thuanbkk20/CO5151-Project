@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ card.title }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ base }}/prompts">← Prompts</a>
+<div class="page-head">
+  <div><h1>{{ card.title }}</h1><p>{{ card.agent }} · <code>{{ card.key }}</code> · {{ card.description }}</p></div>
+  {% if card.is_default %}<span class="badge plain">Đang dùng: mặc định trong code</span>{% else %}<span class="badge accent">Đang dùng: v{{ card.version }}</span>{% endif %}
+</div>
+{% if saved %}<div class="notice ok">Đang dùng {{ "mặc định" if saved == "default" else saved }}. Lượt chat tiếp theo đọc bản này.</div>{% endif %}
+{% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2>Sửa</h2><span class="muted small">Canary do code tự thêm sau system prompt, đừng dán vào.</span></div>
+    <div class="card-body">
+      <form class="stack" method="post" action="{{ base }}/prompts/{{ card.key }}">
+        <textarea class="code" name="text" maxlength="{{ max_chars }}" spellcheck="false" data-counter required>{{ draft }}</textarea>
+        <div class="toolbar">
+          <button class="primary" type="submit">Lưu thành phiên bản mới</button>
+          <span class="counter" data-counter-for>{{ draft|length }} / {{ max_chars }} ký tự</span>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="card versions">
+    <div class="card-head"><h2>Phiên bản</h2></div>
+    <div class="table-wrap"><table>
+      <tbody>
+      {% for v in versions %}
+      <tr>
+        <td>
+          <details>
+            <summary><strong>v{{ v.version }}</strong> {% if v.active %}<span class="badge ok">đang dùng</span>{% endif %}
+              <div class="muted small">{{ v.author }} · {{ v.saved_at }} (UTC)</div></summary>
+            {% if v.diff %}<h3 style="margin-top: 10px">Khác mặc định</h3>
+              <div class="diff">{% for line in v.diff %}<div class="{{ line.kind }}">{{ line.text }}</div>{% endfor %}</div>
+            {% else %}<p class="muted small">Giống hệt mặc định.</p>{% endif %}
+          </details>
+        </td>
+        <td class="num">{% if not v.active %}
+          <form method="post" action="{{ base }}/prompts/{{ card.key }}/active"><input type="hidden" name="version" value="{{ v.version }}">
+            <button class="small" type="submit">Dùng bản này</button></form>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      <tr>
+        <td><details><summary><strong>Mặc định</strong> {% if card.is_default %}<span class="badge ok">đang dùng</span>{% endif %}
+          <div class="muted small">trong code của backend</div></summary><pre style="margin-top: 8px">{{ card.default }}</pre></details></td>
+        <td class="num">{% if not card.is_default %}
+          <form method="post" action="{{ base }}/prompts/{{ card.key }}/active"><input type="hidden" name="version" value="default">
+            <button class="small" type="submit">Về mặc định</button></form>{% endif %}</td>
+      </tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+{% endblock %}

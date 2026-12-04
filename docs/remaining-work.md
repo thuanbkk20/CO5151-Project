@@ -1,6 +1,6 @@
 # Việc còn lại đến bảo vệ final (G3)
 
-Cập nhật 2026-11-28. Code (harness đánh giá, RAG graph, cải thiện Advisor/Verifier, threat model
+Cập nhật 2026-12-01. Code (harness đánh giá, RAG graph, cải thiện Advisor/Verifier, threat model
 v2) đã xong; lịch sử nằm trong git.
 
 **Mốc** (mail thầy 24/11):
@@ -16,7 +16,12 @@ v2) đã xong; lịch sử nằm trong git.
 | Chạy eval cuối: hệ thống đầy đủ, 3 baseline, 3 ô ablation, bộ injection; 3 seed | Tốn tiền key. Lệnh trong [eval/README.md](../eval/README.md); ước tính khoảng $1.5 mỗi cấu hình với `gpt-4.1-mini` (đoán) |
 | Chấm tay một mẫu lượt, tính độ khớp với máy chấm | |
 | Báo cáo ghi rõ lịch sử chat vẫn lưu câu trả lời, span lưu bản nháp và (mặc định `TRACE_RECORD_VALUES=on`, để demo) kết quả Student Record | Threat model A6; `off` chỉ giữ tên trường |
-| Báo cáo (có Ethics, Limitations, reproducibility), slide, video demo, bảng phản hồi D2, bảng đóng góp + AI-use, tag `final` | Bảng phản hồi cần góp ý của thầy buổi 28/10; đọc rubric 11 tiêu chí (PDF mail 24/11) |
+| Báo cáo (có Ethics, Limitations, reproducibility), slide, video demo, bảng phản hồi D2, bảng đóng góp + AI-use, tag `final` | Bảng phản hồi D2: xem góp ý bên dưới; đọc rubric 11 tiêu chí (PDF mail 24/11) |
+
+**Góp ý của thầy cho D2** (Kiên ghi lại 01/12): quy chế năm này / năm sau, khóa này / khóa sau chồng lấn nhau, tìm
+kiếm thông thường xử lý thế nào? Thầy gợi ý thử graph database xem truy xuất có thuận lợi hơn không. Cách nhóm xử lý:
+RAG graph theo phiên bản quy chế và khóa áp dụng ([mcp/regulation-graph](../mcp/regulation-graph/README.md),
+`REGULATION_ENGINE=graph`); bảng phản hồi cần số liệu so sánh bm25 với graph.
 
 **Ghi chú cho báo cáo:**
 

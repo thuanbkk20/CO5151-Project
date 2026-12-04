@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ cs.name }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ base }}/question-sets">← Bộ câu hỏi</a>
+<div class="page-head">
+  <div><h1>{{ cs.name }}</h1><p>{{ cs.conversations|length }} hội thoại · {{ cs.turns }} lượt chấm · nhập lúc {{ cs.created_at }} (UTC). Sửa câu trong <code>eval/src/co5151_eval/data/conversations.json</code> rồi nhập lại.</p></div>
+  <div class="toolbar">
+    <a class="button primary" href="{{ base }}/eval/confirm-conversations?set_id={{ cs.id }}">Chạy bộ này…</a>
+    <form method="post" action="{{ base }}/question-sets/conversations/{{ cs.id }}/delete" onsubmit="return confirm('Xóa bộ hội thoại này? Các lần chạy đã có vẫn giữ.')">
+      <button class="danger" type="submit">Xóa bộ này</button>
+    </form>
+  </div>
+</div>
+{% for c in cs.conversations %}
+<div class="card">
+  <div class="card-head"><h2><code>{{ c.id }}</code> · {{ c.title }}</h2><p>Người hỏi <code>{{ c.user }}</code> · {{ c.use_cases|join(", ") }}{% if c.prefill_turns %} · {{ c.prefill_turns|length }} câu dựng sẵn hỏi trước (không chấm){% endif %}</p></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Lượt</th><th>Câu hỏi</th><th>Kết cục mong đợi</th><th>Facts</th></tr></thead>
+    <tbody>
+    {% for t in c.turns %}
+    <tr>
+      <td><code>{{ t.id }}</code>{% if t.new_conversation %} <span class="badge plain">hội thoại mới</span>{% endif %}</td>
+      <td>{{ t.question }}</td>
+      <td>{{ t.expected.value }}{% for o in t.also_accept %} / {{ o.value }}{% endfor %}</td>
+      <td>{% for f in t.facts %}<code>{{ f.field }}</code> = {{ f.value }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endfor %}
+{% endblock %}

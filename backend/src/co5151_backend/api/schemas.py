@@ -7,9 +7,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..application.usecases.ask import Answer
 from ..application.usecases.auth import Session
+from ..application.usecases.prompts import MAX_AUTHOR_CHARS, MAX_PROMPT_CHARS, PromptView
 from ..domain.conversation import ChatSettings, Conversation, ConversationPage, Message
 from ..domain.evidence import Provision
 from ..domain.principal import Principal
+from ..domain.prompts import PromptVersion
 from ..domain.trace import SessionRecord, Span, Trace, TraceRecord
 
 
@@ -227,6 +229,54 @@ class AdminSessionOut(BaseModel):
 
 class AdminSessionListOut(BaseModel):
     items: list[AdminSessionOut]
+
+
+class PromptVersionOut(BaseModel):
+    key: str
+    version: int
+    text: str
+    author: str
+    created_at: datetime
+    active: bool
+
+    @classmethod
+    def of(cls, p: PromptVersion) -> "PromptVersionOut":
+        return cls(key=p.key, version=p.version, text=p.text, author=p.author, created_at=p.created_at,
+                   active=p.active)  # fmt: skip
+
+
+class PromptOut(BaseModel):
+    """A prompt operators may tune: its default in code and the active saved version (None: the default is used)."""
+
+    key: str
+    agent: str
+    title: str
+    description: str
+    default: str
+    active: PromptVersionOut | None
+
+    @classmethod
+    def of(cls, v: PromptView) -> "PromptOut":
+        active = PromptVersionOut.of(v.active) if v.active else None
+        return cls(key=v.spec.key, agent=v.spec.agent, title=v.spec.title, description=v.spec.description,
+                   default=v.spec.default, active=active)  # fmt: skip
+
+
+class PromptListOut(BaseModel):
+    items: list[PromptOut]
+
+
+class PromptVersionListOut(BaseModel):
+    items: list[PromptVersionOut]
+
+
+class PromptIn(_In):
+    text: str = Field(min_length=1, max_length=MAX_PROMPT_CHARS)
+    author: str = Field(default="operator", max_length=MAX_AUTHOR_CHARS)
+
+
+class ActivePromptIn(_In):
+    version: int | None = Field(description="the version to use; null: back to the default in code")
 
 
 class AnswerOut(BaseModel):

@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Chạy đánh giá{% endblock %}
 {% block content %}
-<p><a href="/eval">← Đánh giá</a></p>
-<h1>Chạy “{{ qs.name }}”?</h1>
-<div class="notice">
+<a class="crumb" href="{{ base }}/eval">← Đánh giá</a>
+<div class="page-head"><div><h1>Chạy “{{ qs.name }}”?</h1></div></div>
+<div class="notice warn">
   {{ qs.tasks|length }} câu, mỗi câu hỏi backend thật một lần: tối đa khoảng
   <strong>{{ qs.tasks|length * max_calls }} lời gọi LLM</strong> (~{{ max_calls }}/câu: planner, viết, Verifier, viết lại)
   bằng key đang cấu hình ở backend. Cần backend, hai MCP server đang chạy.
 </div>
-<form method="post" action="/eval/runs">
+<form class="toolbar" method="post" action="{{ base }}/eval/runs">
   <input type="hidden" name="set_id" value="{{ qs.id }}">
   <button class="primary" type="submit">Chạy</button>
-  <a href="/eval">Hủy</a>
+  <a class="button" href="{{ base }}/eval">Hủy</a>
 </form>
 {% endblock %}

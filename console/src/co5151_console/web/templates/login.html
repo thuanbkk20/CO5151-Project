@@ -3,12 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Đăng nhập · G3</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+  <title>Đăng nhập · G3 Console</title>
+  <link rel="stylesheet" href="{{ base }}/static/style.css">
 </head>
 <body class="login-page">
-  <form class="login stack" method="post" action="/login">
-    <h1>G3 Console</h1>
+  <form class="login stack card" method="post" action="{{ base }}/login">
+    <div class="brand">
+      <span class="logo">G3</span>
+      <div><strong>G3 Console</strong><span>Đăng nhập tài khoản vận hành</span></div>
+    </div>
     {% if not enabled %}
       <div class="notice error">Chưa đặt <code>CONSOLE_PASSWORD</code> trong <code>.env</code>: chưa ai đăng nhập được.</div>
     {% endif %}

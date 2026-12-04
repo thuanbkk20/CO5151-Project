@@ -149,6 +149,7 @@ def _response(trace: Trace, text: str, spans: list[Span] = ()) -> AgentResponse:
         tool_calls=list(trace.tool_calls),
         usage=Usage(input_tokens=trace.usage.input_tokens, output_tokens=trace.usage.output_tokens),
         verifier_rounds=trace.verifier_rounds,
+        llm_error=trace.llm_error,
     )
 
 
@@ -246,8 +247,17 @@ def make_agent_config(seed: int = 0, *, planner: str = "llm", verifier: str = "l
 
 # Named cells for `co5151-eval run --agent co5151_eval.backend_agent:<name>`; the full system is `make_agent`
 # (judge from VERIFIER_LLM_*), the single agent `make_agent_no_verifier`.
+def _configured_judge() -> str | None:
+    """The full system's judge (`VERIFIER_LLM_PROVIDER/MODEL`), so a cell that changes another axis keeps it."""
+    settings = Settings.from_env()
+    if settings.verifier_provider and settings.verifier_model:
+        return f"{settings.verifier_provider}/{settings.verifier_model}"
+    return None
+
+
 def ablation_rule_planner(seed: int = 0) -> BackendAgent:
-    return make_agent_config(seed, planner="rule")
+    # Only the planner changes: `judge=None` would also swap the judge for the writer's model (until 03/12 it did)
+    return make_agent_config(seed, planner="rule", judge=_configured_judge())
 
 
 def ablation_rules_verifier(seed: int = 0) -> BackendAgent:

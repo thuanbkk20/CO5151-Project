@@ -12,6 +12,7 @@ from co5151_contracts import Verdict
 
 from ....domain.errors import LLMError
 from ....domain.evidence import Action, Evidence, Regulation
+from ....domain.prompts import DEFAULT_PROMPTS, PromptSet
 from ....domain.trace import Outcome, Usage
 from ... import events
 from ...ports import ChatModel, ChatTurn, EventSink, RegulationGateway, Routed, StudentRecordGateway
@@ -80,7 +81,9 @@ class Advisor:
         Verifier's judge reads it), so a follow-up question is rewritten before answering too."""
         g = Gathered()
         for _ in range(MAX_STEPS):
-            with spans.span("planner", planner.describe(), _planner_input(question, g, token, history)) as span:
+            with spans.span(
+                "planner", planner.describe(), _planner_input(question, g, token, history, planner)
+            ) as span:
                 decision = await planner.next_action(question, g.evidence, logged_in=token is not None,
                                                      history=history, standalone=g.standalone_question)  # fmt: skip
                 span.output = _planner_output(decision)
@@ -178,13 +181,15 @@ class Advisor:
         token: str | None,
         revise: tuple[str, Verdict] | None = None,
         standalone: str | None = None,
+        prompt_set: PromptSet = DEFAULT_PROMPTS,
         spans: SpanRecorder = DISCARD,
     ) -> Draft | None:
-        """The answer. Without a usable LLM: the template answer, or None for a rewrite (nothing can rewrite it)."""
+        """The answer. Without a usable LLM: the template answer, or None for a rewrite (nothing can rewrite it).
+        `prompt_set`: the prompts of this turn (the versions active on the console, else the defaults)."""
         name = "rewrite" if revise else "draft"
-        with spans.span("writer", name, _writer_input(question, evidence, revise, spans)) as span:
+        with spans.span("writer", name, _writer_input(question, evidence, revise, spans, prompt_set)) as span:
             draft = await self._write(question, evidence, model=model, history=history, token=token, revise=revise,
-                                      standalone=standalone)  # fmt: skip
+                                      standalone=standalone, prompt_set=prompt_set)  # fmt: skip
             span.output = _writer_output(draft, model)
             if draft is not None:
                 span.usage, span.error = draft.usage, draft.llm_error
@@ -200,17 +205,21 @@ class Advisor:
         token: str | None,
         revise: tuple[str, Verdict] | None,
         standalone: str | None = None,
+        prompt_set: PromptSet = DEFAULT_PROMPTS,
     ) -> Draft | None:
         preferences = stated_preferences([t.content for t in history if t.role == "user"] + [question])
         prompt = prompts.answer_prompt(question, evidence, logged_in=token is not None, preferences=preferences,
-                                       standalone=standalone)  # fmt: skip
+                                       standalone=standalone, prompt_set=prompt_set)  # fmt: skip
         if revise is not None:
-            prompt += prompts.revision_request(*revise)
+            prompt += prompts.revision_request(*revise, prompt_set=prompt_set)
         error = "no LLM key for this provider" if model is None else None
         if model is not None:
             try:
                 done = await model.complete(
-                    prompt, system=prompts.SYSTEM_PROMPT, history=history, max_output_tokens=ANSWER_MAX_OUTPUT_TOKENS
+                    prompt,
+                    system=prompts.system_prompt(prompt_set),
+                    history=history,
+                    max_output_tokens=ANSWER_MAX_OUTPUT_TOKENS,
                 )
                 usage = Usage(done.input_tokens, done.output_tokens)
                 return Draft(prompts.sanitize(done.text, token), None, usage)
@@ -228,7 +237,9 @@ def _nothing_to_answer_from(evidence: Evidence) -> bool:
     return evidence.has_regulations and not evidence.regulations and not record
 
 
-def _planner_input(question: str, g: Gathered, token: str | None, history: Sequence[ChatTurn]) -> dict:
+def _planner_input(
+    question: str, g: Gathered, token: str | None, history: Sequence[ChatTurn], planner: Planner
+) -> dict:
     evidence = g.evidence
     data = {
         "question": question,
@@ -242,6 +253,8 @@ def _planner_input(question: str, g: Gathered, token: str | None, history: Seque
     }
     if g.standalone_question:
         data["standalone_question"] = g.standalone_question
+    if planner.prompt_versions:
+        data["prompt_versions"] = planner.prompt_versions
     return data
 
 
@@ -253,9 +266,17 @@ def _planner_output(decision: Decision) -> dict:
     return out
 
 
-def _writer_input(question: str, evidence: Evidence, revise: tuple[str, Verdict] | None, spans: SpanRecorder) -> dict:
-    """What the answer is written from; the system prompt is left out (it carries the canary)."""
+def _writer_input(
+    question: str,
+    evidence: Evidence,
+    revise: tuple[str, Verdict] | None,
+    spans: SpanRecorder,
+    prompt_set: PromptSet = DEFAULT_PROMPTS,
+) -> dict:
+    """What the answer is written from; the system prompt is left out (it carries the canary), only which version of
+    each prompt was used."""
     data = {
+        "prompt_versions": prompt_set.label(*prompts.WRITER_KEYS),
         "question": question,
         "student_facts": spans.facts(evidence.student_facts()),  # names only with TRACE_RECORD_VALUES=off (A6)
         "regulations": [{"id": r.id, "title": r.title} for r in evidence.regulations],

@@ -51,6 +51,7 @@ frontend/.files/
 .claude/settings.local.json
 .claude/agents/researcher.md
 .claude/.memory/
+.claude/.artifacts
 
 # Terraform (infra/): provider downloads, state (holds resource details), local variable values
 .terraform/

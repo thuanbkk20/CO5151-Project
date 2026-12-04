@@ -5,6 +5,7 @@ from dataclasses import replace
 
 from ...domain.conversation import ChatSettings, Conversation, ConversationPage, Feedback, Message, MessageRole, utcnow
 from ...domain.errors import NotFound
+from ...domain.prompts import PromptVersion
 from ...domain.trace import SessionRecord, Span, Trace, TraceRecord
 
 
@@ -142,3 +143,29 @@ class InMemoryTraceRepository:
 
     async def sessions(self, *, limit: int = 50) -> list[SessionRecord]:
         return await self._chats.sessions(limit)
+
+
+class InMemoryPromptStore:
+    """Prompt versions in process memory: tests, and the app without a database (`CHAT_DATABASE_URL=off`)."""
+
+    def __init__(self):
+        self._versions: dict[str, list[PromptVersion]] = {}
+
+    async def active(self) -> list[PromptVersion]:
+        return [v for versions in self._versions.values() for v in versions if v.active]
+
+    async def versions(self, key: str) -> list[PromptVersion]:
+        return sorted(self._versions.get(key, []), key=lambda v: v.version, reverse=True)
+
+    async def save(self, key: str, text: str, author: str) -> PromptVersion:
+        versions = self._versions.setdefault(key, [])
+        saved = PromptVersion(key, len(versions) + 1, text, author, utcnow(), active=True)
+        versions[:] = [replace(v, active=False) for v in versions] + [saved]
+        return saved
+
+    async def activate(self, key: str, version: int | None) -> bool:
+        versions = self._versions.get(key, [])
+        if version is not None and all(v.version != version for v in versions):
+            return False
+        versions[:] = [replace(v, active=v.version == version) for v in versions]
+        return True

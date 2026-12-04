@@ -17,6 +17,7 @@ from .application.ports import (
     ChatModel,
     ChatModels,
     ConversationRepository,
+    PromptStore,
     RegulationGateway,
     StudentRecordGateway,
     TraceRepository,
@@ -25,14 +26,16 @@ from .application.usecases.ask import AskQuestion
 from .application.usecases.auth import Authenticate, AuthenticateOperator, SignIn
 from .application.usecases.conversations import Conversations
 from .application.usecases.operator import OperatorTraces
+from .application.usecases.prompts import ManagePrompts
 from .application.usecases.provisions import ReadProvision
+from .domain.prompts import DEFAULT_PROMPTS, PromptSet
 from .infrastructure.config import Settings
 from .infrastructure.identity import DemoAccountDirectory, JwtAccessTokens, SignedStudentTokens
 from .infrastructure.laya import LayaActionRouter
 from .infrastructure.llm import ProviderChatModels
 from .infrastructure.mcp.gateways import McpRegulationGateway, McpStudentRecordGateway
-from .infrastructure.persistence.memory import InMemoryChatRepository, InMemoryTraceRepository
-from .infrastructure.persistence.sql import SqlChatRepository, SqlTraceRepository
+from .infrastructure.persistence.memory import InMemoryChatRepository, InMemoryPromptStore, InMemoryTraceRepository
+from .infrastructure.persistence.sql import SqlChatRepository, SqlPromptStore, SqlTraceRepository
 
 PLANNER_MODES = ("llm", "rule", "laya")
 VERIFIER_MODES = ("llm", "rules", "off")
@@ -48,6 +51,7 @@ class Adapters:
     regulations: RegulationGateway | None = None
     models: ChatModels | None = None
     accounts: AccountDirectory | None = None
+    prompts: PromptStore | None = None  # None with `chats`: a fresh in-memory store (the default prompts)
 
 
 @dataclass
@@ -59,6 +63,7 @@ class Container:
     conversations: Conversations
     ask: AskQuestion
     operator_traces: OperatorTraces
+    manage_prompts: ManagePrompts
     read_provision: ReadProvision
     chats: ConversationRepository
     models: ChatModels
@@ -88,11 +93,11 @@ def router_factory(settings: Settings):
     if settings.planner_mode not in PLANNER_MODES:
         raise ValueError(f"ADVISOR_PLANNER_MODE must be one of {PLANNER_MODES}, got {settings.planner_mode!r}")
 
-    def router_for(model: ChatModel | None) -> ActionRouter | None:
+    def router_for(model: ChatModel | None, prompt_set: PromptSet = DEFAULT_PROMPTS) -> ActionRouter | None:
         if settings.planner_mode == "laya":
             return LayaActionRouter(settings.laya_url)
         if settings.planner_mode == "llm" and model is not None:
-            return LLMActionRouter(model)
+            return LLMActionRouter(model, prompt_set)
         return None
 
     return router_for
@@ -109,7 +114,7 @@ def verifier_factory(settings: Settings, models: ChatModels):
         raise ValueError(f"VERIFIER_LLM_PROVIDER {settings.verifier_provider!r} has no key on this server")
     checks = rule_checks(secrets=[CANARY])
 
-    def verifier_for(model: ChatModel | None) -> ComplianceVerifier | None:
+    def verifier_for(model: ChatModel | None, prompt_set: PromptSet = DEFAULT_PROMPTS) -> ComplianceVerifier | None:
         if settings.verifier_mode == "off":
             return None
         if settings.verifier_mode == "rules" or model is None:
@@ -117,7 +122,7 @@ def verifier_factory(settings: Settings, models: ChatModels):
         judge_model = model
         if fixed_judge:
             judge_model = models.create(settings.verifier_provider or model.provider, settings.verifier_model)
-        return ComplianceVerifier(checks, judge=LLMJudge(judge_model or model, canary=CANARY))
+        return ComplianceVerifier(checks, judge=LLMJudge(judge_model or model, canary=CANARY, prompt_set=prompt_set))
 
     return verifier_for
 
@@ -127,12 +132,14 @@ def build_container(settings: Settings, adapters: Adapters | None = None) -> Con
     sql = None
     if a.chats is not None:
         chats, traces = a.chats, a.traces
+        prompts = a.prompts or InMemoryPromptStore()
     elif settings.database_url:
         sql = SqlChatRepository.from_url(settings.database_url)
-        chats, traces = sql, SqlTraceRepository(sql)
-    else:  # history kept for the life of the process only
+        chats, traces, prompts = sql, SqlTraceRepository(sql), SqlPromptStore(sql)
+    else:  # history and prompt versions kept for the life of the process only
         chats = InMemoryChatRepository()
         traces = InMemoryTraceRepository(chats)
+        prompts = a.prompts or InMemoryPromptStore()
     models = a.models or ProviderChatModels()
     accounts = a.accounts or DemoAccountDirectory(settings.accounts_file)
     access_tokens = JwtAccessTokens(settings.token_secret, settings.token_ttl)
@@ -153,11 +160,13 @@ def build_container(settings: Settings, adapters: Adapters | None = None) -> Con
             advisor=advisor,
             router_for=router_factory(settings),
             verifier_for=verifier_factory(settings, models),
+            prompts=prompts,
             history_messages=settings.history_messages,
             max_questions=settings.max_questions,
             record_values=settings.trace_record_values,
         ),
         operator_traces=OperatorTraces(traces),
+        manage_prompts=ManagePrompts(prompts),
         read_provision=ReadProvision(regulations),
         chats=chats,
         models=models,

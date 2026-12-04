@@ -61,3 +61,18 @@ def test_conversation_verdict():
     assert conversation_passed([R(True), R(True)]) is True
     assert conversation_passed([R(True), R(None)]) is None
     assert conversation_passed([R(None), R(False)]) is False
+
+
+def test_a_turn_whose_llm_call_failed_is_counted():
+    conversations = load_conversations()[:1]
+
+    class Fallback:
+        name = "fallback"
+
+        def answer(self, question, *, session_token, history):
+            return AgentResponse(text="ok", outcome=Outcome.ANSWER, llm_error="planner: RateLimitError: 429")
+
+    records = run_conversations(lambda seed: Fallback(), conversations)
+    assert records[0].llm_error == "planner: RateLimitError: 429" and records[0].error is None
+    turns = summarize_conversations(records)["turns"]
+    assert turns["llm_errors"] == len(records) and turns["errors"] == 0

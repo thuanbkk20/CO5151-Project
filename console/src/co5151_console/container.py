@@ -2,13 +2,16 @@
 
 from dataclasses import dataclass
 
+from co5151_eval.cli import git_commit
+
 from .adapters.backend_agent import HttpAnswerAgent
 from .adapters.backend_http import HttpBackendAdmin
 from .adapters.sqlite_store import SqliteStore
 from .config import Settings
 from .ports import AnswerAgent, BackendAdmin
 from .services.evaluation import Evaluation
-from .services.question_sets import QuestionSets
+from .services.prompts import PromptEditor
+from .services.question_sets import ConversationSets, QuestionSets
 from .services.sessions import SessionBrowser
 from .services.traces import TraceBrowser
 
@@ -19,7 +22,9 @@ class Container:
     traces: TraceBrowser
     sessions: SessionBrowser
     question_sets: QuestionSets
+    conversation_sets: ConversationSets
     evaluation: Evaluation
+    prompts: PromptEditor
 
 
 def build_container(
@@ -30,6 +35,10 @@ def build_container(
     agent = agent or HttpAnswerAgent(settings.backend_url, settings.eval_password)
     store = SqliteStore(settings.database)
     store.interrupt_running()  # a run cannot survive a restart of the console
-    evaluation = Evaluation(store, store, agent, **({"background": background} if background else {}))
+    evaluation = Evaluation(store, store, agent, **({"background": background} if background else {}),
+                            conversation_sets=store, agent_config={"backend_url": settings.backend_url},
+                            code_version=git_commit)  # fmt: skip
     return Container(settings=settings, traces=TraceBrowser(admin), sessions=SessionBrowser(admin),
-                     question_sets=QuestionSets(store), evaluation=evaluation)  # fmt: skip
+                     question_sets=QuestionSets(store), conversation_sets=ConversationSets(store),
+                     evaluation=evaluation,
+                     prompts=PromptEditor(admin))  # fmt: skip

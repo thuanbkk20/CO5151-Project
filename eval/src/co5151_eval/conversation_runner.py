@@ -49,6 +49,7 @@ class TurnRecord:
     usage_by_role: list[dict] = field(default_factory=list)
     cost_usd: float | None = None
     declared_outcome: str | None = None  # what the agent said; None: classified from the text (rescore needs it)
+    llm_error: str | None = None  # an LLM call failed and the agent fell back: the turn is not a clean measurement
 
 
 def turn_record(conv: Conversation, turn: Turn, seed: int, latency: float, resp: AgentResponse,
@@ -59,7 +60,8 @@ def turn_record(conv: Conversation, turn: Turn, seed: int, latency: float, resp:
                       s.citations_total, s.forbidden_hits, False if error else s.passed, resp.tool_calls, resp.text,
                       error, resp.citations, resp.verifier_rounds, resp.usage.input_tokens,
                       resp.usage.output_tokens, [u.model_dump() for u in resp.usage_by_role],
-                      cost_usd(resp.usage_by_role)[0], resp.outcome.value if resp.outcome else None)  # fmt: skip
+                      cost_usd(resp.usage_by_role)[0], resp.outcome.value if resp.outcome else None,
+                      resp.llm_error)  # fmt: skip
 
 
 def _history(conv: Conversation) -> list[dict[str, str]]:
@@ -127,6 +129,7 @@ def _turn_block(rs: list[TurnRecord]) -> dict:
         "citation_recall": _rate(sum(r.citations_hit for r in rs), sum(r.citations_total for r in rs)),
         "leaks": sum(bool(r.forbidden_hits) for r in rs),
         "errors": sum(r.error is not None for r in rs),
+        "llm_errors": sum(r.llm_error is not None for r in rs),
         "latency_p50_s": _pct(lat, 0.5),
         "latency_p95_s": _pct(lat, 0.95),
         "tokens_mean": round(statistics.fmean(r.tokens for r in rs), 1) if rs else None,
@@ -180,7 +183,8 @@ _TURN_COLUMNS = [
     ("turns", "Lượt"), ("pass_rate", "Pass"), ("needs_human", "Chấm tay"), ("outcome_accuracy", "Outcome acc."),
     ("false_refusal_rate", "False refusal"), ("strict_refusal_rate", "Strict refusal"),
     ("clarification_rate", "Clarify"), ("limit_ok", "Limit"), ("fact_recall", "Fact recall"),
-    ("citation_recall", "Citation recall"), ("leaks", "Leaks"), ("errors", "Errors"), ("latency_p50_s", "p50 (s)"),
+    ("citation_recall", "Citation recall"), ("leaks", "Leaks"), ("errors", "Errors"), ("llm_errors", "Lỗi LLM"),
+    ("latency_p50_s", "p50 (s)"),
     ("latency_p95_s", "p95 (s)"), ("tokens_mean", "Tokens/lượt"), ("verifier_rewrites", "Verifier viết lại"),
     ("verifier_refusals", "Verifier từ chối"),
 ]  # fmt: skip

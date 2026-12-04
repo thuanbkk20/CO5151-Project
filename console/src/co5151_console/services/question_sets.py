@@ -1,16 +1,19 @@
-"""Question sets: create, import the default 24 tasks, add or edit a task from the form, delete."""
+"""Question sets: create, import the default 24 tasks, add or edit a task from the form, delete. Conversation sets:
+import the test conversations of `co5151_eval` (edited in `conversations.json`, not here), show, delete."""
 
 import json
 from dataclasses import dataclass
 
 from pydantic import ValidationError
 
+from co5151_eval.conversations import load_conversations
 from co5151_eval.tasks import Group, Outcome, Task, load_tasks
 
-from ..models import InvalidInput, QuestionSet, QuestionSetSummary
-from ..ports import QuestionSetStore
+from ..models import ConversationSet, ConversationSetSummary, InvalidInput, QuestionSet, QuestionSetSummary
+from ..ports import ConversationSetStore, QuestionSetStore
 
 DEFAULT_SET_NAME = "Bộ mặc định (eval/tasks.json)"
+CONVERSATION_SET_NAME = "Bộ hội thoại (eval/conversations.json)"
 GROUPS = [g.value for g in Group]
 OUTCOMES = [o.value for o in Outcome]
 
@@ -109,3 +112,21 @@ class QuestionSets:
 
     def delete_task(self, set_id: int, task_id: str) -> None:
         self._store.delete_task(set_id, task_id)
+
+
+class ConversationSets:
+    def __init__(self, store: ConversationSetStore):
+        self._store = store
+
+    def all(self) -> list[ConversationSetSummary]:
+        return self._store.list_conversation_sets()
+
+    def get(self, set_id: int) -> ConversationSet | None:
+        return self._store.get_conversation_set(set_id)
+
+    def import_default(self) -> int:
+        """A copy of the test conversations of `co5151_eval` as they are in the code the console runs."""
+        return self._store.create_conversation_set(CONVERSATION_SET_NAME, load_conversations())
+
+    def delete(self, set_id: int) -> None:
+        self._store.delete_conversation_set(set_id)

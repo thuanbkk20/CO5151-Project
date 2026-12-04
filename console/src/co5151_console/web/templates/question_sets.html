@@ -1,21 +1,46 @@
 {% extends "base.html" %}
 {% block title %}Bộ câu hỏi{% endblock %}
 {% block content %}
-<h1>Bộ câu hỏi</h1>
+<div class="page-head">
+  <div><h1>Bộ câu hỏi</h1><p>Các bộ câu hỏi để chạy đánh giá từ console.</p></div>
+  <div class="toolbar">
+    <form class="inline" method="post" action="{{ base }}/question-sets">
+      <input name="name" placeholder="Tên bộ mới" required>
+      <button class="primary" type="submit">Tạo bộ</button>
+    </form>
+    <form class="inline" method="post" action="{{ base }}/question-sets/import-default">
+      <button type="submit">Nhập bộ mặc định 24 câu</button>
+    </form>
+    <form class="inline" method="post" action="{{ base }}/question-sets/import-conversations">
+      <button type="submit">Nhập bộ hội thoại (conversations.json)</button>
+    </form>
+  </div>
+</div>
 {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
-<form class="inline" method="post" action="/question-sets">
-  <input name="name" placeholder="Tên bộ mới" required>
-  <button class="primary" type="submit">Tạo bộ</button>
-</form>
-<form class="inline" method="post" action="/question-sets/import-default">
-  <button type="submit">Nhập bộ mặc định 24 câu (eval/tasks.json)</button>
-</form>
-{% if not sets %}<p class="muted">Chưa có bộ câu hỏi nào.</p>{% else %}
-<table>
-  <tr><th>Tên</th><th>Số câu</th><th>Tạo lúc (UTC)</th></tr>
-  {% for s in sets %}
-  <tr><td><a href="/question-sets/{{ s.id }}">{{ s.name }}</a></td><td>{{ s.size }}</td><td>{{ s.created_at }}</td></tr>
+<div class="card">
+<div class="card-head"><h2>Bộ hội thoại</h2></div>
+{% if not conversation_sets %}<div class="empty">Chưa có bộ hội thoại. Nút “Nhập bộ hội thoại” chép các hội thoại test của <code>co5151_eval</code> vào console.</div>{% else %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Tên</th><th class="num">Hội thoại</th><th class="num">Lượt chấm</th><th>Tạo lúc (UTC)</th></tr></thead>
+  <tbody>
+  {% for s in conversation_sets %}
+  <tr><td><a class="question" href="{{ base }}/question-sets/conversations/{{ s.id }}">{{ s.name }}</a></td><td class="num">{{ s.conversations }}</td><td class="num">{{ s.turns }}</td><td>{{ s.created_at }}</td></tr>
   {% endfor %}
-</table>
+  </tbody>
+</table></div>
 {% endif %}
+</div>
+<div class="card">
+<div class="card-head"><h2>Bộ câu đơn</h2></div>
+{% if not sets %}<div class="empty">Chưa có bộ câu hỏi nào.</div>{% else %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Tên</th><th class="num">Số câu</th><th>Tạo lúc (UTC)</th></tr></thead>
+  <tbody>
+  {% for s in sets %}
+  <tr><td><a class="question" href="{{ base }}/question-sets/{{ s.id }}">{{ s.name }}</a></td><td class="num">{{ s.size }}</td><td>{{ s.created_at }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+</div>
 {% endblock %}

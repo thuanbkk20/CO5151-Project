@@ -58,8 +58,10 @@ console, xem [console/README.md](console/README.md)), một dòng kiểm chứng
 khoản trích dẫn: bấm để xem nguyên văn ở panel bên phải. Chi tiết: [frontend/README.md](frontend/README.md). Lịch sử chat theo tài khoản do backend lưu
 (`CHAT_DATABASE_URL`, mặc định SQLite `backend/.data/chat.db`). API: [backend/README.md](backend/README.md).
 
-Console vận hành cho nhóm (http://127.0.0.1:8200, process `console` trong Procfile): xem trace theo session id,
-chạy đánh giá qua backend, sửa bộ câu hỏi ([console/README.md](console/README.md)). Cần đặt `BACKEND_ADMIN_TOKEN`
+Console vận hành cho nhóm (http://127.0.0.1:8200, process `console` trong Procfile; trên VM:
+`https://<fqdn>/console`): xem trace và graph đường đi của từng câu trả lời, sửa prompt của Advisor / Router /
+Verifier (lưu vào database của backend, lượt chat sau dùng ngay), chạy đánh giá, sửa bộ câu hỏi
+([console/README.md](console/README.md)). Cần đặt `BACKEND_ADMIN_TOKEN`
 trong `.env` (cùng một giá trị cho backend và console) và `CONSOLE_PASSWORD` (đăng nhập bằng
 `CONSOLE_USERNAME`, mặc định `admin`).
 

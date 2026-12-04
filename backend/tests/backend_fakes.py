@@ -69,7 +69,7 @@ class Model:
         self.calls: list[dict] = []
 
     async def complete(self, prompt, *, system, history=(), max_output_tokens, json_schema=None):
-        self.calls.append({"prompt": prompt, "history": list(history)})
+        self.calls.append({"prompt": prompt, "system": system, "history": list(history)})
         reply = self.replies.pop(0)
         if reply is None:
             raise LLMError("boom")
@@ -131,8 +131,8 @@ class App:
             student_tokens=SignedStudentTokens(b"student-secret", ttl=60),
             models=self.models,
             advisor=Advisor(self.student, regulations or Regulations()),
-            router_for=lambda model: None,  # rule planner: the scripted replies only write answers
-            verifier_for=lambda model: self.verifier,
+            router_for=lambda model, prompt_set=None: None,  # rule planner: the scripted replies only write answers
+            verifier_for=lambda model, prompt_set=None: self.verifier,
             history_messages=4,
             max_questions=max_questions,
             record_values=record_values,

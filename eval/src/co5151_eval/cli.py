@@ -56,6 +56,12 @@ def _select_conversations(conversations, only: str | None):
     return [c for c in conversations if c.id in wanted]
 
 
+def _warn_llm_errors(block: dict) -> None:
+    if block.get("llm_errors"):
+        print(f"CẢNH BÁO: {block['llm_errors']} lượt có lời gọi LLM lỗi (fallback, ví dụ 429): số liệu chưa sạch, "
+              "xem cột llm_error trong results.jsonl", file=sys.stderr)  # fmt: skip
+
+
 def cmd_run_conversations(a, factory, name: str, out: Path) -> int:
     conversations = _select_conversations(load_conversations(a.conversations), a.only)
 
@@ -71,6 +77,7 @@ def cmd_run_conversations(a, factory, name: str, out: Path) -> int:
     summary = write_conversation_report(records, out, f"Kết quả: {name}", meta)
     print((out / "summary.md").read_text("utf-8"))
     print(f"Chi tiết: {out}/results.jsonl", file=sys.stderr)
+    _warn_llm_errors(summary["turns"])
     return 0 if summary["turns"]["errors"] == 0 else 1
 
 
@@ -95,6 +102,7 @@ def cmd_run(a) -> int:
     write_html_report([out], out / "report.html", f"Kết quả: {name}")
     print((out / "summary.md").read_text("utf-8"))
     print(f"Chi tiết: {out}/results.jsonl · {out}/report.html", file=sys.stderr)
+    _warn_llm_errors(summary["overall"])
     return 0 if summary["overall"]["errors"] == 0 else 1
 
 
@@ -103,6 +111,19 @@ def cmd_report(a) -> int:
     lookup = load_factory(a.regulation_lookup) if a.regulation_lookup else None
     write_html_report(a.runs, out, a.title, lookup)
     print(out)
+    return 0
+
+
+def cmd_table(a) -> int:
+    from .latex import table
+
+    runs = []
+    for spec in a.runs:
+        run_id, sep, path = spec.partition("=")
+        if not sep or not run_id or not path:
+            raise SystemExit(f"each run must look like ID=<run dir>, got {spec!r}")
+        runs.append((run_id, Path(path)))
+    print(table(runs))
     return 0
 
 
@@ -176,6 +197,10 @@ def main(argv: list[str] | None = None) -> int:
     rp.add_argument("--regulation-lookup", help="package.module:function(question) -> list[mã điều khoản]; tra lại "
                     "Regulation MCP cho lần chạy cũ chưa ghi search_regulations")  # fmt: skip
     rp.set_defaults(fn=cmd_report)
+
+    tb = sub.add_parser("table", help="in các hàng LaTeX của bảng kết quả chính từ summary.json, không gọi LLM")
+    tb.add_argument("runs", nargs="+", help="ID=<thư mục kết quả>, theo thứ tự hàng, ví dụ F=eval/results/final/F")
+    tb.set_defaults(fn=cmd_table)
 
     g = sub.add_parser("check-gold", help="đối chiếu đáp án facts với mock data của Student Record MCP")
     g.add_argument("--conversations", help="file hội thoại riêng (mặc định: data/conversations.json)")

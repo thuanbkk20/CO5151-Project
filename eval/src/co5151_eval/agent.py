@@ -37,6 +37,9 @@ class AgentResponse(BaseModel):
     usage: Usage = Field(default_factory=Usage)
     usage_by_role: list[RoleUsage] = Field(default_factory=list)  # empty: the agent does not report it
     verifier_rounds: int | None = None
+    # An LLM call of the answer failed and the agent fell back (rules, a template): the answer is not the system's
+    # normal one, e.g. after a rate limit (429). The backend reports it in the trace, not as an error.
+    llm_error: str | None = None
 
 
 @runtime_checkable

@@ -1,32 +1,38 @@
 {% extends "base.html" %}
+{% from "_ui.html" import outcome, tools %}
 {% block title %}Traces{% endblock %}
 {% block content %}
-<h1>Traces</h1>
-<form class="inline" method="get" action="/traces">
-  <input name="session" value="{{ session }}" placeholder="Session id (Conversation ID)" size="42">
-  <select name="limit">
-    {% for n in (20, 50, 100, 200) %}<option value="{{ n }}" {{ "selected" if n == limit }}>{{ n }} trace</option>{% endfor %}
-  </select>
-  <button class="primary" type="submit">Lọc</button>
-  {% if session %}<a href="/traces">Bỏ lọc</a>{% endif %}
-</form>
+<div class="page-head">
+  <div><h1>Traces</h1><p>Mỗi trace là một câu trả lời. Bấm vào câu hỏi để xem graph đường đi và từng node.</p></div>
+  <form class="inline" method="get" action="{{ base }}/traces">
+    <input name="session" value="{{ session }}" placeholder="Lọc theo session id" size="38">
+    <select name="limit">
+      {% for n in (20, 50, 100, 200) %}<option value="{{ n }}" {{ "selected" if n == limit }}>{{ n }} trace</option>{% endfor %}
+    </select>
+    <button class="primary" type="submit">Lọc</button>
+    {% if session %}<a class="button" href="{{ base }}/traces">Bỏ lọc</a>{% endif %}
+  </form>
+</div>
 {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
-{% if not error and not rows %}<p class="muted">Không có trace nào{{ " cho session này" if session }}.</p>{% endif %}
+<div class="card">
+{% if not error and not rows %}<div class="empty">Không có trace nào{{ " cho session này" if session }}.</div>{% endif %}
 {% if rows %}
-<table>
-  <tr><th>Thời gian (UTC)</th><th>Người hỏi</th><th>Câu hỏi</th><th>Kết cục</th><th>Tool</th><th>Token</th><th>Giây</th><th>Session</th></tr>
+<div class="table-wrap"><table>
+  <thead><tr><th>Câu hỏi</th><th>Kết cục</th><th>Tool MCP</th><th class="num">Token</th><th class="num">Giây</th><th>Session</th></tr></thead>
+  <tbody>
   {% for r in rows %}
   <tr>
-    <td><a href="/traces/{{ r.trace_id }}" data-panel>{{ r.created_at or r.trace_id[:8] }}</a></td>
-    <td>{{ r.owner }}</td>
-    <td>{{ r.question }}</td>
-    <td class="{{ r.tone }}">{{ r.result }}</td>
-    <td>{{ r.tools }}</td>
-    <td>{{ r.tokens }}</td>
-    <td>{{ r.seconds }}</td>
-    <td><a href="/sessions/{{ r.session }}" title="{{ r.session }}"><code>{{ r.session[:8] }}</code></a></td>
+    <td><a class="question" href="{{ base }}/traces/{{ r.trace_id }}" data-panel>{{ r.question or "(không có)" }}</a>
+      <div class="muted small">{{ r.owner }} · {{ r.created_at or r.trace_id[:8] }}{% if r.rounds and r.rounds > 1 %} · <span class="warn">viết lại</span>{% endif %}</div></td>
+    <td>{{ outcome(r) }}</td>
+    <td>{{ tools(r.tools) }}</td>
+    <td class="num">{{ r.tokens }}</td>
+    <td class="num">{{ r.seconds }}</td>
+    <td><a href="{{ base }}/sessions/{{ r.session }}" title="{{ r.session }}" data-panel><code>{{ r.session[:8] }}</code></a></td>
   </tr>
   {% endfor %}
-</table>
+  </tbody>
+</table></div>
 {% endif %}
+</div>
 {% endblock %}

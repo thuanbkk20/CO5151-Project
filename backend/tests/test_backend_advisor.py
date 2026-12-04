@@ -328,7 +328,7 @@ async def test_llm_writes_from_the_evidence_and_leaks_nothing():
     assert draft.outcome is None and draft.usage.total == 110
     assert prompts.CANARY not in draft.text and TOKEN not in draft.text and "[REDACTED_TOKEN]" in draft.text
     call = model.calls[0]
-    assert call["system"] == prompts.SYSTEM_PROMPT and call["history"] == history
+    assert call["system"] == f"{prompts.SYSTEM_PROMPT}\n{prompts.CANARY_CLAUSE}" and call["history"] == history
     assert "113/128" in call["prompt"] and "Chuẩn ngoại ngữ: chưa nộp chứng chỉ" in call["prompt"]
     assert "<regulations>" in call["prompt"] and "<\\/x>" in call["prompt"]
     assert "Nguyện vọng cá nhân của sinh viên: Em muốn ra trường sớm" in call["prompt"]

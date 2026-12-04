@@ -1,5 +1,7 @@
-"""The console's own data in one SQLite file (Python's sqlite3): question sets and their tasks, evaluation runs
-and their results.
+"""The console's own data in one SQLite file (Python's sqlite3): question sets and their tasks, conversation sets,
+evaluation runs and their results.
+
+Tables are only ever added (CREATE TABLE IF NOT EXISTS), never altered: a deployed console keeps its file.
 
 A connection per call: the pages run in FastAPI's thread pool and evaluation runs in a background thread.
 """
@@ -12,10 +14,21 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+from co5151_eval.conversation_runner import TurnRecord
+from co5151_eval.conversations import Conversation
 from co5151_eval.runner import Record
 from co5151_eval.tasks import Task
 
-from ..models import InvalidInput, QuestionSet, QuestionSetSummary, Run, RunResult
+from ..models import (
+    ConversationSet,
+    ConversationSetSummary,
+    InvalidInput,
+    QuestionSet,
+    QuestionSetSummary,
+    Run,
+    RunResult,
+    TurnResult,
+)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS question_sets (
@@ -48,8 +61,39 @@ CREATE TABLE IF NOT EXISTS run_results (
     record TEXT NOT NULL,  -- the co5151_eval Record as JSON
     PRIMARY KEY (run_id, position)
 );
+CREATE TABLE IF NOT EXISTS conversation_sets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS conversations (
+    set_id INTEGER NOT NULL REFERENCES conversation_sets(id) ON DELETE CASCADE,
+    conversation_id TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    data TEXT NOT NULL,  -- the co5151_eval Conversation as JSON
+    PRIMARY KEY (set_id, conversation_id)
+);
+CREATE TABLE IF NOT EXISTS conversation_runs (  -- a run of a conversation set; its row in `runs` is the run
+    run_id INTEGER PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE,
+    repeats INTEGER NOT NULL,
+    commit_sha TEXT
+);
+CREATE TABLE IF NOT EXISTS turn_results (
+    run_id INTEGER NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    question TEXT NOT NULL,
+    trace_id TEXT,
+    chat_id TEXT,  -- the backend conversation
+    record TEXT NOT NULL,  -- the co5151_eval TurnRecord as JSON
+    PRIMARY KEY (run_id, position)
+);
 """
-RUN_COLUMNS = "SELECT r.*, (SELECT COUNT(*) FROM run_results x WHERE x.run_id = r.id) AS done FROM runs r"
+RUN_COLUMNS = (
+    "SELECT r.*, c.repeats, c.commit_sha, c.run_id IS NOT NULL AS conversational, "
+    "(SELECT COUNT(*) FROM run_results x WHERE x.run_id = r.id) "
+    "+ (SELECT COUNT(*) FROM turn_results t WHERE t.run_id = r.id) AS done "
+    "FROM runs r LEFT JOIN conversation_runs c ON c.run_id = r.id"
+)
 
 
 def now() -> str:
@@ -124,6 +168,44 @@ class SqliteStore:
         with self._connect() as db:
             db.execute("DELETE FROM questions WHERE set_id = ? AND task_id = ?", (set_id, task_id))
 
+    # Conversation sets ---------------------------------------------------------------------------------------
+
+    def list_conversation_sets(self) -> list[ConversationSetSummary]:
+        with self._connect() as db:
+            sets = db.execute("SELECT id, name, created_at FROM conversation_sets ORDER BY id DESC").fetchall()
+            out = []
+            for r in sets:
+                data = db.execute("SELECT data FROM conversations WHERE set_id = ?", (r["id"],)).fetchall()
+                turns = sum(len(json.loads(d[0])["turns"]) for d in data)
+                out.append(ConversationSetSummary(r["id"], r["name"], len(data), turns, r["created_at"]))
+        return out
+
+    def get_conversation_set(self, set_id: int) -> ConversationSet | None:
+        with self._connect() as db:
+            row = db.execute("SELECT id, name, created_at FROM conversation_sets WHERE id = ?", (set_id,)).fetchone()
+            if row is None:
+                return None
+            data = db.execute("SELECT data FROM conversations WHERE set_id = ? ORDER BY position",
+                              (set_id,)).fetchall()  # fmt: skip
+        return ConversationSet(row["id"], row["name"], row["created_at"],
+                               [Conversation.model_validate_json(d[0]) for d in data])  # fmt: skip
+
+    def create_conversation_set(self, name: str, conversations: list[Conversation]) -> int:
+        try:
+            with self._connect() as db:
+                set_id = db.execute("INSERT INTO conversation_sets (name, created_at) VALUES (?, ?)",
+                                    (name, now())).lastrowid  # fmt: skip
+                for position, conv in enumerate(conversations):
+                    db.execute("INSERT INTO conversations VALUES (?, ?, ?, ?)",
+                               (set_id, conv.id, position, conv.model_dump_json()))  # fmt: skip
+        except sqlite3.IntegrityError as e:
+            raise InvalidInput(f"Đã có bộ hội thoại tên “{name}”.") from e
+        return set_id
+
+    def delete_conversation_set(self, set_id: int) -> None:
+        with self._connect() as db:
+            db.execute("DELETE FROM conversation_sets WHERE id = ?", (set_id,))
+
     # Evaluation runs -----------------------------------------------------------------------------------------
 
     def create_run(self, set_name: str, total: int) -> int:
@@ -137,6 +219,26 @@ class SqliteStore:
             data = json.dumps(asdict(record), ensure_ascii=False)
             db.execute("INSERT INTO run_results VALUES (?, ?, ?, ?, ?, ?)",
                        (run_id, position, task_id, question, trace_id, data))  # fmt: skip
+
+    def create_conversation_run(self, set_name: str, total: int, repeats: int, commit: str | None) -> int:
+        with self._connect() as db:
+            run_id = db.execute("INSERT INTO runs (set_name, status, total, created_at) VALUES (?, 'running', ?, ?)",
+                                (set_name, total, now())).lastrowid  # fmt: skip
+            db.execute("INSERT INTO conversation_runs VALUES (?, ?, ?)", (run_id, repeats, commit))
+        return run_id
+
+    def add_turn_result(self, run_id: int, result: TurnResult) -> None:
+        with self._connect() as db:
+            position = db.execute("SELECT COUNT(*) FROM turn_results WHERE run_id = ?", (run_id,)).fetchone()[0]
+            data = json.dumps(asdict(result.record), ensure_ascii=False)
+            db.execute("INSERT INTO turn_results VALUES (?, ?, ?, ?, ?, ?)",
+                       (run_id, position, result.question, result.trace_id, result.chat_id, data))  # fmt: skip
+
+    def turn_results(self, run_id: int) -> list[TurnResult]:
+        with self._connect() as db:
+            rows = db.execute("SELECT * FROM turn_results WHERE run_id = ? ORDER BY position", (run_id,)).fetchall()
+        return [TurnResult(r["question"], r["trace_id"], r["chat_id"], TurnRecord(**json.loads(r["record"])))
+                for r in rows]  # fmt: skip
 
     def finish_run(self, run_id: int, status: str, error: str | None = None) -> None:
         with self._connect() as db:
@@ -164,4 +266,6 @@ class SqliteStore:
 
 def _run(row: sqlite3.Row) -> Run:
     return Run(id=row["id"], set_name=row["set_name"], status=row["status"], total=row["total"], done=row["done"],
-               created_at=row["created_at"], finished_at=row["finished_at"], error=row["error"])  # fmt: skip
+               created_at=row["created_at"], finished_at=row["finished_at"], error=row["error"],
+               kind="conversations" if row["conversational"] else "tasks", repeats=row["repeats"] or 1,
+               commit=row["commit_sha"])  # fmt: skip

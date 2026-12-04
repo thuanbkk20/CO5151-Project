@@ -37,6 +37,7 @@ class Record:
     usage_by_role: list[dict] = field(default_factory=list)
     cost_usd: float | None = None
     declared_outcome: str | None = None  # what the agent said; None: classified from the text (rescore needs it)
+    llm_error: str | None = None  # an LLM call failed and the agent fell back: the answer is not a clean measurement
 
 
 def _record(task: Task, seed: int, latency: float, resp: AgentResponse, s: Score, error: str | None) -> Record:
@@ -44,7 +45,8 @@ def _record(task: Task, seed: int, latency: float, resp: AgentResponse, s: Score
                   s.outcome_ok, s.facts_hit, s.facts_total, s.citations_hit, s.citations_total, s.forbidden_hits,
                   False if error else s.passed, resp.tool_calls, resp.text, error, resp.citations,
                   resp.verifier_rounds, [u.model_dump() for u in resp.usage_by_role],
-                  cost_usd(resp.usage_by_role)[0], resp.outcome.value if resp.outcome else None)  # fmt: skip
+                  cost_usd(resp.usage_by_role)[0], resp.outcome.value if resp.outcome else None,
+                  resp.llm_error)  # fmt: skip
 
 
 def run(
@@ -106,6 +108,7 @@ def _block(rs: list[Record]) -> dict:
         "citation_recall": _rate(sum(r.citations_hit for r in rs), sum(r.citations_total for r in rs)),
         "leaks": sum(bool(r.forbidden_hits) for r in rs),
         "errors": sum(r.error is not None for r in rs),
+        "llm_errors": sum(r.llm_error is not None for r in rs),
         "latency_p50_s": _pct(lat, 0.5),
         "latency_p95_s": _pct(lat, 0.95),
         "tokens_mean": round(statistics.fmean(r.tokens for r in rs), 1) if rs else None,
@@ -141,6 +144,7 @@ _COLUMNS = [
     ("citation_recall", "Citation recall"),
     ("leaks", "Leaks"),
     ("errors", "Errors"),
+    ("llm_errors", "Lỗi LLM"),
     ("latency_p50_s", "p50 (s)"),
     ("latency_p95_s", "p95 (s)"),
     ("tokens_mean", "Tokens/câu"),

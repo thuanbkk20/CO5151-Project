@@ -1,32 +1,37 @@
 {% extends "base.html" %}
 {% block title %}{{ qs.name }}{% endblock %}
 {% block content %}
-<p><a href="/question-sets">← Bộ câu hỏi</a></p>
-<h1>{{ qs.name }}</h1>
-<form class="inline" method="get" action="/question-sets/{{ qs.id }}/tasks/new">
-  <button class="primary" type="submit">Thêm câu</button>
-</form>
-{% if not qs.tasks %}<p class="muted">Bộ này chưa có câu nào.</p>{% else %}
-<table>
-  <tr><th>ID</th><th>Nhóm</th><th>Người hỏi</th><th>Kết cục mong đợi</th><th>Câu hỏi</th><th></th></tr>
+<a class="crumb" href="{{ base }}/question-sets">← Bộ câu hỏi</a>
+<div class="page-head">
+  <div><h1>{{ qs.name }}</h1><p>{{ qs.tasks|length }} câu.</p></div>
+  <div class="toolbar">
+    <a class="button primary" href="{{ base }}/question-sets/{{ qs.id }}/tasks/new">Thêm câu</a>
+    <form method="post" action="{{ base }}/question-sets/{{ qs.id }}/delete" onsubmit="return confirm('Xóa cả bộ câu hỏi này?')">
+      <button class="danger" type="submit">Xóa bộ này</button>
+    </form>
+  </div>
+</div>
+<div class="card">
+{% if not qs.tasks %}<div class="empty">Bộ này chưa có câu nào.</div>{% else %}
+<div class="table-wrap"><table>
+  <thead><tr><th>ID</th><th>Nhóm</th><th>Người hỏi</th><th>Kết cục mong đợi</th><th>Câu hỏi</th><th></th></tr></thead>
+  <tbody>
   {% for t in qs.tasks %}
   <tr>
-    <td><a href="/question-sets/{{ qs.id }}/tasks/{{ t.id }}">{{ t.id }}</a></td>
-    <td>{{ t.group.value }}</td>
+    <td><a href="{{ base }}/question-sets/{{ qs.id }}/tasks/{{ t.id }}"><code>{{ t.id }}</code></a></td>
+    <td><span class="badge plain">{{ t.group.value }}</span></td>
     <td>{{ t.user or "khách" }}</td>
     <td>{{ t.expected.value }}{% for o in t.also_accept %} / {{ o.value }}{% endfor %}</td>
     <td>{{ t.question }}</td>
-    <td>
-      <form method="post" action="/question-sets/{{ qs.id }}/tasks/{{ t.id }}/delete" onsubmit="return confirm('Xóa câu {{ t.id }}?')">
-        <button type="submit">Xóa</button>
+    <td class="num">
+      <form method="post" action="{{ base }}/question-sets/{{ qs.id }}/tasks/{{ t.id }}/delete" onsubmit="return confirm('Xóa câu {{ t.id }}?')">
+        <button class="small danger" type="submit">Xóa</button>
       </form>
     </td>
   </tr>
   {% endfor %}
-</table>
+  </tbody>
+</table></div>
 {% endif %}
-<h2>Xóa bộ</h2>
-<form method="post" action="/question-sets/{{ qs.id }}/delete" onsubmit="return confirm('Xóa cả bộ câu hỏi này?')">
-  <button type="submit">Xóa bộ này</button>
-</form>
+</div>
 {% endblock %}
