@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ view.result.record.turn_id }} · lần chạy #{{ view.run.id }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ base }}/eval/runs/{{ view.run.id }}#t{{ view.result.position }}">← Lần chạy #{{ view.run.id }}</a>
+{% include "_eval_turn_body.html" %}
+{% endblock %}

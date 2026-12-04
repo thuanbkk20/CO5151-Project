@@ -69,7 +69,19 @@ def show_conversation_set(request: Request, set_id: int):
     conversation_set = container(request).conversation_sets.get(set_id)
     if conversation_set is None:
         return _not_found(request)
-    return render(request, "conversation_set.html", cs=conversation_set)
+    sets = container(request).conversation_sets
+    imported = sets.source(conversation_set) is not None
+    return render(request, "conversation_set.html", cs=conversation_set, imported=imported,
+                  outdated=sets.outdated(conversation_set))  # fmt: skip
+
+
+@router.post("/conversations/{set_id}/refresh")
+def refresh_conversation_set(request: Request, set_id: int):
+    try:
+        container(request).conversation_sets.refresh(set_id)
+    except InvalidInput as e:
+        return render(request, "message.html", status_code=422, title=str(e), back="/question-sets")
+    return redirect(request, f"/question-sets/conversations/{set_id}")
 
 
 @router.post("/conversations/{set_id}/delete")

@@ -67,6 +67,7 @@ class Run:
     kind: str = "tasks"  # tasks | conversations
     repeats: int = 1  # conversations: each conversation is run this many times (seed 0, 1, ...)
     commit: str | None = None  # conversations: the console's code (git), recorded when the run starts
+    rescored_from: int | None = None  # conversations: the run whose answers this run graded again (no LLM call)
 
 
 @dataclass(frozen=True)
@@ -86,3 +87,19 @@ class TurnResult:
     trace_id: str | None
     chat_id: str | None
     record: TurnRecord
+    position: int = 0  # in the run, from 0: what a review points at
+
+
+@dataclass(frozen=True)
+class TurnReview:
+    """A person's grade of one turn of a conversation run, next to the machine's: `verdict` None keeps the
+    machine's (a note or a corrected answer only). `corrected_answer` is what the answer should have said, kept to
+    update the gold (reference answer, points) later."""
+
+    run_id: int
+    position: int
+    verdict: bool | None
+    note: str = ""
+    corrected_answer: str = ""
+    reviewer: str = ""
+    updated_at: str = ""

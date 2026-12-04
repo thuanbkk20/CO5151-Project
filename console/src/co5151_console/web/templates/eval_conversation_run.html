@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% set run = report.run %}
-{% set s = report.summary %}
+{% set s = report.summary %}{% set h = report.reviewed %}
+{% set MARK = {True: "đạt", False: "trượt", None: "chấm tay"} %}{% set CLS = {True: "ok", False: "error", None: "warn"} %}
 {% block title %}Lần chạy #{{ run.id }}{% endblock %}
 {% block head %}{% if run.status == "running" %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
 {% block content %}
@@ -8,6 +9,7 @@
 <div class="page-head">
   <div><h1>Lần chạy #{{ run.id }} · {{ run.set_name }}</h1>
     <p>{{ run.done }}/{{ run.total }} lượt · {{ run.repeats }} lần lặp · bắt đầu {{ run.created_at }}{% if run.finished_at %} · xong {{ run.finished_at }}{% endif %} (UTC){% if run.commit %} · code <code>{{ run.commit }}</code>{% endif %}
+      {% if run.rescored_from %}· <strong>chấm lại từ <a href="{{ base }}/eval/runs/{{ run.rescored_from }}">#{{ run.rescored_from }}</a></strong> (cùng câu trả lời, luật chấm của code đang chạy, không gọi LLM){% endif %}
       {% if run.status == "running" %}· trang tự làm mới{% endif %}</p></div>
   <div class="toolbar">
     <span class="badge {{ {'done': 'ok', 'running': 'warn'}.get(run.status, 'error') }}">{{ run.status }}</span>
@@ -15,10 +17,17 @@
     <a class="button small" href="{{ base }}/eval/runs/{{ run.id }}/results.jsonl">results.jsonl</a>
     <a class="button small" href="{{ base }}/eval/runs/{{ run.id }}/summary.json">summary.json</a>
     <a class="button small" href="{{ base }}/eval/runs/{{ run.id }}/summary.md">summary.md</a>
+    <a class="button small" href="{{ base }}/eval/runs/{{ run.id }}/reviews.json">reviews.json ({{ report.reviews|length }})</a>
+    {% if run.status != "running" %}
+    <form method="post" action="{{ base }}/eval/runs/{{ run.id }}/rescore" onsubmit="return confirm('Chấm lại lần chạy này bằng luật chấm của code đang chạy? Tạo lần chạy mới, giữ nguyên câu trả lời, không gọi LLM.')">
+      <button class="small" type="submit">Chấm lại theo luật hiện tại</button>
+    </form>
+    {% endif %}
     {% endif %}
   </div>
 </div>
 {% if run.error %}<div class="notice error">{{ run.error }}</div>{% endif %}
+{% if report.changed_questions %}<div class="notice warn">Câu hỏi đã sửa trong eval sau lần chạy này: {% for t in report.changed_questions %}<code>{{ t }}</code> {% endfor %}. Máy chấm các lượt này theo luật của câu mới; xem từng lượt để chấm tay nếu cần.</div>{% endif %}
 
 {% macro value(m, key, rate) %}{% set v = m.get(key) %}{% if v is none %}—{% elif rate %}{{ "%.0f"|format(v * 100) }}%{% else %}{{ v }}{% endif %}{% endmacro %}
 {% if s %}
@@ -26,7 +35,9 @@
   <div class="card-head"><h2>Tổng hợp</h2>
     <p>Hội thoại đạt: <strong>{{ value(s.conversations, "pass_rate", True) }}</strong> ({{ s.conversations.conversations }} hội thoại × lần, {{ s.conversations.needs_human }} cần chấm tay)
       {% if s.seeds|length > 1 %}· theo lần: {% for v in s.conversation_pass_rate_by_seed %}{{ "%.2f"|format(v) }}{% if not loop.last %}, {% endif %}{% endfor %} ({{ s.conversation_pass_rate_mean }} ± {{ s.conversation_pass_rate_std }}){% endif %}
-      {% if s.cost and s.cost.cost_usd is not none %}· chi phí ${{ "%.4f"|format(s.cost.cost_usd) }} ({{ "%.5f"|format(s.cost.cost_per_turn_usd) }}/lượt){% endif %}</p></div>
+      {% if s.cost and s.cost.cost_usd is not none %}· chi phí ${{ "%.4f"|format(s.cost.cost_usd) }} ({{ "%.5f"|format(s.cost.cost_per_turn_usd) }}/lượt){% endif %}</p>
+    <p>Theo máy: hội thoại đạt <strong>{{ value(s.conversations, "pass_rate", True) }}</strong>, lượt đạt <strong>{{ value(s.turns, "pass_rate", True) }}</strong>
+      · Sau người chấm ({{ report.reviews|length }} lượt có chấm): {% if h %}hội thoại đạt <strong>{{ value(h.conversations, "pass_rate", True) }}</strong>, lượt đạt <strong>{{ value(h.turns, "pass_rate", True) }}</strong>{% else %}chưa có lượt nào người chấm sửa kết quả{% endif %}</p></div>
   <div class="table-wrap"><table>
     <thead><tr><th></th>{% for key, label, rate in metrics %}<th class="num">{{ label }}</th>{% endfor %}</tr></thead>
     <tbody>
@@ -40,12 +51,12 @@
 {% for row in rows %}
 <div class="card">
   <div class="card-head"><h2><code>{{ row.id }}</code> · <code>{{ row.user }}</code></h2>
-    <p>{% for v in row.verdicts %}<span class="badge {{ {True: 'ok', False: 'error'}.get(v, 'warn') }}">s{{ loop.index0 }}: {{ {True: "đạt", False: "trượt"}.get(v, "chấm tay") }}</span> {% endfor %}</p></div>
+    <p>{% for v in row.verdicts %}<span class="badge {{ CLS.get(v, 'warn') }}">s{{ loop.index0 }}: {{ MARK.get(v, "chấm tay") }}</span> {% endfor %}</p></div>
   <div class="table-wrap"><table>
-    <thead><tr><th>Lượt</th><th>Lần</th><th>Câu hỏi</th><th>Mong đợi</th><th>Kết cục</th><th class="num">Facts</th><th>Pass</th><th class="num">Token</th><th class="num">Giây</th><th>Trace</th></tr></thead>
+    <thead><tr><th>Lượt</th><th>Lần</th><th>Câu hỏi</th><th>Mong đợi</th><th>Kết cục</th><th class="num">Facts</th><th class="num">Ý phải có</th><th>Máy chấm</th><th>Người chấm</th><th class="num">Token</th><th class="num">Giây</th><th>Trace</th></tr></thead>
     <tbody>
-    {% for r in row.turns %}{% set x = r.record %}
-    <tr>
+    {% for r in row.turns %}{% set x = r.record %}{% set rv = report.reviews.get(r.position) %}
+    <tr id="t{{ r.position }}">
       <td><code>{{ x.turn_id }}</code></td>
       <td>s{{ x.seed }}</td>
       <td>
@@ -59,7 +70,9 @@
       <td>{{ x.expected }}</td>
       <td><span class="badge {{ 'ok' if x.outcome_ok else 'error' }}">{{ x.outcome }}</span></td>
       <td class="num">{{ x.facts_hit }}/{{ x.facts_total }}</td>
-      <td><span class="badge {{ {True: 'ok', False: 'error'}.get(x.passed, 'warn') }}">{{ {True: "đạt", False: "trượt"}.get(x.passed, "chấm tay") }}</span></td>
+      <td class="num">{% if x.points_total %}{{ x.points_hit }}/{{ x.points_total }}{% else %}—{% endif %}</td>
+      <td><span class="badge {{ CLS[x.passed] }}">{{ MARK[x.passed] }}</span></td>
+      <td class="nowrap"><a href="{{ base }}/eval/runs/{{ run.id }}/turns/{{ r.position }}" data-panel title="Xem câu trả lời, trace và chấm lượt này">{% if rv and rv.verdict is not none %}<span class="badge {{ CLS[rv.verdict] }}">{{ MARK[rv.verdict] }}</span>{% elif rv %}ghi chú{% else %}chấm…{% endif %}</a>{% if rv and rv.note %} <span class="muted small-text" title="{{ rv.note }}">✎</span>{% endif %}</td>
       <td class="num">{{ x.tokens }}</td>
       <td class="num">{{ x.latency_s|round(1) }}</td>
       <td>{% if r.trace_id %}<a href="{{ base }}/traces/{{ r.trace_id }}" data-panel><code>{{ r.trace_id[:8] }}</code></a>{% endif %}</td>

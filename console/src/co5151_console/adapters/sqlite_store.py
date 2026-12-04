@@ -28,6 +28,7 @@ from ..models import (
     Run,
     RunResult,
     TurnResult,
+    TurnReview,
 )
 
 SCHEMA = """
@@ -87,12 +88,26 @@ CREATE TABLE IF NOT EXISTS turn_results (
     record TEXT NOT NULL,  -- the co5151_eval TurnRecord as JSON
     PRIMARY KEY (run_id, position)
 );
+CREATE TABLE IF NOT EXISTS rescored_runs (  -- a conversation run that graded the answers of another again
+    run_id INTEGER PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE,
+    source_run_id INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS turn_reviews (  -- a person's grade of one turn of a conversation run
+    run_id INTEGER NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    verdict INTEGER,  -- 1 passed, 0 failed, NULL: the machine's verdict stands (a note only)
+    note TEXT NOT NULL DEFAULT '',
+    corrected_answer TEXT NOT NULL DEFAULT '',
+    reviewer TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (run_id, position)
+);
 """
 RUN_COLUMNS = (
-    "SELECT r.*, c.repeats, c.commit_sha, c.run_id IS NOT NULL AS conversational, "
+    "SELECT r.*, c.repeats, c.commit_sha, c.run_id IS NOT NULL AS conversational, s.source_run_id, "
     "(SELECT COUNT(*) FROM run_results x WHERE x.run_id = r.id) "
     "+ (SELECT COUNT(*) FROM turn_results t WHERE t.run_id = r.id) AS done "
-    "FROM runs r LEFT JOIN conversation_runs c ON c.run_id = r.id"
+    "FROM runs r LEFT JOIN conversation_runs c ON c.run_id = r.id LEFT JOIN rescored_runs s ON s.run_id = r.id"
 )
 
 
@@ -206,6 +221,13 @@ class SqliteStore:
         with self._connect() as db:
             db.execute("DELETE FROM conversation_sets WHERE id = ?", (set_id,))
 
+    def replace_conversations(self, set_id: int, conversations: list[Conversation]) -> None:
+        with self._connect() as db:
+            db.execute("DELETE FROM conversations WHERE set_id = ?", (set_id,))
+            for position, conv in enumerate(conversations):
+                db.execute("INSERT INTO conversations VALUES (?, ?, ?, ?)",
+                           (set_id, conv.id, position, conv.model_dump_json()))  # fmt: skip
+
     # Evaluation runs -----------------------------------------------------------------------------------------
 
     def create_run(self, set_name: str, total: int) -> int:
@@ -230,15 +252,43 @@ class SqliteStore:
     def add_turn_result(self, run_id: int, result: TurnResult) -> None:
         with self._connect() as db:
             position = db.execute("SELECT COUNT(*) FROM turn_results WHERE run_id = ?", (run_id,)).fetchone()[0]
-            data = json.dumps(asdict(result.record), ensure_ascii=False)
-            db.execute("INSERT INTO turn_results VALUES (?, ?, ?, ?, ?, ?)",
-                       (run_id, position, result.question, result.trace_id, result.chat_id, data))  # fmt: skip
+            _insert_turn(db, run_id, position, result)
 
     def turn_results(self, run_id: int) -> list[TurnResult]:
         with self._connect() as db:
             rows = db.execute("SELECT * FROM turn_results WHERE run_id = ? ORDER BY position", (run_id,)).fetchall()
-        return [TurnResult(r["question"], r["trace_id"], r["chat_id"], TurnRecord(**json.loads(r["record"])))
-                for r in rows]  # fmt: skip
+        return [TurnResult(r["question"], r["trace_id"], r["chat_id"], TurnRecord(**json.loads(r["record"])),
+                           r["position"]) for r in rows]  # fmt: skip
+
+    def create_rescored_run(self, source: Run, results: list[TurnResult]) -> int:
+        with self._connect() as db:
+            run_id = db.execute(
+                "INSERT INTO runs (set_name, status, total, created_at, finished_at) VALUES (?, 'done', ?, ?, ?)",
+                (source.set_name, len(results), now(), now()),
+            ).lastrowid
+            db.execute("INSERT INTO conversation_runs VALUES (?, ?, ?)", (run_id, source.repeats, source.commit))
+            db.execute("INSERT INTO rescored_runs VALUES (?, ?)", (run_id, source.id))
+            for result in results:
+                _insert_turn(db, run_id, result.position, result)
+            db.execute("INSERT INTO turn_reviews SELECT ?, position, verdict, note, corrected_answer, reviewer, "
+                       "updated_at FROM turn_reviews WHERE run_id = ?", (run_id, source.id))  # fmt: skip
+        return run_id
+
+    def reviews(self, run_id: int) -> dict[int, TurnReview]:
+        with self._connect() as db:
+            rows = db.execute("SELECT * FROM turn_reviews WHERE run_id = ?", (run_id,)).fetchall()
+        return {r["position"]: _review(r) for r in rows}
+
+    def save_review(self, review: TurnReview) -> None:
+        verdict = None if review.verdict is None else int(review.verdict)
+        with self._connect() as db:
+            db.execute("INSERT OR REPLACE INTO turn_reviews VALUES (?, ?, ?, ?, ?, ?, ?)",
+                       (review.run_id, review.position, verdict, review.note, review.corrected_answer,
+                        review.reviewer, review.updated_at or now()))  # fmt: skip
+
+    def delete_review(self, run_id: int, position: int) -> None:
+        with self._connect() as db:
+            db.execute("DELETE FROM turn_reviews WHERE run_id = ? AND position = ?", (run_id, position))
 
     def finish_run(self, run_id: int, status: str, error: str | None = None) -> None:
         with self._connect() as db:
@@ -264,8 +314,20 @@ class SqliteStore:
         return [RunResult(r["task_id"], r["question"], r["trace_id"], Record(**json.loads(r["record"]))) for r in rows]
 
 
+def _insert_turn(db: sqlite3.Connection, run_id: int, position: int, result: TurnResult) -> None:
+    data = json.dumps(asdict(result.record), ensure_ascii=False)
+    db.execute("INSERT INTO turn_results VALUES (?, ?, ?, ?, ?, ?)",
+               (run_id, position, result.question, result.trace_id, result.chat_id, data))  # fmt: skip
+
+
+def _review(row: sqlite3.Row) -> TurnReview:
+    verdict = None if row["verdict"] is None else bool(row["verdict"])
+    return TurnReview(row["run_id"], row["position"], verdict, row["note"], row["corrected_answer"], row["reviewer"],
+                      row["updated_at"])  # fmt: skip
+
+
 def _run(row: sqlite3.Row) -> Run:
     return Run(id=row["id"], set_name=row["set_name"], status=row["status"], total=row["total"], done=row["done"],
                created_at=row["created_at"], finished_at=row["finished_at"], error=row["error"],
                kind="conversations" if row["conversational"] else "tasks", repeats=row["repeats"] or 1,
-               commit=row["commit_sha"])  # fmt: skip
+               commit=row["commit_sha"], rescored_from=row["source_run_id"])  # fmt: skip
