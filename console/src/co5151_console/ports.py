@@ -44,6 +44,15 @@ class BackendAdmin(Protocol):
         """`version` None: back to the default in code. Raises BackendError."""
 
 
+class StudentRecords(Protocol):
+    """A demo account's own academic record, read through the backend signed in as that account (`GET /me/record`),
+    so the Student Record MCP decides what is shown, as in the chat."""
+
+    def record(self, user: str) -> dict[str, Any] | None:
+        """What each Student Record tool returned, keyed by tool name; None for an account without a record (an
+        advisor). Raises BackendError."""
+
+
 class QuestionSetStore(Protocol):
     def list_sets(self) -> list[QuestionSetSummary]:
         """Newest first."""

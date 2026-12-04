@@ -13,7 +13,7 @@
 </div>
 {% for c in cs.conversations %}
 <div class="card">
-  <div class="card-head"><h2><code>{{ c.id }}</code> · {{ c.title }}</h2><p>Người hỏi <code>{{ c.user }}</code> · {{ c.use_cases|join(", ") }}{% if c.prefill_turns %} · {{ c.prefill_turns|length }} câu dựng sẵn hỏi trước (không chấm){% endif %}</p></div>
+  <div class="card-head"><h2><code>{{ c.id }}</code> · {{ c.title }}</h2><p>Người hỏi <a href="{{ base }}/students/{{ c.user }}" data-panel title="Mở hồ sơ {{ c.user }}"><code>{{ c.user }}</code> · hồ sơ</a> · {{ c.use_cases|join(", ") }}{% if c.prefill_turns %} · {{ c.prefill_turns|length }} câu dựng sẵn hỏi trước (không chấm){% endif %}</p></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Lượt</th><th>Câu hỏi</th><th>Kết cục mong đợi</th><th>Facts</th></tr></thead>
     <tbody>

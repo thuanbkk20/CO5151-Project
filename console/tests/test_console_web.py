@@ -20,7 +20,7 @@ def test_home_has_the_sidebar_and_one_card_per_feature(tmp_path):
     client = signed_in(create_app(build_container(Settings(database=tmp_path / "c.db", password=PASSWORD))))
     page = client.get("/").text
     assert 'class="sidebar"' in page and "Tổng quan" in page
-    assert page.count('class="card feature"') == 5 and 'class="card feature" href="/prompts"' in page
+    assert page.count('class="card feature"') == 6 and 'class="card feature" href="/prompts"' in page
     assert 'href="/sessions"' in page and "chưa đặt" not in page
     assert client.get("/static/style.css").status_code == 200
     assert client.get("/healthz").json() == {"status": "ok"}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ demo{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Hồ sơ demo</h1><p>Mỗi tài khoản mà các hội thoại test đăng nhập: console đăng nhập backend bằng chính tài khoản đó rồi đọc <code>GET /me/record</code>, backend gọi 5 tool <code>get_my_*</code> của Student Record MCP (như lúc chat, có audit log). Bấm tên tài khoản để xem hồ sơ đầy đủ và JSON API trả về. Không gọi LLM.</p></div>
+</div>
+<div class="card">
+<div class="table-wrap"><table>
+  <thead><tr><th>Tài khoản</th><th>Khóa / CTĐT</th><th class="num">TC tích lũy</th><th class="num">GPA 4 · 10</th><th>Ngoại ngữ</th><th>GDTC · GDQP</th><th>Đồ án CN</th><th>Cảnh báo</th><th>Môn chưa đạt</th><th>Quyết định học vụ</th><th>Hội thoại test</th></tr></thead>
+  <tbody>
+  {% for c in cards %}
+  {% set s = c.summary %}{% set p = c.profile %}
+  <tr>
+    <td class="nowrap"><a class="question" href="{{ base }}/students/{{ c.user }}" data-panel><code>{{ c.user }}</code></a>{% if c.profile %}<br><span class="muted">{{ c.profile.full_name }} · {{ c.profile.student_id }}</span>{% endif %}</td>
+    {% if c.error %}
+    <td colspan="9"><span class="badge error">{{ c.error }}</span></td>
+    {% elif c.advisor %}
+    <td colspan="9" class="muted">Cố vấn: không có hồ sơ học tập riêng (<code>/me/record</code> trả 403). App chưa cho cố vấn xem hồ sơ sinh viên.</td>
+    {% else %}
+    <td>{{ p.cohort }} / {{ p.ctdt }}</td>
+    <td class="num nowrap">{{ s.credits_earned }} / {{ s.program_credits }}</td>
+    <td class="num nowrap">{{ s.cgpa }} · {{ s.cgpa10 }}</td>
+    <td>{{ s.english_cert or "chưa có" }}{% if s.toeic and s.english_cert and "TOEIC" not in s.english_cert %} <span class="muted">(TOEIC {{ s.toeic }})</span>{% endif %}</td>
+    <td>{{ "✓" if s.gdtc_completed else "✗" }} · {{ "✓" if s.gdqp_completed else "✗" }}</td>
+    <td>{{ "đạt" if s.capstone_project_passed else "chưa" }}</td>
+    <td>{% if s.currently_warned %}<span class="badge error">đang, {{ s.consecutive_warnings }} lần liên tiếp</span>{% elif c.decisions|selectattr("is_warning")|list %}<span class="badge warn">đã thoát</span>{% else %}<span class="badge ok">không</span>{% endif %}</td>
+    <td>{% if c.failed %}{{ c.failed|length }} môn{% if c.failed|length <= 2 %}: {{ c.failed|map(attribute="name")|join(", ") }}{% endif %}{% else %}—{% endif %}</td>
+    <td class="nowrap">{% for d in c.decisions %}{{ d.content|truncate(26, true, "…") }} <span class="muted">{{ d.semester }}</span>{% if not loop.last %}<br>{% endif %}{% else %}—{% endfor %}</td>
+    {% endif %}
+    <td class="small-text">{{ c.conversations|join(" ") }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+</div>
+{% endblock %}

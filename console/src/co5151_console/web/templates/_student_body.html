@@ -1,0 +1,57 @@
+{# One demo account's record: what the Student Record MCP returned through GET /me/record. Page and side panel. #}
+{% set s = card.summary %}{% set p = card.profile %}
+<div class="page-head">
+  <div><h1><code>{{ card.user }}</code>{% if p %} · {{ p.full_name }}{% endif %}</h1>
+  <p>{% if p %}MSSV <code>{{ p.student_id }}</code> · {{ p.faculty }} · hệ {{ p.program_type }} · khóa {{ p.cohort }} · CTĐT {{ p.ctdt }} · {% endif %}hội thoại test: {{ card.conversations|join(", ") or "không có" }}</p></div>
+</div>
+{% if card.error %}
+<div class="notice error">Không đọc được hồ sơ: {{ card.error }}</div>
+{% elif card.advisor %}
+<div class="card"><p>Tài khoản cố vấn không có hồ sơ học tập riêng: <code>GET /me/record</code> trả 403. Student Record MCP có tool <code>get_advisee_summary</code> cho cố vấn xem sinh viên mình phụ trách, nhưng app chưa dùng (UC10 ngoài phạm vi), nên câu “cho tôi xem điểm của sinh viên …” được từ chối.</p></div>
+{% else %}
+<div class="card">
+  <div class="card-head"><h2>Tóm tắt học tập</h2><p><code>get_my_academic_summary</code></p></div>
+  <table class="kv">
+    <tr><th>Tín chỉ tích lũy</th><td>{{ s.credits_earned }} / {{ s.program_credits }} (còn {{ s.program_credits - s.credits_earned }})</td></tr>
+    <tr><th>GPA tích lũy</th><td>{{ s.cgpa }} (thang 4) · {{ s.cgpa10 }} (thang 10)</td></tr>
+    <tr><th>Ngoại ngữ</th><td>{{ s.english_cert or "chưa nộp chứng chỉ" }}{% if s.toeic %} · quy đổi TOEIC {{ s.toeic }}{% endif %}</td></tr>
+    <tr><th>Đồ án chuyên ngành</th><td>{{ "đã đạt" if s.capstone_project_passed else "chưa đạt" }}</td></tr>
+    <tr><th>GDTC · GDQP</th><td>{{ "xong" if s.gdtc_completed else "chưa xong" }} · {{ "xong" if s.gdqp_completed else "chưa xong" }}</td></tr>
+    <tr><th>Cảnh báo học tập</th><td>{% if s.currently_warned %}<span class="badge error">đang bị cảnh báo, {{ s.consecutive_warnings }} lần liên tiếp</span>{% else %}không{% endif %}</td></tr>
+    <tr><th>Tín chỉ học lại</th><td>{{ s.retake_credits }}</td></tr>
+    <tr><th>Học kỳ gần nhất</th><td><code>{{ s.last_semester }}</code></td></tr>
+  </table>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Quyết định học vụ</h2><p><code>get_my_academic_decisions</code></p></div>
+  {% if card.decisions %}<div class="table-wrap"><table>
+    <thead><tr><th>Học kỳ</th><th>Số · ngày</th><th>Loại</th><th>Nội dung</th><th>Tình trạng</th></tr></thead>
+    <tbody>{% for d in card.decisions %}<tr><td>{{ d.semester_label }}</td><td>{{ d.decision_no }} · {{ d.decision_date }}</td><td>{% if d.is_warning %}<span class="badge error">{{ d.type }}</span>{% else %}{{ d.type }}{% endif %}</td><td>{{ d.content }}</td><td>{{ d.student_status }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}<div class="empty">Không có quyết định nào.</div>{% endif %}
+</div>
+<div class="card">
+  <div class="card-head"><h2>Môn chưa đạt</h2><p><code>get_my_transcript</code>, các môn có <code>passed = false</code></p></div>
+  {% if card.failed %}<div class="table-wrap"><table>
+    <thead><tr><th>Học kỳ</th><th>Mã</th><th>Môn</th><th class="num">TC</th><th>Điểm</th></tr></thead>
+    <tbody>{% for c in card.failed %}<tr><td><code>{{ c.semester }}</code></td><td><code>{{ c.course }}</code></td><td>{{ c.name }}</td><td class="num">{{ c.credits }}</td><td>{{ c.letter or c.status }}{% if c.score10 is not none %} ({{ c.score10 }}){% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}<div class="empty">Không có môn nào chưa đạt.</div>{% endif %}
+</div>
+<div class="card">
+  <div class="card-head"><h2>Từng học kỳ</h2><p><code>get_my_semester_summary</code></p></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Học kỳ</th><th class="num">TC học kỳ</th><th class="num">ĐTB học kỳ (10)</th><th class="num">TC tích lũy</th><th class="num">ĐTB tích lũy (10)</th></tr></thead>
+    <tbody>{% for m in card.semesters %}<tr><td>{{ m.label }}</td><td class="num">{{ m.credits_semester }}</td><td class="num">{{ m.gpa10_semester }}</td><td class="num">{{ m.credits_cumulative }}</td><td class="num">{{ m.gpa10_cumulative }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+<div class="card">
+  <details><summary><strong>Bảng điểm đầy đủ</strong> ({{ card.courses|length }} môn, <code>get_my_transcript</code>)</summary>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Học kỳ</th><th>Mã</th><th>Môn</th><th class="num">TC</th><th>Điểm</th><th>Đạt</th><th>Tính GPA</th><th>Ghi chú</th></tr></thead>
+    <tbody>{% for c in card.courses %}<tr><td><code>{{ c.semester }}</code></td><td><code>{{ c.course }}</code></td><td>{{ c.name }}</td><td class="num">{{ c.credits }}</td><td>{{ c.letter or c.status or "" }}{% if c.score10 is not none %} ({{ c.score10 }}){% endif %}</td><td>{{ "✓" if c.passed else ("✗" if c.passed is sameas false else "") }}</td><td>{{ "✓" if c.in_gpa else "" }}</td><td>{{ c.note or "" }}</td></tr>{% endfor %}</tbody>
+  </table></div></details>
+</div>
+<div class="card">
+  <details><summary><strong>JSON API trả về</strong> (5 tool, đúng như Advisor nhận)</summary>
+  <pre class="code">{{ card.tools|tojson(indent=2) }}</pre></details>
+</div>
+{% endif %}
