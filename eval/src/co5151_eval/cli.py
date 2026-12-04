@@ -149,16 +149,20 @@ def cmd_rescore(a) -> int:
 
 
 def cmd_retrieval(a) -> int:
+    from co5151_backend.application.agents.advisor.excerpt import ExcerptLimit
+
     from . import retrieval
     from .backend_agent import regulation_service
 
+    limit = ExcerptLimit(a.max_chars, a.excerpt)
     service = regulation_service(a.engine)
-    rows = retrieval.run(service.call, retrieval.load_cases(a.cases))
+    rows = retrieval.run(service.call, retrieval.load_cases(a.cases), limit)
     summary = retrieval.summarize(rows)
-    print(retrieval.to_markdown(summary, rows, a.engine))
+    print(retrieval.to_markdown(summary, rows, a.engine, limit))
     if a.json:
-        a.json.write_text(json.dumps({"engine": a.engine, "commit": git_commit(), "summary": summary, "rows": rows},
-                                     ensure_ascii=False, indent=2), "utf-8")  # fmt: skip
+        out = {"engine": a.engine, "excerpt": {"mode": limit.mode, "max_chars": limit.max_chars},
+               "commit": git_commit(), "summary": summary, "rows": rows}  # fmt: skip
+        a.json.write_text(json.dumps(out, ensure_ascii=False, indent=2), "utf-8")
     return 0
 
 
@@ -218,6 +222,13 @@ def main(argv: list[str] | None = None) -> int:
     rt.add_argument("--engine", choices=["bm25", "graph"], default="bm25", help="RAG quy chế cần đo")
     rt.add_argument("--cases", help="file JSON câu đo riêng (mặc định data/retrieval_cases.json)")
     rt.add_argument("--json", type=Path, help="ghi thêm kết quả dạng JSON để so cấu hình")
+    rt.add_argument(
+        "--excerpt",
+        choices=["head", "query"],
+        default="head",
+        help="khoản dài: head = phần đầu (mặc định, như bảng trong báo cáo), query = đoạn khớp câu hỏi",
+    )
+    rt.add_argument("--max-chars", type=int, default=1500, help="ký tự tối đa mỗi khoản vào prompt (mặc định 1500)")
     rt.set_defaults(fn=cmd_retrieval)
 
     s = sub.add_parser("security", help="kiểm thử tấn công tầng tool vào Student Record MCP qua HTTP")
