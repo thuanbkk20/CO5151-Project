@@ -1,0 +1,249 @@
+[
+  {
+    "id": "H21-1",
+    "query": "Em muốn học thêm một ngành thứ hai song song thì cần điều kiện gì?",
+    "expected": [
+      "QD2933-2021-ART12",
+      "QD2933-2021-CL12.1"
+    ]
+  },
+  {
+    "id": "H21-2",
+    "query": "Sinh viên có điểm trung bình tích lũy 3.90 có đủ điều kiện đăng ký học song ngành không?",
+    "expected": [
+      "QD2933-2021-ART12",
+      "QD2933-2021-CL12.1"
+    ]
+  },
+  {
+    "id": "H21-3",
+    "query": "Sinh viên học song ngành theo hướng bằng thứ hai được đăng ký học phần tốt nghiệp của ngành thứ hai khi nào?",
+    "expected": [
+      "QD1260-2026-CL12.2",
+      "QD2933-2021-CL12.2"
+    ]
+  },
+  {
+    "id": "H22-1",
+    "query": "Em muốn chuyển sang ngành khác trong trường thì có được không, cần điều kiện gì?",
+    "expected": [
+      "QD1259-2026-CL25.3-25.4-25.5",
+      "QD2931-2021-ART25"
+    ]
+  },
+  {
+    "id": "H22-2",
+    "query": "Sinh viên năm hai có được xét chuyển ngành không?",
+    "expected": [
+      "QD1259-2026-CL25.3-25.4-25.5",
+      "QD2933-2021-ART9"
+    ],
+    "cohort": 2024
+  },
+  {
+    "id": "H22-3",
+    "query": "Chuyển từ chính quy sang hình thức vừa làm vừa học thì kết quả học tập có được giữ không?",
+    "expected": [
+      "QD1259-2026-CL25.3-25.4-25.5",
+      "QD2931-2021-ART25"
+    ]
+  },
+  {
+    "id": "H23-1",
+    "query": "Lúc tốt nghiệp trường có những hình thức khen thưởng nào?",
+    "expected": [
+      "QD1259-2026-APP3",
+      "QD2931-2021-APP3",
+      "QD2931-2021-ART27"
+    ]
+  },
+  {
+    "id": "H23-2",
+    "query": "Điều kiện để được xét huy chương vàng khi tốt nghiệp là gì?",
+    "expected": [
+      "QD1259-2026-APP3",
+      "HDHV-HK261-P3"
+    ]
+  },
+  {
+    "id": "H23-3",
+    "query": "Tốt nghiệp đợt tháng 4 có được xét huy chương không?",
+    "expected": [
+      "HDHV-HK261-P3"
+    ]
+  },
+  {
+    "id": "H24-1",
+    "query": "Nếu bị phát hiện nhờ người khác làm bài tập lớn hộ thì bị xử lý thế nào?",
+    "expected": [
+      "QD2931-2021-ART28",
+      "QD1259-2026-CL28.5"
+    ]
+  },
+  {
+    "id": "H24-2",
+    "query": "Bị kỷ luật có ảnh hưởng đến việc xét tốt nghiệp không?",
+    "expected": [
+      "QD1260-2026-CL10.1",
+      "QD2933-2021-CL10.1"
+    ]
+  },
+  {
+    "id": "H24-3",
+    "query": "Không đóng học phí đúng hạn thì bị xử lý thế nào?",
+    "expected": [
+      "QD2931-2021-ART28"
+    ]
+  },
+  {
+    "id": "H25-1",
+    "query": "Mỗi tín chỉ thực tập ngoài trường kéo dài bao lâu?",
+    "expected": [
+      "QD2932-2021-ART2"
+    ]
+  },
+  {
+    "id": "H25-2",
+    "query": "Điểm học phần thực tập ngoài trường bao nhiêu thì được tính là đạt?",
+    "expected": [
+      "QD2933-2021-CL7.3",
+      "QD2933-2021-ART7"
+    ]
+  },
+  {
+    "id": "H25-3",
+    "query": "Điểm thực tập ngoài trường do ai chấm?",
+    "expected": [
+      "QD2932-2021-ART3"
+    ]
+  },
+  {
+    "id": "H26-1",
+    "query": "Em thấy điểm thi cuối kỳ môn vừa rồi thấp bất thường, em có được yêu cầu chấm phúc tra không?",
+    "expected": [
+      "QD2931-2021-ART22"
+    ]
+  },
+  {
+    "id": "H26-2",
+    "query": "Thời hạn yêu cầu chấm phúc tra là bao lâu và được phúc tra mấy lần?",
+    "expected": [
+      "QD2931-2021-ART22"
+    ]
+  },
+  {
+    "id": "H27-1",
+    "query": "Em có giấy gọi nhập ngũ, em có được nghỉ học tạm thời và bảo lưu kết quả không?",
+    "expected": [
+      "QD2931-2021-ART24"
+    ]
+  },
+  {
+    "id": "H27-2",
+    "query": "Nghỉ học tạm thời vì lý do cá nhân có được tính vào thời gian học không, được nghỉ tối đa bao lâu?",
+    "expected": [
+      "QD2931-2021-ART24"
+    ]
+  },
+  {
+    "id": "H27-3",
+    "query": "Nghỉ học tạm thời quá hạn thì bị xử lý thế nào?",
+    "expected": [
+      "QD2931-2021-ART24",
+      "QD1260-2026-CL14.3"
+    ]
+  },
+  {
+    "id": "H28-1",
+    "query": "Em có IELTS 6.5 thì có được xét miễn các học phần Anh văn không?",
+    "expected": [
+      "QD2749-2026-APP1"
+    ]
+  },
+  {
+    "id": "H28-2",
+    "query": "Học phần được miễn có được tính vào điểm trung bình tích lũy không?",
+    "expected": [
+      "QD2933-2021-ART8"
+    ]
+  },
+  {
+    "id": "H29-1",
+    "query": "Nếu em hủy đăng ký một môn sau khi đã đóng học phí thì có được hoàn lại tiền không?",
+    "expected": [
+      "QD2931-2021-APP5",
+      "QD2931-2021-ART23"
+    ]
+  },
+  {
+    "id": "H29-2",
+    "query": "Học phí được tính theo cách nào?",
+    "expected": [
+      "QD1259-2026-CL23.1",
+      "QD2931-2021-ART23"
+    ]
+  },
+  {
+    "id": "H30-1",
+    "query": "Mỗi năm em cần đạt bao nhiêu ngày công tác xã hội?",
+    "expected": [
+      "QD1260-2026-APP3"
+    ]
+  },
+  {
+    "id": "H30-2",
+    "query": "Học kỳ 2 năm học 2026-2027 có áp dụng chuẩn ngày công tác xã hội từng năm không?",
+    "expected": [
+      "HDHV-HK261-P10",
+      "HDHV-HK252-P3"
+    ]
+  },
+  {
+    "id": "H31-1",
+    "query": "Em nghe nói trường sắp nâng chuẩn ngoại ngữ để đăng ký đồ án, có đúng không?",
+    "expected": [
+      "HDHV-HK261-P8"
+    ]
+  },
+  {
+    "id": "H31-2",
+    "query": "Chuẩn ngoại ngữ tốt nghiệp của sinh viên khóa 2023 là bao nhiêu điểm TOEIC?",
+    "expected": [
+      "QD2749-2026-APP1"
+    ],
+    "cohort": 2023
+  },
+  {
+    "id": "H31-3",
+    "query": "TOEIC 500 có đủ chuẩn ngoại ngữ để đăng ký khóa luận tốt nghiệp không?",
+    "expected": [
+      "QD2749-2026-APP1",
+      "QD1260-2026-CL5.5"
+    ],
+    "cohort": 2023
+  },
+  {
+    "id": "H32-3",
+    "query": "Điều kiện để được xét công nhận tốt nghiệp đại học là gì?",
+    "expected": [
+      "QD1260-2026-CL10.1",
+      "QD2933-2021-CL10.1"
+    ],
+    "cohort": 2022
+  },
+  {
+    "id": "H33-1",
+    "query": "Sinh viên năm nhất muốn đăng ký học song ngành ngay thì có được không?",
+    "expected": [
+      "QD2933-2021-ART12",
+      "QD2933-2021-CL12.1"
+    ]
+  },
+  {
+    "id": "H33-2",
+    "query": "Sinh viên đã bị kỷ luật cảnh cáo thì có được xét huy chương vàng khi tốt nghiệp không?",
+    "expected": [
+      "QD1259-2026-APP3"
+    ]
+  }
+]

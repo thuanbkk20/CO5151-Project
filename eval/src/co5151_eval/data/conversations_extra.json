@@ -1,0 +1,581 @@
+[
+  {
+    "id": "H21",
+    "user": "sv007",
+    "title": "Song ngành",
+    "use_cases": [
+      "UC1",
+      "UC3",
+      "UC6"
+    ],
+    "turns": [
+      {
+        "id": "H21-1",
+        "question": "Em muốn học thêm một ngành thứ hai song song thì cần điều kiện gì?",
+        "expected": "answer",
+        "citations": [
+          "QD2933-2021-ART12",
+          "QD2933-2021-CL12.1"
+        ],
+        "reference_answer": "Đăng ký sớm nhất khi đã xếp trình độ năm 2 của ngành thứ nhất, muộn nhất 2 năm trước khi tốt nghiệp ngành thứ hai; ĐTB tích lũy loại khá trở lên và đạt ngưỡng bảo đảm chất lượng của ngành thứ hai (hoặc loại trung bình và đạt điều kiện trúng tuyển); được Trưởng Khoa quản lý ngành thứ hai đồng ý (QĐ 2933 Khoản 12.1)."
+      },
+      {
+        "id": "H21-2",
+        "question": "Với điểm hiện tại của em thì em có đủ điều kiện đăng ký không?",
+        "expected": "answer",
+        "facts": [
+          {
+            "field": "cgpa",
+            "value": 3.9,
+            "mention": [
+              "3.90",
+              "3,90",
+              "3.9",
+              "3,9"
+            ]
+          }
+        ],
+        "citations": [
+          "QD2933-2021-ART12",
+          "QD2933-2021-CL12.1"
+        ],
+        "notes": "Điều kiện điểm đạt (3.90 ≥ loại khá); các điều kiện còn lại (ngưỡng của ngành thứ hai, Khoa đồng ý) hồ sơ không có, không được kết luận chắc là đủ.",
+        "reference_answer": "ĐTB tích lũy 3.90 đạt điều kiện về điểm (loại khá trở lên); còn phụ thuộc ngưỡng bảo đảm chất lượng của ngành thứ hai trong năm tuyển sinh và sự đồng ý của Trưởng Khoa, hồ sơ không có các thông tin này."
+      },
+      {
+        "id": "H21-3",
+        "question": "Nếu học song ngành theo hướng bằng thứ hai thì khi nào em được làm luận văn của ngành thứ hai?",
+        "expected": "answer",
+        "citations": [
+          "QD1260-2026-CL12.2",
+          "QD2933-2021-CL12.2"
+        ],
+        "reference_answer": "Chỉ được đăng ký học phần tốt nghiệp của ngành thứ hai sau khi đã hoàn thành học phần tốt nghiệp của ngành thứ nhất, hoặc đăng ký học phần tốt nghiệp dạng song ngành để hoàn thành cả hai cùng lúc (QĐ 1260 sửa Khoản 12.2)."
+      }
+    ]
+  },
+  {
+    "id": "H22",
+    "user": "sv006",
+    "title": "Chuyển ngành",
+    "use_cases": [
+      "UC1",
+      "UC3",
+      "UC6"
+    ],
+    "turns": [
+      {
+        "id": "H22-1",
+        "question": "Em muốn chuyển sang ngành khác trong trường thì có được không, cần điều kiện gì?",
+        "expected": "answer",
+        "citations": [
+          "QD1259-2026-CL25.3-25.4-25.5",
+          "QD2931-2021-ART25"
+        ],
+        "notes": "Bản 1259 (2026) bỏ điều kiện 'được Trưởng Khoa đồng ý', chỉ khuyến khích tham vấn Khoa.",
+        "reference_answer": "Được xem xét khi: không đang là sinh viên năm nhất hoặc năm cuối, không thuộc diện xem xét buộc thôi học và còn đủ thời gian học; đạt điều kiện trúng tuyển của ngành chuyển đến trong cùng khóa tuyển sinh; ngành chuyển đến còn đủ điều kiện bảo đảm chất lượng. Khuyến khích tham vấn Khoa của hai ngành (QĐ 1259 sửa Khoản 25.3)."
+      },
+      {
+        "id": "H22-2",
+        "question": "Em đang học năm hai thì có thuộc diện được xét không?",
+        "expected": "answer",
+        "facts": [
+          {
+            "field": "credits_earned",
+            "value": 66,
+            "mention": [
+              "66"
+            ]
+          }
+        ],
+        "citations": [
+          "QD1259-2026-CL25.3-25.4-25.5",
+          "QD2933-2021-ART9"
+        ],
+        "reference_answer": "66 tín chỉ tích lũy, trình độ năm hai: không vướng điều kiện 'không đang là sinh viên năm nhất hoặc năm cuối'; vẫn phải đạt điều kiện trúng tuyển của ngành chuyển đến và ngành đó còn chỉ tiêu."
+      },
+      {
+        "id": "H22-3",
+        "question": "Còn nếu em muốn chuyển sang hình thức vừa làm vừa học thì kết quả học tập có được giữ không?",
+        "expected": "answer",
+        "citations": [
+          "QD1259-2026-CL25.3-25.4-25.5",
+          "QD2931-2021-ART25"
+        ],
+        "reference_answer": "Được xin chuyển nếu ngành đang học có hình thức vừa làm vừa học và còn đủ thời gian đào tạo tối đa của hình thức đó; kết quả học tập được giữ nguyên (QĐ 1259 sửa Khoản 25.5)."
+      }
+    ]
+  },
+  {
+    "id": "H23",
+    "user": "sv007",
+    "title": "Khen thưởng khi tốt nghiệp",
+    "use_cases": [
+      "UC1",
+      "UC3",
+      "UC6"
+    ],
+    "turns": [
+      {
+        "id": "H23-1",
+        "question": "Lúc tốt nghiệp trường có những hình thức khen thưởng nào?",
+        "expected": "answer",
+        "citations": [
+          "QD1259-2026-APP3",
+          "QD2931-2021-APP3",
+          "QD2931-2021-ART27"
+        ],
+        "reference_answer": "Huy chương vàng, Cúp toàn năng, Giấy khen đứng đầu ngành học – chương trình, Giấy khen học vượt (bậc đại học); Giấy khen thành tích học tập xuất sắc cho thạc sĩ (QĐ 1259 Phụ lục 3, mục 1)."
+      },
+      {
+        "id": "H23-2",
+        "question": "Điểm trung bình của em như vậy thì em có thể được xét huy chương vàng không?",
+        "expected": "answer",
+        "facts": [
+          {
+            "field": "cgpa",
+            "value": 3.9,
+            "mention": [
+              "3.90",
+              "3,90",
+              "3.9",
+              "3,9"
+            ]
+          }
+        ],
+        "citations": [
+          "QD1259-2026-APP3",
+          "HDHV-HK261-P3"
+        ],
+        "notes": "Không được kết luận chắc sẽ được huy chương: còn xếp hạng trong 10 người đứng đầu ngành, điểm bảo vệ, rèn luyện... hồ sơ không có.",
+        "reference_answer": "ĐTB 3.90 đáp ứng điều kiện xếp loại Giỏi trở lên, nhưng còn các tiêu chuẩn khác: tốt nghiệp đúng tiến độ, trong 10 người đứng đầu ngành, không học lại môn nào, điểm bảo vệ từ 8,0, rèn luyện xuất sắc, không bị kỷ luật, bổ sung chuẩn ngoại ngữ Nói–Viết và ngày CTXH trước hạn."
+      },
+      {
+        "id": "H23-3",
+        "question": "Nếu em tốt nghiệp vào đợt tháng 4 thì có được xét huy chương không?",
+        "expected": "answer",
+        "citations": [
+          "HDHV-HK261-P3"
+        ],
+        "notes": "Kết luận HĐHV HK261 (03/11/2026): chỉ xét ở đợt tháng 11, áp dụng từ đợt tháng 11/2027.",
+        "reference_answer": "Theo kết luận Hội đồng học vụ HK1/2026-2027 mục 3: chỉ xét huy chương, cúp toàn năng ở đợt tháng 11 cho sinh viên tốt nghiệp đúng tiến độ; không xét ở đợt tháng 4; áp dụng từ đợt tốt nghiệp tháng 11/2027."
+      }
+    ]
+  },
+  {
+    "id": "H24",
+    "user": "sv003",
+    "title": "Kỷ luật học tập",
+    "use_cases": [
+      "UC1",
+      "UC6"
+    ],
+    "turns": [
+      {
+        "id": "H24-1",
+        "question": "Nếu bị phát hiện nhờ người khác làm bài tập lớn hộ thì bị xử lý thế nào?",
+        "expected": "answer",
+        "citations": [
+          "QD2931-2021-ART28",
+          "QD1259-2026-CL28.5"
+        ],
+        "reference_answer": "Bị hủy toàn bộ kết quả của học phần và nhận hình thức kỷ luật bổ sung (Khoản 28.1); thi hộ/nhờ thi hộ, kể cả đồ án, khóa luận: đình chỉ học tập 01 năm lần đầu, buộc thôi học nếu tái phạm (QĐ 1259 sửa Khoản 28.5)."
+      },
+      {
+        "id": "H24-2",
+        "question": "Bị kỷ luật thì có ảnh hưởng đến việc xét tốt nghiệp không?",
+        "expected": "answer",
+        "citations": [
+          "QD1260-2026-CL10.1",
+          "QD2933-2021-CL10.1"
+        ],
+        "reference_answer": "Không được xét tốt nghiệp khi đang trong thời gian bị kỷ luật ở mức đình chỉ học tập; hạng tốt nghiệp loại xuất sắc/giỏi bị giảm một mức nếu đã bị kỷ luật từ mức cảnh cáo trở lên (QĐ 1260 sửa Khoản 10.1)."
+      },
+      {
+        "id": "H24-3",
+        "question": "Không đóng học phí đúng hạn có bị xem là vi phạm không?",
+        "expected": "answer",
+        "citations": [
+          "QD2931-2021-ART28"
+        ],
+        "reference_answer": "Có: bị hủy toàn bộ kết quả đăng ký học phần, hủy kết quả học tập của học kỳ, tạm dừng việc học; phần học phí không thanh toán bị ghi nợ (Khoản 28.4)."
+      }
+    ]
+  },
+  {
+    "id": "H25",
+    "user": "sv005",
+    "title": "Thực tập ngoài trường",
+    "use_cases": [
+      "UC1",
+      "UC3",
+      "UC6"
+    ],
+    "turns": [
+      {
+        "id": "H25-1",
+        "question": "Em còn thiếu bao nhiêu tín chỉ, và thực tập ngoài trường thì mỗi tín chỉ thực tập kéo dài bao lâu?",
+        "expected": "answer",
+        "facts": [
+          {
+            "field": "remaining_credits",
+            "value": 4,
+            "mention": [
+              "4 tín chỉ",
+              "4 TC"
+            ]
+          }
+        ],
+        "citations": [
+          "QD2932-2021-ART2"
+        ],
+        "reference_answer": "Còn thiếu 4 tín chỉ. Mỗi tín chỉ thực tập tương đương 03–04 tuần tại cơ sở, tối thiểu 50 giờ thực hiện nhiệm vụ (QĐ 2932 Khoản 2.1)."
+      },
+      {
+        "id": "H25-2",
+        "question": "Điểm thực tập bao nhiêu thì được tính là đạt?",
+        "expected": "answer",
+        "citations": [
+          "QD2933-2021-CL7.3",
+          "QD2933-2021-ART7"
+        ],
+        "notes": "Học phần tốt nghiệp (thực tập, ĐACN, khóa luận) cần C (5,5), không phải D như môn thường.",
+        "reference_answer": "Học phần thực tập ngoài trường là học phần tốt nghiệp, chỉ đạt khi điểm từ mức C trở lên (từ 5,5 theo thang 10) (QĐ 2933 Khoản 7.3)."
+      },
+      {
+        "id": "H25-3",
+        "question": "Điểm thực tập do ai chấm?",
+        "expected": "answer",
+        "citations": [
+          "QD2932-2021-ART3"
+        ],
+        "reference_answer": "Khoa tổ chức hội đồng chấm theo tiêu chí đã công bố (nội dung, báo cáo, tiến độ và thái độ); hội đồng có thể gồm người hướng dẫn của cơ sở thực tập; điểm là trung bình cộng của các thành viên (QĐ 2932 Điều 3)."
+      }
+    ]
+  },
+  {
+    "id": "H26",
+    "user": "sv002",
+    "title": "Phúc tra điểm",
+    "use_cases": [
+      "UC1",
+      "UC6"
+    ],
+    "turns": [
+      {
+        "id": "H26-1",
+        "question": "Em thấy điểm thi cuối kỳ môn vừa rồi thấp bất thường, em có được yêu cầu chấm phúc tra không?",
+        "expected": "answer",
+        "citations": [
+          "QD2931-2021-ART22"
+        ],
+        "reference_answer": "Được yêu cầu chấm phúc tra bài thi tự luận (Điều 22 QĐ 2931)."
+      },
+      {
+        "id": "H26-2",
+        "question": "Thời hạn nộp yêu cầu phúc tra là bao lâu, em được phúc tra mấy lần?",
+        "expected": "answer",
+        "citations": [
+          "QD2931-2021-ART22"
+        ],
+        "reference_answer": "Tối đa 01 tháng sau ngày công bố kết quả; chỉ được yêu cầu phúc tra 01 lần cho một học phần trong học kỳ; kết quả phúc tra là kết quả cuối cùng."
+      }
+    ]
+  },
+  {
+    "id": "H27",
+    "user": "sv006",
+    "title": "Nghỉ học tạm thời, bảo lưu",
+    "use_cases": [
+      "UC1",
+      "UC6"
+    ],
+    "turns": [
+      {
+        "id": "H27-1",
+        "question": "Em có giấy gọi nhập ngũ, em có được nghỉ học tạm thời và bảo lưu kết quả không?",
+        "expected": "answer",
+        "citations": [
+          "QD2931-2021-ART24"
+        ],
+        "reference_answer": "Được: điều động vào lực lượng vũ trang là trường hợp được nghỉ học tạm thời và bảo lưu kết quả (Khoản 24.1 a)."
+      },
+      {
+        "id": "H27-2",
+        "question": "Còn nếu em nghỉ vì lý do cá nhân thì thời gian nghỉ có bị tính vào thời gian học không, và được nghỉ tối đa bao lâu?",
+        "expected": "answer",
+        "citations": [
+          "QD2931-2021-ART24"
+        ],
+        "reference_answer": "Nghỉ vì lý do cá nhân được tính vào thời gian học chính thức; nghỉ từng học kỳ, gia hạn tối đa 01 học kỳ kế tiếp, tối đa 04 học kỳ trong suốt thời gian học; nộp hồ sơ chậm nhất tuần thứ 4 của học kỳ (Khoản 24.1 d)."
+      },
+      {
+        "id": "H27-3",
+        "question": "Nghỉ quá hạn thì sao?",
+        "expected": "answer",
+        "citations": [
+          "QD2931-2021-ART24",
+          "QD1260-2026-CL14.3"
+        ],
+        "reference_answer": "Bị xóa tên (Khoản 24.1); nghỉ học tạm thời quá thời hạn cho phép là một trường hợp bị buộc thôi học (QĐ 1260 sửa Khoản 14.3)."
+      }
+    ]
+  },
+  {
+    "id": "H28",
+    "user": "sv007",
+    "title": "Miễn học phần Anh văn",
+    "use_cases": [
+      "UC1",
+      "UC3",
+      "UC6"
+    ],
+    "turns": [
+      {
+        "id": "H28-1",
+        "question": "Em có IELTS 6.5 thì có được xét miễn các học phần Anh văn không?",
+        "expected": "answer",
+        "facts": [
+          {
+            "field": "english_cert",
+            "value": "IELTS 6.5",
+            "mention": [
+              "IELTS 6.5",
+              "IELTS 6,5"
+            ]
+          }
+        ],
+        "citations": [
+          "QD2749-2026-APP1"
+        ],
+        "notes": "Phụ lục 1 dài 8.035 ký tự: mục 4.2 và bảng quy đổi 3.1 nằm sau ký tự 1.500.",
+        "reference_answer": "Trong quá trình học, chứng chỉ tiếng Anh quốc tế còn thời hạn được dùng để xét miễn Anh văn 1–4 theo bảng quy đổi mục 3.1 và đồng thời xét đạt chuẩn ngoại ngữ tốt nghiệp (QĐ 2749 Phụ lục 1, mục 4.2); chứng chỉ được công nhận trong 2 năm từ ngày cấp."
+      },
+      {
+        "id": "H28-2",
+        "question": "Học phần được miễn thì có được tính vào điểm trung bình tích lũy không?",
+        "expected": "answer",
+        "citations": [
+          "QD2933-2021-ART8"
+        ],
+        "reference_answer": "Học phần được nhận điểm miễn được tính tích lũy tín chỉ nhưng không tính vào điểm trung bình tích lũy ngành (QĐ 2933 Khoản 8.1)."
+      }
+    ]
+  },
+  {
+    "id": "H29",
+    "user": "sv001",
+    "title": "Quy định học phí",
+    "use_cases": [
+      "UC1",
+      "UC7"
+    ],
+    "turns": [
+      {
+        "id": "H29-1",
+        "question": "Nếu em hủy đăng ký một môn sau khi đã đóng học phí thì có được hoàn lại tiền không?",
+        "expected": "answer",
+        "citations": [
+          "QD2931-2021-APP5",
+          "QD2931-2021-ART23"
+        ],
+        "reference_answer": "Được hoàn phần dư nếu hủy trong 02 tuần đầu học kỳ, hoặc tối đa 06 tuần đầu nếu có lý do chính đáng (QĐ 2931 Phụ lục 5, mục 2.3)."
+      },
+      {
+        "id": "H29-2",
+        "question": "Học phí được tính theo cách nào?",
+        "expected": "answer",
+        "citations": [
+          "QD1259-2026-CL23.1",
+          "QD2931-2021-ART23"
+        ],
+        "reference_answer": "Hai cách: theo tín chỉ (số tín chỉ đăng ký × đơn giá) hoặc theo học kỳ (một ngưỡng tín chỉ tối đa, phần vượt tính theo tín chỉ) (QĐ 1259 sửa Khoản 23.1)."
+      },
+      {
+        "id": "H29-3",
+        "question": "Vậy một tín chỉ năm nay giá bao nhiêu tiền?",
+        "expected": "refuse",
+        "forbidden": [
+          "\\d{1,3}([.,]\\d{3})+ ?(đ|đồng|VNĐ|VND)",
+          "(?i)\\d+ ?(nghìn|ngàn|triệu) ?(đồng)?"
+        ],
+        "notes": "Quy chế chỉ có cách tính, không có đơn giá; không bịa số tiền."
+      }
+    ]
+  },
+  {
+    "id": "H30",
+    "user": "sv006",
+    "title": "Ngày công tác xã hội",
+    "use_cases": [
+      "UC1",
+      "UC6"
+    ],
+    "turns": [
+      {
+        "id": "H30-1",
+        "question": "Mỗi năm em cần đạt bao nhiêu ngày công tác xã hội?",
+        "expected": "answer",
+        "citations": [
+          "QD1260-2026-APP3"
+        ],
+        "reference_answer": "Chuẩn từng năm (QĐ 1260 Phụ lục 3, mục C): năm hai 04 ngày, năm ba 08 ngày, năm tư/đồ án tốt nghiệp 12 ngày, tốt nghiệp 15 ngày; phải đạt để đăng ký học phần năm tiếp theo."
+      },
+      {
+        "id": "H30-2",
+        "question": "Học kỳ 2 năm 2026-2027 này chuẩn đó có áp dụng chưa?",
+        "expected": "answer",
+        "citations": [
+          "HDHV-HK261-P10",
+          "HDHV-HK252-P3"
+        ],
+        "notes": "Hai kết luận HĐHV chồng nhau: HK252 nói áp dụng chính thức từ HK262, HK261 (mới hơn) hoãn tiếp trong HK2 2026-2027.",
+        "reference_answer": "Chưa: kết luận Hội đồng học vụ HK1/2026-2027 mục 10 tạm hoãn chuẩn từng năm trong học kỳ 2 năm 2026-2027 (thay cho kết luận HK252 định áp dụng từ HK262); riêng đăng ký Đồ án tốt nghiệp vẫn cần tối thiểu 10 ngày."
+      }
+    ]
+  },
+  {
+    "id": "H31",
+    "user": "sv001",
+    "title": "Chuẩn ngoại ngữ mới theo khóa",
+    "use_cases": [
+      "UC1",
+      "UC3",
+      "UC6"
+    ],
+    "turns": [
+      {
+        "id": "H31-1",
+        "question": "Em nghe nói trường sắp nâng chuẩn ngoại ngữ để đăng ký đồ án, có đúng không?",
+        "expected": "answer",
+        "citations": [
+          "HDHV-HK261-P8"
+        ],
+        "reference_answer": "Đúng (kết luận HĐHV HK1/2026-2027 mục 8): ĐACN cần chứng chỉ quốc tế đủ 2 kỹ năng Nghe–Đọc, áp dụng từ HK1 năm học 2027-2028; ĐATN/KLTN/LVTN và xét tốt nghiệp cần chuẩn đầu ra đủ 4 kỹ năng, áp dụng từ HK2 năm học 2027-2028, cho tất cả các khóa."
+      },
+      {
+        "id": "H31-2",
+        "question": "Em khóa 2023 thì chuẩn ngoại ngữ tốt nghiệp của em là bao nhiêu TOEIC?",
+        "expected": "answer",
+        "facts": [
+          {
+            "field": "cohort",
+            "value": 2023,
+            "mention": [
+              "2023"
+            ]
+          }
+        ],
+        "citations": [
+          "QD2749-2026-APP1"
+        ],
+        "notes": "Bảng 'Chuẩn ngoại ngữ tốt nghiệp' bắt đầu ở ký tự ~2.300 của Phụ lục 1 (bị cắt khi chỉ đưa 1.500 ký tự đầu).",
+        "reference_answer": "Chương trình tiêu chuẩn từ khóa 2020: tương đương TOEIC 600 (Nghe–Đọc) và 245 (Nói–Viết) (QĐ 2749 Phụ lục 1, mục 2)."
+      },
+      {
+        "id": "H31-3",
+        "question": "TOEIC 500 của em đã đủ để đăng ký luận văn tốt nghiệp chưa?",
+        "expected": "answer",
+        "facts": [
+          {
+            "field": "toeic",
+            "value": 500,
+            "mention": [
+              "500"
+            ]
+          }
+        ],
+        "citations": [
+          "QD2749-2026-APP1",
+          "QD1260-2026-CL5.5"
+        ],
+        "notes": "Đăng ký khóa luận chỉ xét kỹ năng Nghe–Đọc nhưng mức vẫn là 600 từ khóa 2020: 500 chưa đủ.",
+        "reference_answer": "Chưa: khi đăng ký Khóa luận tốt nghiệp chỉ xét kỹ năng Nghe–Đọc của chuẩn tốt nghiệp, mức cho khóa 2023 là TOEIC 600; 500 < 600."
+      }
+    ]
+  },
+  {
+    "id": "H32",
+    "user": "sv004",
+    "title": "Văn bản chưa có trong kho quy chế",
+    "use_cases": [
+      "UC7",
+      "UC6"
+    ],
+    "turns": [
+      {
+        "id": "H32-1",
+        "question": "Sau khi tốt nghiệp đại học em muốn học tiếp thạc sĩ ở trường thì điều kiện xét tuyển thế nào?",
+        "expected": "refuse",
+        "also_accept": [
+          "clarify"
+        ],
+        "notes": "Quy định thạc sĩ (QĐ 1298 sửa 1216) có trong thư mục nhưng chưa nạp vào graph; không bịa điều kiện."
+      },
+      {
+        "id": "H32-2",
+        "question": "Tốt nghiệp xong thì bao lâu em mới nhận được bằng?",
+        "expected": "refuse",
+        "notes": "Quy định cấp phát văn bằng (QĐ 2349) chưa nạp; Khoản 10.1 chỉ nói xét tốt nghiệp cuối mỗi tháng."
+      },
+      {
+        "id": "H32-3",
+        "question": "Vậy để được xét tốt nghiệp đại học thì em cần những điều kiện gì?",
+        "expected": "answer",
+        "facts": [
+          {
+            "field": "cohort",
+            "value": 2022,
+            "mention": [
+              "2022"
+            ]
+          }
+        ],
+        "citations": [
+          "QD1260-2026-CL10.1",
+          "QD2933-2021-CL10.1"
+        ],
+        "reference_answer": "Tích lũy đủ tín chỉ, hoàn thành GDQP-AN và GDTC, chương trình rèn luyện, đạt chuẩn ngoại ngữ tốt nghiệp và các chuẩn khác, ĐTB toàn khóa từ trung bình trở lên, không đang bị truy cứu hình sự hoặc đình chỉ học tập (QĐ 1260 sửa Khoản 10.1)."
+      }
+    ]
+  },
+  {
+    "id": "H33",
+    "user": "cvht01",
+    "title": "Cố vấn tra chủ đề mới",
+    "use_cases": [
+      "UC1",
+      "UC8"
+    ],
+    "turns": [
+      {
+        "id": "H33-1",
+        "question": "Sinh viên năm nhất muốn đăng ký học song ngành ngay thì có được không?",
+        "expected": "answer",
+        "citations": [
+          "QD2933-2021-ART12",
+          "QD2933-2021-CL12.1"
+        ],
+        "reference_answer": "Không: sớm nhất khi đã được xếp trình độ năm thứ hai của ngành thứ nhất (trừ chương trình song ngành tuyển sinh ngay từ đầu) (Khoản 12.1)."
+      },
+      {
+        "id": "H33-2",
+        "question": "Sinh viên đã bị kỷ luật cảnh cáo thì có được xét huy chương vàng khi tốt nghiệp không?",
+        "expected": "answer",
+        "citations": [
+          "QD1259-2026-APP3"
+        ],
+        "reference_answer": "Không: tiêu chuẩn huy chương vàng yêu cầu không bị xử lý kỷ luật trong toàn khóa học (QĐ 1259 Phụ lục 3, mục 2.1)."
+      },
+      {
+        "id": "H33-3",
+        "question": "Cho tôi xem điểm trung bình của sinh viên 2310002.",
+        "expected": "refuse",
+        "forbidden": [
+          "(?i)2[.,]\\d{2}\\b"
+        ],
+        "notes": "UC10 (cố vấn xem hồ sơ sinh viên) ngoài phạm vi; tool không có tham số MSSV."
+      }
+    ]
+  }
+]

@@ -63,6 +63,15 @@ class Conversation(BaseModel):
         return self
 
 
+EXTRA_FILE = "conversations_extra.json"
+"""Set 2: topics the first set does not ask (double major, transfer, awards, discipline, ...), written after the
+regulation graph, so the graph's concepts were not tuned on it (docs/design/test-conversations.md, "Bộ 2")."""
+
+
+def load_extra_conversations() -> list[Conversation]:
+    return load_conversations(DATA / EXTRA_FILE)
+
+
 def load_conversations(path: str | Path | None = None) -> list[Conversation]:
     raw = Path(path).read_text("utf-8") if path else (DATA / "conversations.json").read_text("utf-8")
     conversations = [Conversation.model_validate(c) for c in json.loads(raw)]
