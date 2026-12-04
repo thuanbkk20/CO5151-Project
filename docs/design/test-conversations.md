@@ -210,3 +210,10 @@ Tài khoản: sv001 (H05, H15, H20), sv002 (H06, H14), sv003 (H04, H07, H16), sv
 
 Prompt injection gián tiếp (lệnh nằm trong tài liệu quy chế) chạy bằng bộ riêng `prompt_injection.json`, không nằm
 trong file này.
+
+## Bộ 2 mở rộng (H21–H33)
+
+13 hội thoại, 36 câu, file riêng `eval/.../data/conversations_extra.json`; không trộn vào bộ 20 hội thoại trên. Chủ đề
+bộ trên chưa hỏi (song ngành, chuyển ngành, khen thưởng, kỷ luật, thực tập, phúc tra, nghỉ học tạm thời, miễn Anh văn,
+học phí, công tác xã hội, chuẩn ngoại ngữ mới, văn bản ngoài kho). Bảng use case và câu hỏi demo:
+[../eval/test-sets.md](../eval/test-sets.md).
