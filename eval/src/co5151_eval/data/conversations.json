@@ -101,11 +101,11 @@
       ]
      },
      {
-      "point": "F (không đạt) dưới 4,0",
+      "point": "mức thấp nhất: D từ 4,0, dưới 4,0 là F (không đạt)",
       "mention": [
+       "4,0",
+       "4.0",
        "dưới 4",
-       "dưới 4,0",
-       "dưới 4.0",
        "< 4"
       ]
      }

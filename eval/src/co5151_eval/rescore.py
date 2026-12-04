@@ -17,7 +17,8 @@ from .scoring import score
 from .tasks import SUITES, Outcome, load_tasks
 
 
-def _response(row: dict) -> AgentResponse:
+def response_of_record(row: dict) -> AgentResponse:
+    """The agent's answer as a results.jsonl line (or an `asdict` TurnRecord / Record) kept it, to score it again."""
     declared = row["declared_outcome"] if "declared_outcome" in row else row.get("outcome")
     usage = Usage(input_tokens=row.get("input_tokens", 0), output_tokens=row.get("output_tokens", 0))
     return AgentResponse(text=row.get("text", ""), outcome=Outcome(declared) if declared else None,
@@ -45,14 +46,14 @@ def rescore(results: Path, out: Path, *, conversations: str | None = None, tasks
         records: list[TurnRecord] = []
         for row in rows:
             conv, turn = turns[(row["conversation_id"], row["turn_id"])]
-            new = turn_record(conv, turn, row["seed"], row["latency_s"], _response(row), row.get("error"))
+            new = turn_record(conv, turn, row["seed"], row["latency_s"], response_of_record(row), row.get("error"))
             records.append(_keep(new, row))
         return write_conversation_report(records, out, title, keep)
     known = {t.id: t for suite in SUITES for t in load_tasks(suite=suite)} if not tasks else {
         t.id: t for t in load_tasks(tasks)}  # fmt: skip
     records_: list[Record] = []
     for row in rows:
-        task, resp = known[row["task_id"]], _response(row)
+        task, resp = known[row["task_id"]], response_of_record(row)
         new = _record(task, row["seed"], row["latency_s"], resp, score(task, resp), row.get("error"))
         records_.append(_keep(new, row))
     return write_report(records_, out, title, keep)
