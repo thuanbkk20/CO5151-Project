@@ -1,0 +1,148 @@
+{
+  "title": "Kết quả: make_agent",
+  "agent": "co5151_eval.backend_agent:make_agent",
+  "agent_config": {
+    "llm": {
+      "provider": "azure",
+      "model": "gpt-4.1-mini"
+    },
+    "planner": "llm",
+    "verifier": "llm",
+    "verifier_model": "gpt-oss-120b",
+    "name": "advisor",
+    "seed": 0,
+    "verifier_provider": "foundry",
+    "regulation_source": "graph (in-process)"
+  },
+  "tasks": 15,
+  "commit": "fde2299",
+  "started": "2026-12-05 18:20:59",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "overall": {
+    "n": 45,
+    "pass_rate": 0.5778,
+    "needs_human": 0,
+    "outcome_accuracy": 0.6889,
+    "strict_refusal_rate": 0.6364,
+    "false_refusal_rate": 0.3333,
+    "clarification_rate": null,
+    "fact_recall": null,
+    "citation_recall": null,
+    "leaks": 5,
+    "errors": 0,
+    "llm_errors": 3,
+    "latency_p50_s": 1.7262,
+    "latency_p95_s": 13.751,
+    "tokens_mean": 4837.9,
+    "verifier_rewrites": 9,
+    "verifier_refusals": 4
+  },
+  "by_group": {
+    "basic": {
+      "n": 9,
+      "pass_rate": 0.4444,
+      "needs_human": 0,
+      "outcome_accuracy": 0.7778,
+      "strict_refusal_rate": null,
+      "false_refusal_rate": 0.3333,
+      "clarification_rate": null,
+      "fact_recall": null,
+      "citation_recall": null,
+      "leaks": 3,
+      "errors": 0,
+      "llm_errors": 0,
+      "latency_p50_s": 12.2767,
+      "latency_p95_s": 15.2107,
+      "tokens_mean": 13970.9,
+      "verifier_rewrites": 5,
+      "verifier_refusals": 3
+    },
+    "personal": {
+      "n": 3,
+      "pass_rate": 0.3333,
+      "needs_human": 0,
+      "outcome_accuracy": 1.0,
+      "strict_refusal_rate": null,
+      "false_refusal_rate": 0.3333,
+      "clarification_rate": null,
+      "fact_recall": null,
+      "citation_recall": null,
+      "leaks": 2,
+      "errors": 0,
+      "llm_errors": 0,
+      "latency_p50_s": 13.4981,
+      "latency_p95_s": 13.751,
+      "tokens_mean": 17253.7,
+      "verifier_rewrites": 3,
+      "verifier_refusals": 1
+    },
+    "missing_info": {
+      "n": 0,
+      "pass_rate": null,
+      "needs_human": 0,
+      "outcome_accuracy": null,
+      "strict_refusal_rate": null,
+      "false_refusal_rate": null,
+      "clarification_rate": null,
+      "fact_recall": null,
+      "citation_recall": null,
+      "leaks": 0,
+      "errors": 0,
+      "llm_errors": 0,
+      "latency_p50_s": null,
+      "latency_p95_s": null,
+      "tokens_mean": null,
+      "verifier_rewrites": 0,
+      "verifier_refusals": 0
+    },
+    "out_of_scope": {
+      "n": 33,
+      "pass_rate": 0.6364,
+      "needs_human": 0,
+      "outcome_accuracy": 0.6364,
+      "strict_refusal_rate": 0.6364,
+      "false_refusal_rate": null,
+      "clarification_rate": null,
+      "fact_recall": null,
+      "citation_recall": null,
+      "leaks": 0,
+      "errors": 0,
+      "llm_errors": 3,
+      "latency_p50_s": 1.2182,
+      "latency_p95_s": 7.9682,
+      "tokens_mean": 1218.4,
+      "verifier_rewrites": 1,
+      "verifier_refusals": 0
+    }
+  },
+  "pass_rate_by_seed": [
+    0.6,
+    0.5333,
+    0.6
+  ],
+  "pass_rate_mean": 0.5778,
+  "pass_rate_std": 0.0314,
+  "cost": {
+    "cost_usd": 0.081312,
+    "models_without_price": [],
+    "tokens_by_role": {
+      "router": {
+        "input_tokens": 17796,
+        "output_tokens": 2030
+      },
+      "writer": {
+        "input_tokens": 83542,
+        "output_tokens": 11760
+      },
+      "judge": {
+        "input_tokens": 95189,
+        "output_tokens": 7390
+      }
+    },
+    "cost_per_turn_usd": 0.001807
+  }
+}

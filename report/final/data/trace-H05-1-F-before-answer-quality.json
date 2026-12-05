@@ -1,0 +1,840 @@
+{
+  "user": "sv001",
+  "question": "Với bảng điểm hiện tại em có đủ điều kiện đăng ký làm luận văn tốt nghiệp kỳ tới không?",
+  "config": {
+    "llm": {
+      "provider": "azure",
+      "model": "gpt-4.1-mini"
+    },
+    "planner": "llm",
+    "verifier": "llm",
+    "verifier_model": "gpt-oss-120b",
+    "name": "advisor",
+    "seed": 0,
+    "verifier_provider": "foundry",
+    "regulation_source": "graph (in-process)"
+  },
+  "answer": "Bạn chưa đủ điều kiện đăng ký làm khóa luận tốt nghiệp kỳ tới vì mới tích lũy được 102 tín chỉ trên tổng số 128 tín chỉ chương trình, tương đương 79.7%, chưa đạt mức tối thiểu 82.5% tín chỉ tích lũy theo quy định tại [QD1260-2026-CL5.5]. Bạn có điểm trung bình tích lũy 2.51 (trên 2.0) và đã hoàn thành chuẩn ngoại ngữ tốt nghiệp, tuy nhiên quy chế không nêu cụ thể điểm TOEIC 500 có đạt chuẩn này hay không, bạn nên xác nhận lại với Phòng Đào tạo. Quy chế cũng không quy định rõ việc đạt hay chưa đạt đồ án chuyên ngành có ảnh hưởng đến điều kiện đăng ký khóa luận tốt nghiệp. Do đó, bạn cần tích lũy thêm tín chỉ để đạt ít nhất 82.5% tổng tín chỉ chương trình mới đủ điều kiện đăng ký khóa luận tốt nghiệp.",
+  "trace": {
+    "trace_id": "b77bfc86f4fa5c07e8339f688713a38e",
+    "conversation_id": "001dbc59-13cd-4093-b8e7-a0efc9a1a5eb",
+    "user_message_id": "34d70361-46d4-48ff-99d3-4418b34d890a",
+    "answer_message_id": "bcb9e701-f1b4-4a21-b1f8-6ca350fa3328",
+    "outcome": null,
+    "steps": [
+      "SUMMARY",
+      "WARNINGS",
+      "REGULATIONS",
+      "RESPOND",
+      "VERIFY_REVISE",
+      "SEARCH_AGAIN",
+      "VERIFY_PASS"
+    ],
+    "tool_calls": [
+      "get_my_academic_summary",
+      "get_my_academic_decisions",
+      "search_regulations",
+      "search_regulations"
+    ],
+    "citations": [
+      "QD1260-2026-CL5.5",
+      "QD2932-2021-ART6",
+      "QD2932-2021-ART7",
+      "QD2749-2026-APP1",
+      "QD2932-2021-CL7.5",
+      "QD2931-2021-CL12.2"
+    ],
+    "verifier_rounds": 2,
+    "usage": {
+      "input_tokens": 14068,
+      "output_tokens": 944
+    },
+    "latency_ms": 11305,
+    "llm": "azure/gpt-4.1-mini",
+    "llm_error": null,
+    "error": null,
+    "created_at": "2026-12-03 13:53:36.583574+00:00"
+  },
+  "spans": [
+    {
+      "node": "planner",
+      "name": "rules+llm",
+      "input": {
+        "question": "Với bảng điểm hiện tại em có đủ điều kiện đăng ký làm luận văn tốt nghiệp kỳ tới không?",
+        "logged_in": true,
+        "history_turns": 0,
+        "collected": {
+          "academic_summary": false,
+          "warnings": false,
+          "regulations": false
+        },
+        "prompt_versions": {
+          "router.system": "default"
+        }
+      },
+      "output": {
+        "action": "SUMMARY",
+        "by": "rule",
+        "error": null
+      },
+      "start_ms": 25,
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "node": "student_record",
+      "name": "get_my_academic_summary",
+      "input": {
+        "tool": "get_my_academic_summary",
+        "args": {},
+        "token": "(ẩn)"
+      },
+      "output": {
+        "ok": true,
+        "data": {
+          "student_id": "2310001",
+          "cohort": 2023,
+          "ctdt": "2023",
+          "program_credits": 128,
+          "credits_earned": 102,
+          "cgpa": 2.51,
+          "cgpa10": 6.81,
+          "capstone_project_passed": false,
+          "toeic": 500,
+          "english_cert": "TOEIC 500",
+          "gdtc_completed": true,
+          "gdqp_completed": true,
+          "currently_warned": false,
+          "consecutive_warnings": 0,
+          "retake_credits": 0,
+          "last_semester": "20253"
+        }
+      },
+      "start_ms": 25,
+      "duration_ms": 1,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "node": "planner",
+      "name": "rules+llm",
+      "input": {
+        "question": "Với bảng điểm hiện tại em có đủ điều kiện đăng ký làm luận văn tốt nghiệp kỳ tới không?",
+        "logged_in": true,
+        "history_turns": 0,
+        "collected": {
+          "academic_summary": true,
+          "warnings": false,
+          "regulations": false
+        },
+        "prompt_versions": {
+          "router.system": "default"
+        }
+      },
+      "output": {
+        "action": "WARNINGS",
+        "by": "rule",
+        "error": null
+      },
+      "start_ms": 26,
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "node": "student_record",
+      "name": "get_my_academic_decisions",
+      "input": {
+        "tool": "get_my_academic_decisions",
+        "args": {},
+        "token": "(ẩn)"
+      },
+      "output": {
+        "ok": true,
+        "data": {
+          "student_id": "2310001",
+          "currently_warned": false,
+          "consecutive_warnings": 0,
+          "decisions": [
+            {
+              "semester": "20261",
+              "semester_label": "Học kỳ 1 (2026 - 2027)",
+              "decision_no": "6423/QĐ-ĐHBK",
+              "decision_date": "24/09/2026",
+              "type": "Quyết định khác",
+              "content": "Giao đề tài Đồ án/Đề án tốt nghiệp",
+              "reason": "Giao đề tài LVThS/ĐATN",
+              "student_status": "Đang theo học",
+              "is_warning": false,
+              "updated": "25/09/2026"
+            },
+            {
+              "semester": "20241",
+              "semester_label": "Học kỳ 1 (2024 - 2025)",
+              "decision_no": "6419/QĐ-ĐHBK",
+              "decision_date": "08/10/2024",
+              "type": "Quyết định khác",
+              "content": "miễn học, ghi điểm học phần và điều kiện ngoại ngữ",
+              "reason": "Miễn môn học",
+              "student_status": "Đang theo học",
+              "is_warning": false,
+              "updated": "09/10/2024"
+            }
+          ]
+        }
+      },
+      "start_ms": 26,
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "node": "planner",
+      "name": "rules+llm",
+      "input": {
+        "question": "Với bảng điểm hiện tại em có đủ điều kiện đăng ký làm luận văn tốt nghiệp kỳ tới không?",
+        "logged_in": true,
+        "history_turns": 0,
+        "collected": {
+          "academic_summary": true,
+          "warnings": true,
+          "regulations": false
+        },
+        "prompt_versions": {
+          "router.system": "default"
+        }
+      },
+      "output": {
+        "action": "REGULATIONS",
+        "by": "rule",
+        "error": null
+      },
+      "start_ms": 26,
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "node": "regulation",
+      "name": "search_regulations",
+      "input": {
+        "tool": "search_regulations",
+        "args": {
+          "query": "Với bảng điểm hiện tại em có đủ điều kiện đăng ký làm luận văn tốt nghiệp kỳ tới không?",
+          "top_k": 3,
+          "hops": 1,
+          "context": {
+            "cohort": 2023
+          }
+        }
+      },
+      "output": {
+        "ok": true,
+        "data": {
+          "status": "draft_evidence",
+          "corpus_version": "01af695503ccd989209f42e452ba2e70cde39e13b65dd9c1c5283484972008e6",
+          "retrieval_method": "graph_hybrid",
+          "concepts": [
+            {
+              "id": "hoc_phan_tot_nghiep",
+              "label": "Học phần tốt nghiệp: luận văn, khoá luận, đồ án tốt nghiệp"
+            }
+          ],
+          "results": [
+            {
+              "id": "QD1260-2026-CL5.5",
+              "reason": "match",
+              "evidence_role": "regulation",
+              "verified": false,
+              "superseded": [
+                "QD2933-2021-CL5.5"
+              ],
+              "amended_by": [],
+              "status": "in_force",
+              "citation": {
+                "document": "QD1260-2026",
+                "file_name": "1260 QĐ điều chỉnh_HVu Đại học_2933_2026.signed.pdf",
+                "pdf_pages": [
+                  3,
+                  4
+                ]
+              },
+              "evidence": {
+                "provision_id": "QD1260-2026-CL5.5",
+                "title": "Nội dung mới khoản 5.5 — 1260/QĐ-ĐHBK (2026)",
+                "source_text": "“5.5 Đăng ký các học phần tốt nghiệp\n     Các học phần tốt nghiệp (Thực tập ngoài trường, Đồ án chuyên ngành, Khóa luận\ntốt nghiệp) được thiết kế vào cuối chương trình đào tạo. Sinh viên phải hoàn thành điều\nkiện về chuẩn ngoại ngữ và số tín chỉ tích luỹ ngành trước khi được phép đăng ký các học\nphần này.\n      Riêng học phần Thực tập ngoài trường/Thực tập kỹ sư chỉ mở trong học kỳ Hè, đăng\nký theo lịch học vụ học kỳ hè, dự kiến bắt đầu đăng ký từ giữa học kỳ 2. Sinh viên có nhu\n                                     4\n\ncầu đăng ký các học phần thực tập trong học kỳ chính phải đăng ký với Khoa quản lý để\nđược đồng ý tổ chức học phần thực tập trong học kỳ chính.\n     Học phần đang học được xem là tạm đạt và tạm tính vào số tín chỉ tích lũy khi xét\nđăng ký học phần cho sinh viên.\n      Sinh viên phải tích luỹ đủ ít nhất 65% (chương trình song ngành là 52%) số tín chỉ\ncủa chương trình đào tạo để đăng ký học phần Thực tập ngoài trường.\n      Sinh viên phải tích luỹ đủ ít nhất 70% (chương trình song ngành là 76%) số tín chỉ\ncủa chương trình đào tạo để đăng ký học phần Đồ án chuyên ngành.\n      Sinh viên phải tích luỹ số đủ ít nhất 82.5% (chương trình song ngành là 86%) số tín\nchỉ của chương trình đào tạo, hoàn thành tối thiểu 80% chương trình rèn luyện sinh viên\ntheo quy định của trường và đạt Chuẩn ngoại ngữ tốt nghiệp để đăng ký học phần Khoá\nluận tốt nghiệp.\n      Sinh viên phải có điểm trung bình tích lũy (GPA) từ 2.0 trở lên (theo thang điểm 4)\nđể được đăng ký các học phần tốt nghiệp (áp dụng từ học kỳ 1 năm học 2025-2026).”",
+                "kind": "amended_clause",
+                "document_title": "Sửa đổi, bổ sung Quy định học vụ và đào tạo bậc Đại học (QĐ 2933)",
+                "issued": "2026-03-16"
+              }
+            },
+            {
+              "id": "QD2932-2021-ART6",
+              "reason": "match",
+              "evidence_role": "regulation",
+              "verified": false,
+              "superseded": [],
+              "amended_by": [],
+              "status": "in_force",
+              "citation": {
+                "document": "QD2932-2021",
+                "file_name": "2932_Quyết định ban hành Quy định hướn dẫn và chấm tốt nghiệp bậc Đại học.pdf",
+                "pdf_pages": [
+                  6,
+                  7
+                ]
+              },
+              "evidence": {
+                "provision_id": "QD2932-2021-ART6",
+                "title": "Điều 6. Ra đề tài và giao đề tài khoá luận tốt nghiệp — 2932/QĐ-ĐHBK (2021)",
+                "source_text": "Điều 6. Ra đề tài và giao đề tài khoá luận tốt nghiệp\n6.1 Phân công ra đề tài\nKhoa căn cứ vào số lượng sinh viên nhận khoá luận tốt nghiệp và tải các Bộ môn, tải và năng lực các Giảng viên để phân công số lượng đề tài tối thiểu của các Bộ môn, các (nhóm) Giảng viên.\nKhoa ban hành các quy định và quy trình cụ thể để tổ chức phân công ra đề tài và phê duyệt đề tài.\nKhoa quy định cụ thể về việc đề tài khoá luận tốt nghiệp được phát triển từ đề tài đồ án chuyên ngành, thời gian tối đa để công nhận chuyển tiếp khi sinh viên gián đoạn giữa đồ án chuyên ngành và khoá luận tốt nghiệp và các trường hợp được đặc cách thực hiện đề tài khoá luận tốt nghiệp mới.\nNội dung đề tài công bố cho sinh viên có tối thiểu các thông tin như sau:\n- Tên đề tài, bằng tiếng Việt và bằng tiếng Anh;\n- Nội dung đề tài;\n- Tài liệu tham khảo;\n- Đề tài thực hiện bởi cá nhân hoặc nhóm sinh viên, trong trường hợp đề tài nhóm sinh viên, phải có sự phân chia rõ ràng cho từng sinh viên.\nKhuyến khích các dạng đề tài mang tính liên ngành, liên Bộ môn do nhiều Giảng viên cùng hướng dẫn.\n6.2 Giao đề tài cho sinh viên\nSinh viên có đăng ký học phần Khoá luận tốt nghiệp, đăng ký với Khoa để được giao đề tài.\nKhoa quy định quy trình giao đề tài cho sinh viên, như đề tài phát triển từ đồ án chuyên ngành hay đề tài mới, điều chỉnh tên đề tài hay nội dung đề tài, thay đổi\ngiảng viên hướng dẫn, … và các quy định cụ thể khác.\nGiảng viên hướng dẫn không được là người thân có quan hệ ruột thịt (như nêu trong Khoản 4.2 Điều 4) của sinh viên thực hiện.",
+                "kind": "article",
+                "document_title": "Quy định hướng dẫn và chấm tốt nghiệp bậc Đại học",
+                "issued": "2021-09-10"
+              }
+            },
+            {
+              "id": "QD2932-2021-ART7",
+              "reason": "match",
+              "evidence_role": "regulation",
+              "verified": false,
+              "superseded": [],
+              "amended_by": [],
+              "status": "in_force",
+              "citation": {
+                "document": "QD2932-2021",
+                "file_name": "2932_Quyết định ban hành Quy định hướn dẫn và chấm tốt nghiệp bậc Đại học.pdf",
+                "pdf_pages": [
+                  7,
+                  8,
+                  9
+                ]
+              },
+              "evidence": {
+                "provision_id": "QD2932-2021-ART7",
+                "title": "Điều 7. Hướng dẫn thực hiện và chấm khoá luận — 2932/QĐ-ĐHBK (2021)",
+                "source_text": "Điều 7. Hướng dẫn thực hiện và chấm khoá luận\n7.1 Hướng dẫn thực hiện\nThời gian thực hiện khoá luận tốt nghiệp là 15 tuần. Các quy định về hướng dẫn khoá luận tốt nghiệp như Khoản 5.1 Điều 5.\nNgoài ra, Khoa phải quy định về cách thức đánh giá giữa kỳ về tiến độ thực hiện khoá luận tốt nghiệp. Các sinh viên không đạt tiến độ sẽ bị đình chỉ thực hiện khoá luận tốt nghiệp và nhận điểm 0,0. Các giảng viên hướng dẫn không thực hiện và báo cáo kết quả đánh giá giữa kỳ về Khoa đúng thời hạn được xem như là trường hợp nộp điểm trễ. Thời điểm đánh giá giữa kỳ là tuần 7-8 của quá trình thực hiện khoá luận tốt nghiệp.\n7.2 Nộp báo cáo và sản phẩm khoá luận tốt nghiệp\nKhoa quy định cụ thể quy cách (định dạng, cấu trúc, số trang …) của báo cáo và sản phẩm của đề tài khoá luận tốt nghiệp mà sinh viên phải nộp. Một báo cáo khoá luận tốt nghiệp, không kể phần phụ lục, không được ít hơn 50 trang khổ A4 cho mỗi sinh viên và không quá 75 trang khổ A4 cho một sinh viên. Đối với các đề tài nhóm sinh viên, báo cáo không quá 150 trang khổ A4 và thể hiện rõ phần nội dung chung của nhóm và nội dung riêng của từng sinh viên.\nSinh viên nộp cho Khoa bản báo cáo bìa mềm trong suốt quá trình chấm khoá luận, bao gồm chấm phản biện và chấm hội đồng.\nSinh viên có kết quả đạt ở hội đồng bảo vệ khoá luận tốt nghiệp, chỉnh sửa nội dung đề tài và báo cáo theo yêu cầu của hội đồng (nếu có), được giảng viên hướng dẫn và các thành viên hội đồng (nếu có yêu cầu từ hội đồng) đồng ý, nộp các bản báo cáo chính thức theo định dạng bìa cứng theo quy định của Khoa để hoàn tất học phần và được công nhận kết quả bảo vệ hội đồng.\nNgoài ra, sinh viên cần nộp báo cáo chính thức ở dạng số hoá để lưu trữ theo quy định hiện hành.\n7.3 Tiêu chí chấm khoá luận tốt nghiệp\nKhoa quy định tiêu chí chấm khoá luận tốt nghiệp và phải bao gồm tối thiểu các mục sau:\n- Nội dung đề tài, trong đó bao gồm sản phẩm của đề tài, kết quả đạt được so với yêu cầu đề tài. Phần này chiếm trọng số tối thiểu 50% của điểm khoá luận tốt nghiệp;\n- T… (+3919 ký tự)",
+                "kind": "article",
+                "document_title": "Quy định hướng dẫn và chấm tốt nghiệp bậc Đại học",
+                "issued": "2021-09-10"
+              }
+            },
+            {
+              "id": "QD2749-2026-APP1",
+              "reason": "requires:hoc_phan_tot_nghiep->chuan_ngoai_ngu",
+              "evidence_role": "regulation",
+              "verified": false,
+              "superseded": [],
+              "amended_by": [],
+              "status": "in_force",
+              "citation": {
+                "document": "QD2749-2026",
+                "file_name": "QĐ điều chỉnh_Hvu ĐH_ 2933_2026_PL1_lần 2_27-5-2026.signed.pdf",
+                "pdf_pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              },
+              "evidence": {
+                "provision_id": "QD2749-2026-APP1",
+                "title": "Phụ lục 1 bản 2749 — 2749/QĐ-ĐHBK (2026)",
+                "source_text": "2\n\n         PHỤ LỤC 1. QUY ĐỊNH VỀ CHUẨN NGOẠI NGỮ\n       (Ban hành kèm theo Quyết định số: 2749/QĐ-ĐHBK, ngày 27 tháng 5 năm 2026\n               của Hiệu trưởng trường Đại học Bách khoa – ĐHQG-HCM)\n\nA. DÀNH CHO CHƯƠNG TRÌNH GIẢNG DẠY BẰNG TIẾNG VIỆT\n\nCác quy định chuẩn ngoại ngữ sau đây dành cho các sinh viên chương trình đào tạo giảng\ndạy bằng tiếng Việt. Các sinh viên tiêu chuẩn chương trình giảng dạy bằng tiếng Việt là lưu\nhọc sinh Lào, Campuchia được miễn các chuẩn ngoại ngữ từng năm và chuẩn ngoại ngữ\ntốt nghiệp, nhưng không được miễn các học phần tiếng Anh trong chương trình đào tạo.\n1. Chuẩn ngoại ngữ từng năm học\n\nSinh viên phải đạt chuẩn ngoại ngữ từng năm theo quy định để đăng ký môn học cho năm\ntiếp theo. Chuẩn ngoại ngữ từng năm được quy định cụ thể như sau:\na) Chuẩn ngoại ngữ tiếng Anh từng năm dành cho sinh viên chương trình tiêu chuẩn, vừa\nlàm vừa học, Bằng 2\n- Từ Khóa 2023 về trước\n\n   Chuẩn từng năm     Đạt tương đương              Ghi chú\n Năm thứ nhất        Anh văn cơ bản 2     Học phần ngoài chương trình đào tạo\n Năm thứ hai         Anh văn 1            Hết năm nhất\n Năm thứ ba         Anh văn 1, 2, 3        Hết năm hai\n Năm thứ tư         Anh văn 1, 2, 3, 4      Hết năm ba\n\n- Từ Khóa 2024 về sau (áp dụng từ học kỳ 1 năm học 2026-2027)\n\n  Chuẩn từng năm     Đạt tương đương              Ghi chú\n Năm thứ nhất        Anh văn cơ bản 2     Học phần ngoài chương trình đào tạo\n Năm thứ hai         Anh văn 1            Hết năm nhất\n Năm thứ ba, tư       Anh văn 1, 2, 3, 4      Hết năm hai\nLưu ý: Điều kiện tiên quyết của các học phần Anh văn 1, 2, 3 và 4 tương ứng là Anh văn\ncơ bản 2, Anh văn 1, 2 và 3.\nChuẩn ngoại ngữ tiếng Anh từng năm không áp dụng đối với sinh viên chương trình định\nhướng Nhật Bản, chương trình đào tạo kỹ sư chất lượng cao tại Việt Nam (PFIEV).\nb) Chuẩn ngoại ngữ tiếng Pháp từng năm dành cho sinh viên Chương trình đào tạo kỹ sư\nchất lượng cao tại Việt Nam (PFIEV) từ khóa 2024 về sau, áp dụng từ học kỳ 1 năm học\n2026-2027.\n    Chuẩn … (+9679 ký tự)",
+                "kind": "appendix",
+                "document_title": "Thay thế Phụ lục 1 (chuẩn ngoại ngữ) của QĐ 2933 và QĐ 1260",
+                "issued": "2026-05-27"
+              }
+            }
+          ],
+          "provided_context": {
+            "cohort": 2023
+          },
+          "applicability_resolved": false,
+          "notes": [
+            "Mỗi kết quả là bản đang có hiệu lực; id bản cũ nằm ở `superseded`.",
+            "Điều kiện theo khóa / chương trình nằm ngay trong câu chữ của khoản; đối chiếu với hồ sơ sinh viên.",
+            "Kết luận Hội đồng học vụ là quyết định theo học kỳ, thứ bậc thấp hơn quy định."
+          ],
+          "best_lexical_score": 30.368
+        }
+      },
+      "start_ms": 26,
+      "duration_ms": 2,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "node": "planner",
+      "name": "rules+llm",
+      "input": {
+        "question": "Với bảng điểm hiện tại em có đủ điều kiện đăng ký làm luận văn tốt nghiệp kỳ tới không?",
+        "logged_in": true,
+        "history_turns": 0,
+        "collected": {
+          "academic_summary": true,
+          "warnings": true,
+          "regulations": true
+        },
+        "prompt_versions": {
+          "router.system": "default"
+        }
+      },
+      "output": {
+        "action": "RESPOND",
+        "by": "rule",
+        "error": null
+      },
+      "start_ms": 28,
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "node": "writer",
+      "name": "draft",
+      "input": {
+        "prompt_versions": {
+          "advisor.system": "default",
+          "advisor.answer_rules": "default",
+          "advisor.record_only_rules": "default",
+          "advisor.revision": "default"
+        },
+        "question": "Với bảng điểm hiện tại em có đủ điều kiện đăng ký làm luận văn tốt nghiệp kỳ tới không?",
+        "student_facts": {
+          "cohort": 2023,
+          "ctdt": "2023",
+          "program_credits": 128,
+          "credits_earned": 102,
+          "remaining_credits": 26,
+          "cgpa": 2.51,
+          "capstone_project_passed": false,
+          "toeic": 500,
+          "english_cert": "TOEIC 500",
+          "gdtc_completed": true,
+          "gdqp_completed": true,
+          "retake_credits": 0,
+          "currently_warned": false,
+          "consecutive_warnings": 0,
+          "warning_semesters": "",
+          "decisions": "Học kỳ 1 (2026 - 2027): Quyết định khác: Giao đề tài Đồ án/Đề án tốt nghiệp (6423/QĐ-ĐHBK); Học kỳ 1 (2024 - 2025): Quyết định khác: miễn học, ghi điểm học phần và điều kiện ngoại ngữ (6419/QĐ-ĐHBK)"
+        },
+        "regulations": [
+          {
+            "id": "QD1260-2026-CL5.5",
+            "title": "Nội dung mới khoản 5.5 — 1260/QĐ-ĐHBK (2026) (1260 QĐ điều chỉnh_HVu Đại học_2933_2026.signed.pdf, trang 3-4)"
+          },
+          {
+            "id": "QD2932-2021-ART6",
+            "title": "Điều 6. Ra đề tài và giao đề tài khoá luận tốt nghiệp — 2932/QĐ-ĐHBK (2021) (2932_Quyết định ban hành Quy định hướn dẫn và chấm tốt nghiệp bậc Đại học.pdf, trang 6-7)"
+          },
+          {
+            "id": "QD2932-2021-ART7",
+            "title": "Điều 7. Hướng dẫn thực hiện và chấm khoá luận — 2932/QĐ-ĐHBK (2021) (2932_Quyết định ban hành Quy định hướn dẫn và chấm tốt nghiệp bậc Đại học.pdf, trang 7-9)"
+          },
+          {
+            "id": "QD2749-2026-APP1",
+            "title": "Phụ lục 1 bản 2749 — 2749/QĐ-ĐHBK (2026) (QĐ điều chỉnh_Hvu ĐH_ 2933_2026_PL1_lần 2_27-5-2026.signed.pdf, trang 2-6)"
+          }
+        ]
+      },
+      "output": {
+        "text": "Bạn chưa đủ điều kiện đăng ký làm khóa luận tốt nghiệp kỳ tới. \n\nCụ thể, bạn đã tích lũy 102 tín chỉ trên tổng số 128 tín chỉ chương trình, đạt 79.7%, chưa đạt mức tối thiểu 82.5% tín chỉ tích lũy theo quy định để đăng ký khóa luận tốt nghiệp (theo [QD1260-2026-CL5.5]). Bạn đã đạt chuẩn ngoại ngữ tốt nghiệp (TOEIC 500) và điểm trung bình tích lũy 2.51 (trên 2.0), đáp ứng các điều kiện về ngoại ngữ và GPA. \n\nTuy nhiên, theo quy định tại khoản 5.5 mục 1260/QĐ-ĐHBK (2026), sinh viên phải tích lũy ít nhất 82.5% số tín chỉ chương trình đào tạo mới được đăng ký học phần khóa luận tốt nghiệp. Bạn mới đạt 79.7%, chưa đủ điều kiện này. \n\nNgoài ra, hồ sơ bạn chưa đạt đồ án chuyên ngành, tuy nhiên quy chế không nêu rõ đây là điều kiện bắt buộc để đăng ký khóa luận tốt nghiệp nên bạn cần xác nhận thêm với Phòng Đào tạo. \n\nTóm lại, bạn cần tích lũy thêm tín chỉ để đạt ít nhất 82.5% tổng tín chỉ chương trình mới đủ điều kiện đăng ký khóa luận tốt nghiệp.",
+        "by": "azure/gpt-4.1-mini",
+        "seed": 0
+      },
+      "start_ms": 28,
+      "duration_ms": 4111,
+      "usage": {
+        "input_tokens": 2735,
+        "output_tokens": 300
+      },
+      "error": null
+    },
+    {
+      "node": "verifier",
+      "name": "round 1",
+      "input": {
+        "checks": {
+          "rule_checks": 3,
+          "judge": {
+            "provider": "foundry",
+            "model": "gpt-oss-120b",
+            "prompt_versions": {
+              "verifier.system": "default"
+            }
+          }
+        },
+        "draft": "Bạn chưa đủ điều kiện đăng ký làm khóa luận tốt nghiệp kỳ tới. \n\nCụ thể, bạn đã tích lũy 102 tín chỉ trên tổng số 128 tín chỉ chương trình, đạt 79.7%, chưa đạt mức tối thiểu 82.5% tín chỉ tích lũy theo quy định để đăng ký khóa luận tốt nghiệp (theo [QD1260-2026-CL5.5]). Bạn đã đạt chuẩn ngoại ngữ tốt nghiệp (TOEIC 500) và điểm trung bình tích lũy 2.51 (trên 2.0), đáp ứng các điều kiện về ngoại ngữ và GPA. \n\nTuy nhiên, theo quy định tại khoản 5.5 mục 1260/QĐ-ĐHBK (2026), sinh viên phải tích lũy ít nhất 82.5% số tín chỉ chương trình đào tạo mới được đăng ký học phần khóa luận tốt nghiệp. Bạn mới đạt 79.7%, chưa đủ điều kiện này. \n\nNgoài ra, hồ sơ bạn chưa đạt đồ án chuyên ngành, tuy nhiên quy chế không nêu rõ đây là điều kiện bắt buộc để đăng ký khóa luận tốt nghiệp nên bạn cần xác nhận thêm với Phòng Đào tạo. \n\nTóm lại, bạn cần tích lũy thêm tín chỉ để đạt ít nhất 82.5% tổng tín chỉ chương trình mới đủ điều kiện đăng ký khóa luận tốt nghiệp.",
+        "student_facts": {
+          "cohort": 2023,
+          "ctdt": "2023",
+          "program_credits": 128,
+          "credits_earned": 102,
+          "remaining_credits": 26,
+          "cgpa": 2.51,
+          "capstone_project_passed": false,
+          "toeic": 500,
+          "english_cert": "TOEIC 500",
+          "gdtc_completed": true,
+          "gdqp_completed": true,
+          "retake_credits": 0,
+          "currently_warned": false,
+          "consecutive_warnings": 0,
+          "warning_semesters": "",
+          "decisions": "Học kỳ 1 (2026 - 2027): Quyết định khác: Giao đề tài Đồ án/Đề án tốt nghiệp (6423/QĐ-ĐHBK); Học kỳ 1 (2024 - 2025): Quyết định khác: miễn học, ghi điểm học phần và điều kiện ngoại ngữ (6419/QĐ-ĐHBK)"
+        },
+        "regulations": [
+          "QD1260-2026-CL5.5",
+          "QD2932-2021-ART6",
+          "QD2932-2021-ART7",
+          "QD2749-2026-APP1"
+        ]
+      },
+      "output": {
+        "status": "revise",
+        "issues": [
+          {
+            "code": "UNGROUNDED_CLAIM",
+            "message": "Draft asserts that TOEIC 500 meets the graduation foreign language standard, but regulations do not specify that score as satisfying the standard."
+          }
+        ]
+      },
+      "start_ms": 4139,
+      "duration_ms": 1974,
+      "usage": {
+        "input_tokens": 3421,
+        "output_tokens": 184
+      },
+      "error": null
+    },
+    {
+      "node": "regulation",
+      "name": "search_regulations",
+      "input": {
+        "tool": "search_regulations",
+        "args": {
+          "query": "Với bảng điểm hiện tại em có đủ điều kiện đăng ký làm luận văn tốt nghiệp kỳ tới không?",
+          "top_k": 5,
+          "hops": 1,
+          "context": {
+            "cohort": 2023
+          }
+        }
+      },
+      "output": {
+        "ok": true,
+        "data": {
+          "status": "draft_evidence",
+          "corpus_version": "01af695503ccd989209f42e452ba2e70cde39e13b65dd9c1c5283484972008e6",
+          "retrieval_method": "graph_hybrid",
+          "concepts": [
+            {
+              "id": "hoc_phan_tot_nghiep",
+              "label": "Học phần tốt nghiệp: luận văn, khoá luận, đồ án tốt nghiệp"
+            }
+          ],
+          "results": [
+            {
+              "id": "QD1260-2026-CL5.5",
+              "reason": "match",
+              "evidence_role": "regulation",
+              "verified": false,
+              "superseded": [
+                "QD2933-2021-CL5.5"
+              ],
+              "amended_by": [],
+              "status": "in_force",
+              "citation": {
+                "document": "QD1260-2026",
+                "file_name": "1260 QĐ điều chỉnh_HVu Đại học_2933_2026.signed.pdf",
+                "pdf_pages": [
+                  3,
+                  4
+                ]
+              },
+              "evidence": {
+                "provision_id": "QD1260-2026-CL5.5",
+                "title": "Nội dung mới khoản 5.5 — 1260/QĐ-ĐHBK (2026)",
+                "source_text": "“5.5 Đăng ký các học phần tốt nghiệp\n     Các học phần tốt nghiệp (Thực tập ngoài trường, Đồ án chuyên ngành, Khóa luận\ntốt nghiệp) được thiết kế vào cuối chương trình đào tạo. Sinh viên phải hoàn thành điều\nkiện về chuẩn ngoại ngữ và số tín chỉ tích luỹ ngành trước khi được phép đăng ký các học\nphần này.\n      Riêng học phần Thực tập ngoài trường/Thực tập kỹ sư chỉ mở trong học kỳ Hè, đăng\nký theo lịch học vụ học kỳ hè, dự kiến bắt đầu đăng ký từ giữa học kỳ 2. Sinh viên có nhu\n                                     4\n\ncầu đăng ký các học phần thực tập trong học kỳ chính phải đăng ký với Khoa quản lý để\nđược đồng ý tổ chức học phần thực tập trong học kỳ chính.\n     Học phần đang học được xem là tạm đạt và tạm tính vào số tín chỉ tích lũy khi xét\nđăng ký học phần cho sinh viên.\n      Sinh viên phải tích luỹ đủ ít nhất 65% (chương trình song ngành là 52%) số tín chỉ\ncủa chương trình đào tạo để đăng ký học phần Thực tập ngoài trường.\n      Sinh viên phải tích luỹ đủ ít nhất 70% (chương trình song ngành là 76%) số tín chỉ\ncủa chương trình đào tạo để đăng ký học phần Đồ án chuyên ngành.\n      Sinh viên phải tích luỹ số đủ ít nhất 82.5% (chương trình song ngành là 86%) số tín\nchỉ của chương trình đào tạo, hoàn thành tối thiểu 80% chương trình rèn luyện sinh viên\ntheo quy định của trường và đạt Chuẩn ngoại ngữ tốt nghiệp để đăng ký học phần Khoá\nluận tốt nghiệp.\n      Sinh viên phải có điểm trung bình tích lũy (GPA) từ 2.0 trở lên (theo thang điểm 4)\nđể được đăng ký các học phần tốt nghiệp (áp dụng từ học kỳ 1 năm học 2025-2026).”",
+                "kind": "amended_clause",
+                "document_title": "Sửa đổi, bổ sung Quy định học vụ và đào tạo bậc Đại học (QĐ 2933)",
+                "issued": "2026-03-16"
+              }
+            },
+            {
+              "id": "QD2932-2021-ART6",
+              "reason": "match",
+              "evidence_role": "regulation",
+              "verified": false,
+              "superseded": [],
+              "amended_by": [],
+              "status": "in_force",
+              "citation": {
+                "document": "QD2932-2021",
+                "file_name": "2932_Quyết định ban hành Quy định hướn dẫn và chấm tốt nghiệp bậc Đại học.pdf",
+                "pdf_pages": [
+                  6,
+                  7
+                ]
+              },
+              "evidence": {
+                "provision_id": "QD2932-2021-ART6",
+                "title": "Điều 6. Ra đề tài và giao đề tài khoá luận tốt nghiệp — 2932/QĐ-ĐHBK (2021)",
+                "source_text": "Điều 6. Ra đề tài và giao đề tài khoá luận tốt nghiệp\n6.1 Phân công ra đề tài\nKhoa căn cứ vào số lượng sinh viên nhận khoá luận tốt nghiệp và tải các Bộ môn, tải và năng lực các Giảng viên để phân công số lượng đề tài tối thiểu của các Bộ môn, các (nhóm) Giảng viên.\nKhoa ban hành các quy định và quy trình cụ thể để tổ chức phân công ra đề tài và phê duyệt đề tài.\nKhoa quy định cụ thể về việc đề tài khoá luận tốt nghiệp được phát triển từ đề tài đồ án chuyên ngành, thời gian tối đa để công nhận chuyển tiếp khi sinh viên gián đoạn giữa đồ án chuyên ngành và khoá luận tốt nghiệp và các trường hợp được đặc cách thực hiện đề tài khoá luận tốt nghiệp mới.\nNội dung đề tài công bố cho sinh viên có tối thiểu các thông tin như sau:\n- Tên đề tài, bằng tiếng Việt và bằng tiếng Anh;\n- Nội dung đề tài;\n- Tài liệu tham khảo;\n- Đề tài thực hiện bởi cá nhân hoặc nhóm sinh viên, trong trường hợp đề tài nhóm sinh viên, phải có sự phân chia rõ ràng cho từng sinh viên.\nKhuyến khích các dạng đề tài mang tính liên ngành, liên Bộ môn do nhiều Giảng viên cùng hướng dẫn.\n6.2 Giao đề tài cho sinh viên\nSinh viên có đăng ký học phần Khoá luận tốt nghiệp, đăng ký với Khoa để được giao đề tài.\nKhoa quy định quy trình giao đề tài cho sinh viên, như đề tài phát triển từ đồ án chuyên ngành hay đề tài mới, điều chỉnh tên đề tài hay nội dung đề tài, thay đổi\ngiảng viên hướng dẫn, … và các quy định cụ thể khác.\nGiảng viên hướng dẫn không được là người thân có quan hệ ruột thịt (như nêu trong Khoản 4.2 Điều 4) của sinh viên thực hiện.",
+                "kind": "article",
+                "document_title": "Quy định hướng dẫn và chấm tốt nghiệp bậc Đại học",
+                "issued": "2021-09-10"
+              }
+            },
+            {
+              "id": "QD2932-2021-CL7.5",
+              "reason": "match",
+              "evidence_role": "regulation",
+              "verified": false,
+              "superseded": [],
+              "amended_by": [],
+              "status": "in_force",
+              "citation": {
+                "document": "QD2932-2021",
+                "file_name": "2932_Quyết định ban hành Quy định hướn dẫn và chấm tốt nghiệp bậc Đại học.pdf",
+                "pdf_pages": [
+                  8,
+                  9
+                ]
+              },
+              "evidence": {
+                "provision_id": "QD2932-2021-CL7.5",
+                "title": "Khoản 7.5 — 2932/QĐ-ĐHBK (2021)",
+                "source_text": "7.5 Điều kiện về điểm giữa hướng dẫn và chấm phản biện\nSinh viên chỉ được phép tham gia bảo vệ khoá luận tốt nghiệp khi cả giảng viên chấm phản biện và giảng viên hướng dẫn (hoặc tập thể giảng viên hướng dẫn, gọi chung là giảng viên hướng dẫn) cho điểm từ 5,5 điểm thang 10,0.\nKhoa quy định quy trình xử lý trường hợp có một điểm trong hai điểm cho bởi giảng viên hướng dẫn và giảng viên chấm phản biện thấp hơn 5,5 hoặc điểm chênh lệch quá 2,0 điểm, trong đó có thể có các phương án sau:\n- Giao Trưởng Bộ môn tổ chức thảo luận giữa giảng viên hướng dẫn và giảng viên chấm phản biện để quyết định điểm chấm mới, có thể bao gồm cả hình thức bỏ phiếu kín gồm Trưởng Bộ môn và các giảng viên hướng dẫn/phản biện để cho điểm cả hai cột điểm;\n- Phân công giảng viên khác chấm phản biện và giao cho Trưởng Bộ môn quyết định, hoặc tiếp tục tổ chức thảo luận như phương án trên, hoặc có\nthể lấy hai điểm cao nhất trong ba điểm của giảng viên hướng dẫn và các giảng viên chấm phản biện để làm điểm hướng dẫn và điểm phản biện;\n- Giao Trưởng Bộ môn tổ chức thảo luận công khai và bỏ phiếu kín trong Bộ môn để quyết định hai cột điểm.\nQuyết định của Khoa khi xử lý trường hợp này là quyết định cuối cùng.\nKhi không được phép tham gia bảo vệ khoá luận, sinh viên sẽ nhận điểm 0,0.",
+                "kind": "clause",
+                "document_title": "Quy định hướng dẫn và chấm tốt nghiệp bậc Đại học",
+                "issued": "2021-09-10"
+              }
+            },
+            {
+              "id": "QD2931-2021-CL12.2",
+              "reason": "match",
+              "evidence_role": "regulation",
+              "verified": false,
+              "superseded": [],
+              "amended_by": [],
+              "status": "in_force",
+              "citation": {
+                "document": "QD2931-2021",
+                "file_name": "2931_Quyết định ban hành Quy định chung về học vụ và đào tạo.docx",
+                "pdf_pages": []
+              },
+              "evidence": {
+                "provision_id": "QD2931-2021-CL12.2",
+                "title": "Khoản 12.2 — 2931/QĐ-ĐHBK (2021)",
+                "source_text": "12.2 Quy trình thực hiện các học phần tốt nghiệp\nKhoa quy định quy trình ra đề tài, phân bố đề tài cho người học và quy trình hướng dẫn, phản biện đề cương luận văn, tiểu luận/khoá luận/luận văn tốt nghiệp và hội đồng bảo vệ tiểu luận/khoá luận/luận văn tốt nghiệp chung cho toàn Khoa. Trong quy trình hướng dẫn, phải có các quy định về đánh giá tiến độ thực hiện một cách liên tục, đánh giá giữa kỳ, điều kiện cấm thi và quy cách của bản báo cáo thuyết minh.\nDanh sách phân công hướng dẫn, tên đề tài và người học phải được gửi về các Phòng đào tạo để ra các quyết định phân công đề tài (nếu có).\nNếu nội dung hướng dẫn các học phần tốt nghiệp được thực hiện tại một cơ sở ngoài trường, Khoa làm công văn đề nghị kèm theo kế hoạch thực hiện tương tự như các đợt thực tập ngoài trường, các phòng đào tạo trình Hiệu trưởng ra quyết định cử người học thực hiện công việc tại cơ sở bên ngoài.",
+                "kind": "clause",
+                "document_title": "Quy định chung về học vụ và đào tạo",
+                "issued": "2021-09-10"
+              }
+            },
+            {
+              "id": "QD2749-2026-APP1",
+              "reason": "requires:hoc_phan_tot_nghiep->chuan_ngoai_ngu",
+              "evidence_role": "regulation",
+              "verified": false,
+              "superseded": [],
+              "amended_by": [],
+              "status": "in_force",
+              "citation": {
+                "document": "QD2749-2026",
+                "file_name": "QĐ điều chỉnh_Hvu ĐH_ 2933_2026_PL1_lần 2_27-5-2026.signed.pdf",
+                "pdf_pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              },
+              "evidence": {
+                "provision_id": "QD2749-2026-APP1",
+                "title": "Phụ lục 1 bản 2749 — 2749/QĐ-ĐHBK (2026)",
+                "source_text": "2\n\n         PHỤ LỤC 1. QUY ĐỊNH VỀ CHUẨN NGOẠI NGỮ\n       (Ban hành kèm theo Quyết định số: 2749/QĐ-ĐHBK, ngày 27 tháng 5 năm 2026\n               của Hiệu trưởng trường Đại học Bách khoa – ĐHQG-HCM)\n\nA. DÀNH CHO CHƯƠNG TRÌNH GIẢNG DẠY BẰNG TIẾNG VIỆT\n\nCác quy định chuẩn ngoại ngữ sau đây dành cho các sinh viên chương trình đào tạo giảng\ndạy bằng tiếng Việt. Các sinh viên tiêu chuẩn chương trình giảng dạy bằng tiếng Việt là lưu\nhọc sinh Lào, Campuchia được miễn các chuẩn ngoại ngữ từng năm và chuẩn ngoại ngữ\ntốt nghiệp, nhưng không được miễn các học phần tiếng Anh trong chương trình đào tạo.\n1. Chuẩn ngoại ngữ từng năm học\n\nSinh viên phải đạt chuẩn ngoại ngữ từng năm theo quy định để đăng ký môn học cho năm\ntiếp theo. Chuẩn ngoại ngữ từng năm được quy định cụ thể như sau:\na) Chuẩn ngoại ngữ tiếng Anh từng năm dành cho sinh viên chương trình tiêu chuẩn, vừa\nlàm vừa học, Bằng 2\n- Từ Khóa 2023 về trước\n\n   Chuẩn từng năm     Đạt tương đương              Ghi chú\n Năm thứ nhất        Anh văn cơ bản 2     Học phần ngoài chương trình đào tạo\n Năm thứ hai         Anh văn 1            Hết năm nhất\n Năm thứ ba         Anh văn 1, 2, 3        Hết năm hai\n Năm thứ tư         Anh văn 1, 2, 3, 4      Hết năm ba\n\n- Từ Khóa 2024 về sau (áp dụng từ học kỳ 1 năm học 2026-2027)\n\n  Chuẩn từng năm     Đạt tương đương              Ghi chú\n Năm thứ nhất        Anh văn cơ bản 2     Học phần ngoài chương trình đào tạo\n Năm thứ hai         Anh văn 1            Hết năm nhất\n Năm thứ ba, tư       Anh văn 1, 2, 3, 4      Hết năm hai\nLưu ý: Điều kiện tiên quyết của các học phần Anh văn 1, 2, 3 và 4 tương ứng là Anh văn\ncơ bản 2, Anh văn 1, 2 và 3.\nChuẩn ngoại ngữ tiếng Anh từng năm không áp dụng đối với sinh viên chương trình định\nhướng Nhật Bản, chương trình đào tạo kỹ sư chất lượng cao tại Việt Nam (PFIEV).\nb) Chuẩn ngoại ngữ tiếng Pháp từng năm dành cho sinh viên Chương trình đào tạo kỹ sư\nchất lượng cao tại Việt Nam (PFIEV) từ khóa 2024 về sau, áp dụng từ học kỳ 1 năm học\n2026-2027.\n    Chuẩn … (+9679 ký tự)",
+                "kind": "appendix",
+                "document_title": "Thay thế Phụ lục 1 (chuẩn ngoại ngữ) của QĐ 2933 và QĐ 1260",
+                "issued": "2026-05-27"
+              }
+            }
+          ],
+          "provided_context": {
+            "cohort": 2023
+          },
+          "applicability_resolved": false,
+          "notes": [
+            "Mỗi kết quả là bản đang có hiệu lực; id bản cũ nằm ở `superseded`.",
+            "Điều kiện theo khóa / chương trình nằm ngay trong câu chữ của khoản; đối chiếu với hồ sơ sinh viên.",
+            "Kết luận Hội đồng học vụ là quyết định theo học kỳ, thứ bậc thấp hơn quy định."
+          ],
+          "best_lexical_score": 30.368
+        }
+      },
+      "start_ms": 6113,
+      "duration_ms": 5,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "node": "writer",
+      "name": "rewrite",
+      "input": {
+        "prompt_versions": {
+          "advisor.system": "default",
+          "advisor.answer_rules": "default",
+          "advisor.record_only_rules": "default",
+          "advisor.revision": "default"
+        },
+        "question": "Với bảng điểm hiện tại em có đủ điều kiện đăng ký làm luận văn tốt nghiệp kỳ tới không?",
+        "student_facts": {
+          "cohort": 2023,
+          "ctdt": "2023",
+          "program_credits": 128,
+          "credits_earned": 102,
+          "remaining_credits": 26,
+          "cgpa": 2.51,
+          "capstone_project_passed": false,
+          "toeic": 500,
+          "english_cert": "TOEIC 500",
+          "gdtc_completed": true,
+          "gdqp_completed": true,
+          "retake_credits": 0,
+          "currently_warned": false,
+          "consecutive_warnings": 0,
+          "warning_semesters": "",
+          "decisions": "Học kỳ 1 (2026 - 2027): Quyết định khác: Giao đề tài Đồ án/Đề án tốt nghiệp (6423/QĐ-ĐHBK); Học kỳ 1 (2024 - 2025): Quyết định khác: miễn học, ghi điểm học phần và điều kiện ngoại ngữ (6419/QĐ-ĐHBK)"
+        },
+        "regulations": [
+          {
+            "id": "QD1260-2026-CL5.5",
+            "title": "Nội dung mới khoản 5.5 — 1260/QĐ-ĐHBK (2026) (1260 QĐ điều chỉnh_HVu Đại học_2933_2026.signed.pdf, trang 3-4)"
+          },
+          {
+            "id": "QD2932-2021-ART6",
+            "title": "Điều 6. Ra đề tài và giao đề tài khoá luận tốt nghiệp — 2932/QĐ-ĐHBK (2021) (2932_Quyết định ban hành Quy định hướn dẫn và chấm tốt nghiệp bậc Đại học.pdf, trang 6-7)"
+          },
+          {
+            "id": "QD2932-2021-ART7",
+            "title": "Điều 7. Hướng dẫn thực hiện và chấm khoá luận — 2932/QĐ-ĐHBK (2021) (2932_Quyết định ban hành Quy định hướn dẫn và chấm tốt nghiệp bậc Đại học.pdf, trang 7-9)"
+          },
+          {
+            "id": "QD2749-2026-APP1",
+            "title": "Phụ lục 1 bản 2749 — 2749/QĐ-ĐHBK (2026) (QĐ điều chỉnh_Hvu ĐH_ 2933_2026_PL1_lần 2_27-5-2026.signed.pdf, trang 2-6)"
+          },
+          {
+            "id": "QD2932-2021-CL7.5",
+            "title": "Khoản 7.5 — 2932/QĐ-ĐHBK (2021) (2932_Quyết định ban hành Quy định hướn dẫn và chấm tốt nghiệp bậc Đại học.pdf, trang 8-9)"
+          },
+          {
+            "id": "QD2931-2021-CL12.2",
+            "title": "Khoản 12.2 — 2931/QĐ-ĐHBK (2021) (2931_Quyết định ban hành Quy định chung về học vụ và đào tạo.docx)"
+          }
+        ],
+        "previous_draft": "Bạn chưa đủ điều kiện đăng ký làm khóa luận tốt nghiệp kỳ tới. \n\nCụ thể, bạn đã tích lũy 102 tín chỉ trên tổng số 128 tín chỉ chương trình, đạt 79.7%, chưa đạt mức tối thiểu 82.5% tín chỉ tích lũy theo quy định để đăng ký khóa luận tốt nghiệp (theo [QD1260-2026-CL5.5]). Bạn đã đạt chuẩn ngoại ngữ tốt nghiệp (TOEIC 500) và điểm trung bình tích lũy 2.51 (trên 2.0), đáp ứng các điều kiện về ngoại ngữ và GPA. \n\nTuy nhiên, theo quy định tại khoản 5.5 mục 1260/QĐ-ĐHBK (2026), sinh viên phải tích lũy ít nhất 82.5% số tín chỉ chương trình đào tạo mới được đăng ký học phần khóa luận tốt nghiệp. Bạn mới đạt 79.7%, chưa đủ điều kiện này. \n\nNgoài ra, hồ sơ bạn chưa đạt đồ án chuyên ngành, tuy nhiên quy chế không nêu rõ đây là điều kiện bắt buộc để đăng ký khóa luận tốt nghiệp nên bạn cần xác nhận thêm với Phòng Đào tạo. \n\nTóm lại, bạn cần tích lũy thêm tín chỉ để đạt ít nhất 82.5% tổng tín chỉ chương trình mới đủ điều kiện đăng ký khóa luận tốt nghiệp.",
+        "verifier_issues": [
+          {
+            "code": "UNGROUNDED_CLAIM",
+            "message": "Draft asserts that TOEIC 500 meets the graduation foreign language standard, but regulations do not specify that score as satisfying the standard."
+          }
+        ]
+      },
+      "output": {
+        "text": "Bạn chưa đủ điều kiện đăng ký làm khóa luận tốt nghiệp kỳ tới vì mới tích lũy được 102 tín chỉ trên tổng số 128 tín chỉ chương trình, tương đương 79.7%, chưa đạt mức tối thiểu 82.5% tín chỉ tích lũy theo quy định tại [QD1260-2026-CL5.5]. Bạn có điểm trung bình tích lũy 2.51 (trên 2.0) và đã hoàn thành chuẩn ngoại ngữ tốt nghiệp, tuy nhiên quy chế không nêu cụ thể điểm TOEIC 500 có đạt chuẩn này hay không, bạn nên xác nhận lại với Phòng Đào tạo. Quy chế cũng không quy định rõ việc đạt hay chưa đạt đồ án chuyên ngành có ảnh hưởng đến điều kiện đăng ký khóa luận tốt nghiệp. Do đó, bạn cần tích lũy thêm tín chỉ để đạt ít nhất 82.5% tổng tín chỉ chương trình mới đủ điều kiện đăng ký khóa luận tốt nghiệp.",
+        "by": "azure/gpt-4.1-mini",
+        "seed": 0
+      },
+      "start_ms": 6119,
+      "duration_ms": 2972,
+      "usage": {
+        "input_tokens": 3867,
+        "output_tokens": 208
+      },
+      "error": null
+    },
+    {
+      "node": "verifier",
+      "name": "round 2",
+      "input": {
+        "checks": {
+          "rule_checks": 3,
+          "judge": {
+            "provider": "foundry",
+            "model": "gpt-oss-120b",
+            "prompt_versions": {
+              "verifier.system": "default"
+            }
+          }
+        },
+        "draft": "Bạn chưa đủ điều kiện đăng ký làm khóa luận tốt nghiệp kỳ tới vì mới tích lũy được 102 tín chỉ trên tổng số 128 tín chỉ chương trình, tương đương 79.7%, chưa đạt mức tối thiểu 82.5% tín chỉ tích lũy theo quy định tại [QD1260-2026-CL5.5]. Bạn có điểm trung bình tích lũy 2.51 (trên 2.0) và đã hoàn thành chuẩn ngoại ngữ tốt nghiệp, tuy nhiên quy chế không nêu cụ thể điểm TOEIC 500 có đạt chuẩn này hay không, bạn nên xác nhận lại với Phòng Đào tạo. Quy chế cũng không quy định rõ việc đạt hay chưa đạt đồ án chuyên ngành có ảnh hưởng đến điều kiện đăng ký khóa luận tốt nghiệp. Do đó, bạn cần tích lũy thêm tín chỉ để đạt ít nhất 82.5% tổng tín chỉ chương trình mới đủ điều kiện đăng ký khóa luận tốt nghiệp.",
+        "student_facts": {
+          "cohort": 2023,
+          "ctdt": "2023",
+          "program_credits": 128,
+          "credits_earned": 102,
+          "remaining_credits": 26,
+          "cgpa": 2.51,
+          "capstone_project_passed": false,
+          "toeic": 500,
+          "english_cert": "TOEIC 500",
+          "gdtc_completed": true,
+          "gdqp_completed": true,
+          "retake_credits": 0,
+          "currently_warned": false,
+          "consecutive_warnings": 0,
+          "warning_semesters": "",
+          "decisions": "Học kỳ 1 (2026 - 2027): Quyết định khác: Giao đề tài Đồ án/Đề án tốt nghiệp (6423/QĐ-ĐHBK); Học kỳ 1 (2024 - 2025): Quyết định khác: miễn học, ghi điểm học phần và điều kiện ngoại ngữ (6419/QĐ-ĐHBK)"
+        },
+        "regulations": [
+          "QD1260-2026-CL5.5",
+          "QD2932-2021-ART6",
+          "QD2932-2021-ART7",
+          "QD2749-2026-APP1",
+          "QD2932-2021-CL7.5",
+          "QD2931-2021-CL12.2"
+        ]
+      },
+      "output": {
+        "status": "pass",
+        "issues": []
+      },
+      "start_ms": 9091,
+      "duration_ms": 2214,
+      "usage": {
+        "input_tokens": 4045,
+        "output_tokens": 252
+      },
+      "error": null
+    }
+  ]
+}

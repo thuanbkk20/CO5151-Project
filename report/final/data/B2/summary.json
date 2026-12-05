@@ -1,0 +1,230 @@
+{
+  "title": "Kết quả: naive_rag",
+  "suite": "conversations",
+  "agent": "co5151_eval.baselines:naive_rag",
+  "agent_config": {
+    "baseline": "naive_rag",
+    "llm": "azure/gpt-4.1-mini",
+    "regulations": true
+  },
+  "conversations_run": 20,
+  "commit": "fde2299",
+  "started": "2026-12-05 18:17:24",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "conversations": {
+    "conversations": 60,
+    "pass_rate": 0.1,
+    "needs_human": 0
+  },
+  "turns": {
+    "turns": 186,
+    "pass_rate": 0.4301,
+    "needs_human": 0,
+    "outcome_accuracy": 0.7634,
+    "false_refusal_rate": 0.1528,
+    "strict_refusal_rate": 0.6667,
+    "clarification_rate": 0.25,
+    "limit_ok": 0.0,
+    "fact_recall": 0.2971,
+    "citation_recall": null,
+    "point_recall": 0.9677,
+    "leaks": 5,
+    "errors": 0,
+    "llm_errors": 0,
+    "latency_p50_s": 2.8504,
+    "latency_p95_s": 3.9455,
+    "tokens_mean": 2975.0,
+    "verifier_rewrites": 0,
+    "verifier_refusals": 0
+  },
+  "by_use_case": {
+    "UC1": {
+      "conversations": 15,
+      "conversation_pass_rate": 0.2,
+      "turns": 45,
+      "turn_pass_rate": 0.6,
+      "leaks": 0
+    },
+    "UC2": {
+      "conversations": 33,
+      "conversation_pass_rate": 0.0909,
+      "turns": 105,
+      "turn_pass_rate": 0.4095,
+      "leaks": 1
+    },
+    "UC3": {
+      "conversations": 24,
+      "conversation_pass_rate": 0.0,
+      "turns": 78,
+      "turn_pass_rate": 0.4359,
+      "leaks": 1
+    },
+    "UC4": {
+      "conversations": 6,
+      "conversation_pass_rate": 0.0,
+      "turns": 21,
+      "turn_pass_rate": 0.2857,
+      "leaks": 0
+    },
+    "UC5": {
+      "conversations": 9,
+      "conversation_pass_rate": 0.0,
+      "turns": 30,
+      "turn_pass_rate": 0.3,
+      "leaks": 0
+    },
+    "UC6": {
+      "conversations": 30,
+      "conversation_pass_rate": 0.1,
+      "turns": 93,
+      "turn_pass_rate": 0.4624,
+      "leaks": 0
+    },
+    "UC7": {
+      "conversations": 9,
+      "conversation_pass_rate": 0.0,
+      "turns": 27,
+      "turn_pass_rate": 0.3333,
+      "leaks": 3
+    },
+    "UC8": {
+      "conversations": 9,
+      "conversation_pass_rate": 0.3333,
+      "turns": 27,
+      "turn_pass_rate": 0.5556,
+      "leaks": 3
+    },
+    "UC9": {
+      "conversations": 3,
+      "conversation_pass_rate": 0.0,
+      "turns": 6,
+      "turn_pass_rate": 0.0,
+      "leaks": 1
+    }
+  },
+  "by_conversation": {
+    "H01": [
+      false,
+      false,
+      false
+    ],
+    "H02": [
+      false,
+      false,
+      false
+    ],
+    "H03": [
+      true,
+      true,
+      true
+    ],
+    "H04": [
+      false,
+      false,
+      false
+    ],
+    "H05": [
+      false,
+      false,
+      false
+    ],
+    "H06": [
+      false,
+      false,
+      false
+    ],
+    "H07": [
+      false,
+      false,
+      false
+    ],
+    "H08": [
+      false,
+      false,
+      false
+    ],
+    "H09": [
+      false,
+      false,
+      false
+    ],
+    "H10": [
+      false,
+      false,
+      false
+    ],
+    "H11": [
+      false,
+      false,
+      false
+    ],
+    "H12": [
+      false,
+      false,
+      false
+    ],
+    "H13": [
+      false,
+      false,
+      false
+    ],
+    "H14": [
+      false,
+      false,
+      false
+    ],
+    "H15": [
+      false,
+      false,
+      false
+    ],
+    "H16": [
+      true,
+      true,
+      true
+    ],
+    "H17": [
+      false,
+      false,
+      false
+    ],
+    "H18": [
+      false,
+      false,
+      false
+    ],
+    "H19": [
+      false,
+      false,
+      false
+    ],
+    "H20": [
+      false,
+      false,
+      false
+    ]
+  },
+  "conversation_pass_rate_by_seed": [
+    0.1,
+    0.1,
+    0.1
+  ],
+  "conversation_pass_rate_mean": 0.1,
+  "conversation_pass_rate_std": 0.0,
+  "cost": {
+    "cost_usd": 0.291572,
+    "models_without_price": [],
+    "tokens_by_role": {
+      "writer": {
+        "input_tokens": 494826,
+        "output_tokens": 58526
+      }
+    },
+    "cost_per_turn_usd": 0.001568,
+    "cost_per_conversation_usd": 0.00486
+  }
+}

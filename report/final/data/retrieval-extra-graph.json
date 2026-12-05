@@ -1,0 +1,639 @@
+{
+  "engine": "graph",
+  "excerpt": {
+    "mode": "query",
+    "max_chars": 4000
+  },
+  "commit": "fde2299",
+  "summary": {
+    "cases": 32,
+    "empty_rate": 0.0,
+    "mrr": 0.719,
+    "hit@3": 0.875,
+    "recall@3": 0.786,
+    "hit@8": 0.875,
+    "recall@8": 0.786,
+    "results_mean": 3.375,
+    "chars_mean": 5584.031,
+    "expected_cut": 6,
+    "expected_found": 28
+  },
+  "rows": [
+    {
+      "id": "H21-1",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-CL12.2",
+        "QD2933-2021-CL12.1"
+      ],
+      "n": 2,
+      "chars": 1852,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 0.5,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H21-2",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-CL12.2",
+        "QD2933-2021-CL12.1"
+      ],
+      "n": 2,
+      "chars": 1852,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 0.5,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H21-3",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-CL5.5",
+        "QD2933-2021-ART12",
+        "QD1260-2026-CL12.2",
+        "QD2749-2026-APP1"
+      ],
+      "n": 4,
+      "chars": 9148,
+      "cut": [
+        "QD2749-2026-APP1"
+      ],
+      "expected_text_share": 1.0,
+      "rr": 0.5,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H22-1",
+      "ok": true,
+      "returned": [
+        "QD2931-2021-CL25.2",
+        "QD1259-2026-CL25.3-25.4-25.5"
+      ],
+      "n": 2,
+      "chars": 2829,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H22-2",
+      "ok": true,
+      "returned": [
+        "QD2933-2021-ART11",
+        "QD2931-2021-ART25",
+        "QD1259-2026-CL25.3-25.4-25.5"
+      ],
+      "n": 3,
+      "chars": 5955,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 0.3333333333333333,
+      "recall@3": 0.5,
+      "hit@3": true,
+      "recall@8": 0.5,
+      "hit@8": true
+    },
+    {
+      "id": "H22-3",
+      "ok": true,
+      "returned": [
+        "QD2931-2021-ART15",
+        "QD1259-2026-CL15.1-15.2",
+        "QD1259-2026-CL25.3-25.4-25.5"
+      ],
+      "n": 3,
+      "chars": 6212,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 0.3333333333333333,
+      "recall@3": 0.5,
+      "hit@3": true,
+      "recall@8": 0.5,
+      "hit@8": true
+    },
+    {
+      "id": "H23-1",
+      "ok": true,
+      "returned": [
+        "QD1259-2026-APP3",
+        "QD2931-2021-ART27",
+        "QD1259-2026-CL27.2",
+        "QD2749-2026-APP1",
+        "QD2933-2021-CL5.6"
+      ],
+      "n": 5,
+      "chars": 9148,
+      "cut": [
+        "QD1259-2026-APP3",
+        "QD2749-2026-APP1"
+      ],
+      "expected_text_share": 0.563,
+      "rr": 1.0,
+      "recall@3": 0.6666666666666666,
+      "hit@3": true,
+      "recall@8": 0.6666666666666666,
+      "hit@8": true
+    },
+    {
+      "id": "H23-2",
+      "ok": true,
+      "returned": [
+        "QD1259-2026-APP3",
+        "QD2931-2021-ART27",
+        "QD1259-2026-CL27.2",
+        "QD2749-2026-APP1",
+        "QD2933-2021-CL5.6"
+      ],
+      "n": 5,
+      "chars": 9163,
+      "cut": [
+        "QD1259-2026-APP3",
+        "QD2749-2026-APP1"
+      ],
+      "expected_text_share": 0.565,
+      "rr": 1.0,
+      "recall@3": 0.5,
+      "hit@3": true,
+      "recall@8": 0.5,
+      "hit@8": true
+    },
+    {
+      "id": "H23-3",
+      "ok": true,
+      "returned": [
+        "QD1259-2026-APP3",
+        "QD2931-2021-ART27",
+        "QD1259-2026-CL27.2",
+        "QD2749-2026-APP1",
+        "QD2933-2021-CL5.6"
+      ],
+      "n": 5,
+      "chars": 8985,
+      "cut": [
+        "QD1259-2026-APP3",
+        "QD2749-2026-APP1"
+      ],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H24-1",
+      "ok": true,
+      "returned": [
+        "QD2931-2021-CL28.1",
+        "QD2931-2021-ART29",
+        "QD1259-2026-CL28.5"
+      ],
+      "n": 3,
+      "chars": 3169,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H24-2",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-CL10.1",
+        "QD2933-2021-ART10",
+        "QD2931-2021-ART28",
+        "QD1259-2026-CL28.5",
+        "QD2749-2026-APP1",
+        "QD2933-2021-CL5.6"
+      ],
+      "n": 6,
+      "chars": 11397,
+      "cut": [
+        "QD2749-2026-APP1"
+      ],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H24-3",
+      "ok": true,
+      "returned": [
+        "QD2931-2021-ART23",
+        "QD1259-2026-CL23.1",
+        "QD2933-2021-ART13"
+      ],
+      "n": 3,
+      "chars": 4144,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H25-1",
+      "ok": true,
+      "returned": [
+        "QD2932-2021-ART2",
+        "QD1260-2026-CL5.5",
+        "QD2932-2021-ART3"
+      ],
+      "n": 3,
+      "chars": 4872,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H25-2",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-CL5.5",
+        "QD2932-2021-ART2",
+        "QD2932-2021-ART3"
+      ],
+      "n": 3,
+      "chars": 4872,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H25-3",
+      "ok": true,
+      "returned": [
+        "QD2932-2021-ART3",
+        "QD2932-2021-ART2",
+        "QD1260-2026-CL5.5"
+      ],
+      "n": 3,
+      "chars": 4872,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H26-1",
+      "ok": true,
+      "returned": [
+        "QD2931-2021-ART22",
+        "QD2932-2021-CL7.7",
+        "QD1259-2026-CL16.2"
+      ],
+      "n": 3,
+      "chars": 3260,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H26-2",
+      "ok": true,
+      "returned": [
+        "QD2931-2021-ART22",
+        "QD2932-2021-CL7.7"
+      ],
+      "n": 2,
+      "chars": 1471,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H27-1",
+      "ok": true,
+      "returned": [
+        "QD2931-2021-CL24.1",
+        "QD2931-2021-APP5",
+        "QD2933-2021-ART3"
+      ],
+      "n": 3,
+      "chars": 4243,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H27-2",
+      "ok": true,
+      "returned": [
+        "QD2931-2021-CL24.1",
+        "QD2933-2021-ART3",
+        "QD1260-2026-CL3.1"
+      ],
+      "n": 3,
+      "chars": 2957,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H27-3",
+      "ok": true,
+      "returned": [
+        "QD2931-2021-CL24.1",
+        "QD2933-2021-ART14",
+        "QD1260-2026-CL14.3",
+        "QD2933-2021-ART3"
+      ],
+      "n": 4,
+      "chars": 4969,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H28-1",
+      "ok": true,
+      "returned": [
+        "QD2749-2026-APP1",
+        "QD1259-2026-CL28.5",
+        "QD2933-2021-ART8",
+        "QD1260-2026-CL8.1",
+        "QD1260-2026-CL8.2"
+      ],
+      "n": 5,
+      "chars": 6697,
+      "cut": [
+        "QD2749-2026-APP1"
+      ],
+      "expected_text_share": 0.491,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H28-2",
+      "ok": true,
+      "returned": [
+        "QD2931-2021-ART15",
+        "QD1259-2026-CL15.1-15.2",
+        "QD1260-2026-CL8.1"
+      ],
+      "n": 3,
+      "chars": 4556,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 0.3333333333333333,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H29-1",
+      "ok": true,
+      "returned": [
+        "QD2933-2021-CL6.1",
+        "QD2931-2021-ART23",
+        "QD1259-2026-CL23.1"
+      ],
+      "n": 3,
+      "chars": 4497,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 0.5,
+      "recall@3": 0.5,
+      "hit@3": true,
+      "recall@8": 0.5,
+      "hit@8": true
+    },
+    {
+      "id": "H29-2",
+      "ok": true,
+      "returned": [
+        "QD2931-2021-ART23",
+        "QD1259-2026-CL23.1",
+        "QD2933-2021-ART13"
+      ],
+      "n": 3,
+      "chars": 4144,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H30-1",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-APP3",
+        "HDHV-HK252-P3",
+        "QD2931-2021-CL9.2"
+      ],
+      "n": 3,
+      "chars": 5606,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H30-2",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-APP3",
+        "HDHV-HK252-P3",
+        "QD2749-2026-APP1"
+      ],
+      "n": 3,
+      "chars": 8039,
+      "cut": [
+        "QD2749-2026-APP1"
+      ],
+      "expected_text_share": 1.0,
+      "rr": 0.5,
+      "recall@3": 0.5,
+      "hit@3": true,
+      "recall@8": 0.5,
+      "hit@8": true
+    },
+    {
+      "id": "H31-1",
+      "ok": true,
+      "returned": [
+        "QD2749-2026-APP1",
+        "QD1260-2026-CL5.5",
+        "QD2933-2021-ART2"
+      ],
+      "n": 3,
+      "chars": 8158,
+      "cut": [
+        "QD2749-2026-APP1"
+      ],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H31-2",
+      "ok": true,
+      "returned": [
+        "QD2749-2026-APP1",
+        "QD1260-2026-CL10.1",
+        "QD2933-2021-ART10",
+        "QD2933-2021-CL5.6"
+      ],
+      "n": 4,
+      "chars": 7289,
+      "cut": [
+        "QD2749-2026-APP1"
+      ],
+      "expected_text_share": 0.486,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H31-3",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-CL5.5",
+        "QD2749-2026-APP1",
+        "QD2932-2021-ART6"
+      ],
+      "n": 3,
+      "chars": 6951,
+      "cut": [
+        "QD2749-2026-APP1"
+      ],
+      "expected_text_share": 0.493,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H32-3",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-CL10.1",
+        "QD2933-2021-CL10.2",
+        "QD2749-2026-APP1",
+        "QD2933-2021-CL5.6"
+      ],
+      "n": 4,
+      "chars": 6547,
+      "cut": [
+        "QD2749-2026-APP1"
+      ],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H33-1",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-CL12.2",
+        "QD2933-2021-CL12.1"
+      ],
+      "n": 2,
+      "chars": 1852,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 0.5,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H33-2",
+      "ok": true,
+      "returned": [
+        "QD1259-2026-APP3",
+        "QD2931-2021-ART27",
+        "QD1259-2026-CL27.2",
+        "QD2749-2026-APP1",
+        "QD2933-2021-CL5.6"
+      ],
+      "n": 5,
+      "chars": 8983,
+      "cut": [
+        "QD1259-2026-APP3",
+        "QD2749-2026-APP1"
+      ],
+      "expected_text_share": 0.546,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    }
+  ]
+}

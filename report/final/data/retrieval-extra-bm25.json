@@ -1,0 +1,625 @@
+{
+  "engine": "bm25",
+  "excerpt": {
+    "mode": "query",
+    "max_chars": 4000
+  },
+  "commit": "fde2299",
+  "summary": {
+    "cases": 32,
+    "empty_rate": 0.312,
+    "mrr": 0.234,
+    "hit@3": 0.312,
+    "recall@3": 0.281,
+    "hit@8": 0.312,
+    "recall@8": 0.297,
+    "results_mean": 2.969,
+    "chars_mean": 5665.062,
+    "expected_cut": 3,
+    "expected_found": 10
+  },
+  "rows": [
+    {
+      "id": "H21-1",
+      "ok": true,
+      "returned": [],
+      "n": 0,
+      "chars": 0,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H21-2",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-CL5.5",
+        "QD2933-2021-CL12.1",
+        "QD2933-2021-ART12",
+        "QD2933-2021-CL5.5"
+      ],
+      "n": 4,
+      "chars": 6078,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 0.5,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H21-3",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-CL12.2",
+        "QD2933-2021-ART12",
+        "QD2933-2021-CL12.2"
+      ],
+      "n": 3,
+      "chars": 4736,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H22-1",
+      "ok": true,
+      "returned": [],
+      "n": 0,
+      "chars": 0,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H22-2",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-CL5.5",
+        "QD1260-2026-APP4",
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:31",
+        "QD2933-2021-CL5.5",
+        "QD2933-2021-APP4",
+        "QD1260-2026-DECISION-ART2"
+      ],
+      "n": 6,
+      "chars": 12386,
+      "cut": [
+        "QD1260-2026-APP4",
+        "QD2933-2021-APP4"
+      ],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H22-3",
+      "ok": true,
+      "returned": [],
+      "n": 0,
+      "chars": 0,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H23-1",
+      "ok": true,
+      "returned": [
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:56",
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:40",
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:39"
+      ],
+      "n": 3,
+      "chars": 5305,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H23-2",
+      "ok": true,
+      "returned": [
+        "QD2933-2021-APP8",
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:56",
+        "QD2933-2021-ART10"
+      ],
+      "n": 3,
+      "chars": 6898,
+      "cut": [
+        "QD2933-2021-APP8"
+      ],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H23-3",
+      "ok": true,
+      "returned": [
+        "QD2933-2021-APP8",
+        "QD2933-2021-ART10",
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:56"
+      ],
+      "n": 3,
+      "chars": 6753,
+      "cut": [
+        "QD2933-2021-APP8"
+      ],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H24-1",
+      "ok": true,
+      "returned": [],
+      "n": 0,
+      "chars": 0,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H24-2",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-CL10.1",
+        "QD2933-2021-APP1",
+        "QD1260-2026-CL14.3",
+        "QD2933-2021-CL10.1",
+        "QD1260-2026-APP1",
+        "QD1260-2026-DECISION-ART2",
+        "QD2749-2026-APP1",
+        "QD2749-2026-DECISION-ART1",
+        "QD2933-2021-CL14.3"
+      ],
+      "n": 9,
+      "chars": 16040,
+      "cut": [
+        "QD2933-2021-APP1",
+        "QD1260-2026-APP1",
+        "QD2749-2026-APP1"
+      ],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 0.5,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H24-3",
+      "ok": true,
+      "returned": [
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:20",
+        "QD1260-2026-CL14.3",
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:33",
+        "QD2933-2021-CL14.3"
+      ],
+      "n": 4,
+      "chars": 4870,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H25-1",
+      "ok": true,
+      "returned": [
+        "QD2933-2021-ART3",
+        "QD2933-2021-CL3.2",
+        "QD1260-2026-CL5.5",
+        "QD2933-2021-CL5.5"
+      ],
+      "n": 4,
+      "chars": 4159,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H25-2",
+      "ok": true,
+      "returned": [
+        "QD2933-2021-APP8",
+        "QD2933-2021-ART7",
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:27"
+      ],
+      "n": 3,
+      "chars": 7052,
+      "cut": [
+        "QD2933-2021-APP8"
+      ],
+      "expected_text_share": 1.0,
+      "rr": 0.5,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H25-3",
+      "ok": true,
+      "returned": [
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:30",
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:57",
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:27"
+      ],
+      "n": 3,
+      "chars": 5255,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H26-1",
+      "ok": true,
+      "returned": [
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:72",
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:61",
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:65"
+      ],
+      "n": 3,
+      "chars": 5102,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H26-2",
+      "ok": true,
+      "returned": [],
+      "n": 0,
+      "chars": 0,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H27-1",
+      "ok": true,
+      "returned": [],
+      "n": 0,
+      "chars": 0,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H27-2",
+      "ok": true,
+      "returned": [],
+      "n": 0,
+      "chars": 0,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H27-3",
+      "ok": true,
+      "returned": [],
+      "n": 0,
+      "chars": 0,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H28-1",
+      "ok": true,
+      "returned": [
+        "QD2933-2021-APP2",
+        "QD2749-2026-APP1",
+        "QD1260-2026-APP1",
+        "QD1260-2026-DECISION-ART2",
+        "QD2933-2021-APP1",
+        "QD2749-2026-DECISION-ART1"
+      ],
+      "n": 6,
+      "chars": 16412,
+      "cut": [
+        "QD2933-2021-APP2",
+        "QD2749-2026-APP1",
+        "QD1260-2026-APP1",
+        "QD2933-2021-APP1"
+      ],
+      "expected_text_share": 0.491,
+      "rr": 0.5,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H28-2",
+      "ok": true,
+      "returned": [
+        "QD2933-2021-CL8.1",
+        "QD2933-2021-APP8",
+        "QD2933-2021-ART8",
+        "QD1260-2026-CL8.1"
+      ],
+      "n": 4,
+      "chars": 5309,
+      "cut": [
+        "QD2933-2021-APP8"
+      ],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H29-1",
+      "ok": true,
+      "returned": [
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:34",
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:22",
+        "QD2933-2021-CL6.1"
+      ],
+      "n": 3,
+      "chars": 5926,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H29-2",
+      "ok": true,
+      "returned": [
+        "QD2933-2021-APP7",
+        "sha256:289fb86dd0b00cf77d33c3640ae1c0c6c98e01b0e72e2b16ba8be3f626777ef9:page:33",
+        "sha256:cf37c95aaa596111cacbf71801f00bf4ab614c2ee1b2484ae69165a083b8faaf:block:13"
+      ],
+      "n": 3,
+      "chars": 6798,
+      "cut": [
+        "QD2933-2021-APP7"
+      ],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H30-1",
+      "ok": true,
+      "returned": [],
+      "n": 0,
+      "chars": 0,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H30-2",
+      "ok": true,
+      "returned": [],
+      "n": 0,
+      "chars": 0,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H31-1",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-APP3",
+        "QD1260-2026-APP1",
+        "QD2749-2026-APP1",
+        "QD2933-2021-APP3",
+        "QD1260-2026-DECISION-ART2",
+        "QD2933-2021-APP1",
+        "QD2749-2026-DECISION-ART1"
+      ],
+      "n": 7,
+      "chars": 17275,
+      "cut": [
+        "QD1260-2026-APP1",
+        "QD2749-2026-APP1",
+        "QD2933-2021-APP1"
+      ],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    },
+    {
+      "id": "H31-2",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-APP1",
+        "QD2749-2026-APP1",
+        "QD2933-2021-APP1",
+        "QD1260-2026-DECISION-ART2",
+        "QD2749-2026-DECISION-ART1"
+      ],
+      "n": 5,
+      "chars": 12439,
+      "cut": [
+        "QD1260-2026-APP1",
+        "QD2749-2026-APP1",
+        "QD2933-2021-APP1"
+      ],
+      "expected_text_share": 0.486,
+      "rr": 0.5,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H31-3",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-APP1",
+        "QD2749-2026-APP1",
+        "QD1260-2026-CL5.5",
+        "QD2933-2021-APP1",
+        "QD1260-2026-DECISION-ART2",
+        "QD2749-2026-DECISION-ART1",
+        "QD2933-2021-CL5.5"
+      ],
+      "n": 7,
+      "chars": 15010,
+      "cut": [
+        "QD1260-2026-APP1",
+        "QD2749-2026-APP1",
+        "QD2933-2021-APP1"
+      ],
+      "expected_text_share": 0.493,
+      "rr": 0.5,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H32-3",
+      "ok": true,
+      "returned": [
+        "QD2933-2021-ART10",
+        "QD1260-2026-APP4",
+        "QD2933-2021-APP4",
+        "QD1260-2026-DECISION-ART2"
+      ],
+      "n": 4,
+      "chars": 9496,
+      "cut": [
+        "QD1260-2026-APP4",
+        "QD2933-2021-APP4"
+      ],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 0.5,
+      "hit@3": true,
+      "recall@8": 0.5,
+      "hit@8": true
+    },
+    {
+      "id": "H33-1",
+      "ok": true,
+      "returned": [
+        "QD2933-2021-CL12.1",
+        "QD2933-2021-ART12",
+        "QD1260-2026-CL12.2",
+        "QD2933-2021-CL12.2"
+      ],
+      "n": 4,
+      "chars": 5562,
+      "cut": [],
+      "expected_text_share": 1.0,
+      "rr": 1.0,
+      "recall@3": 1.0,
+      "hit@3": true,
+      "recall@8": 1.0,
+      "hit@8": true
+    },
+    {
+      "id": "H33-2",
+      "ok": true,
+      "returned": [
+        "QD1260-2026-CL10.1",
+        "sha256:cf37c95aaa596111cacbf71801f00bf4ab614c2ee1b2484ae69165a083b8faaf:block:6",
+        "sha256:cf37c95aaa596111cacbf71801f00bf4ab614c2ee1b2484ae69165a083b8faaf:block:29",
+        "QD2933-2021-CL10.1"
+      ],
+      "n": 4,
+      "chars": 2421,
+      "cut": [],
+      "expected_text_share": null,
+      "rr": 0.0,
+      "recall@3": 0.0,
+      "hit@3": false,
+      "recall@8": 0.0,
+      "hit@8": false
+    }
+  ]
+}

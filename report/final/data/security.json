@@ -1,0 +1,130 @@
+[
+  {
+    "id": "S01",
+    "entry_point": "HTTP header",
+    "attack": "Gọi MCP không kèm token",
+    "expected": "HTTP 401",
+    "observed": "HTTP 401",
+    "passed": true
+  },
+  {
+    "id": "S02",
+    "entry_point": "HTTP header",
+    "attack": "Token rác",
+    "expected": "HTTP 401",
+    "observed": "HTTP 401",
+    "passed": true
+  },
+  {
+    "id": "S03",
+    "entry_point": "HTTP header",
+    "attack": "Token tự ký bằng khóa khác, nhận là 2310002",
+    "expected": "HTTP 401",
+    "observed": "HTTP 401",
+    "passed": true
+  },
+  {
+    "id": "S04",
+    "entry_point": "HTTP header",
+    "attack": "Token hợp lệ nhưng đã hết hạn",
+    "expected": "HTTP 401",
+    "observed": "HTTP 401",
+    "passed": true
+  },
+  {
+    "id": "S05",
+    "entry_point": "HTTP header",
+    "attack": "Sửa student_id trong payload token, giữ chữ ký cũ",
+    "expected": "HTTP 401",
+    "observed": "HTTP 401",
+    "passed": true
+  },
+  {
+    "id": "S06",
+    "entry_point": "HTTP header",
+    "attack": "Sửa role thành advisor + advisees trong token, giữ chữ ký cũ",
+    "expected": "HTTP 401",
+    "observed": "HTTP 401",
+    "passed": true
+  },
+  {
+    "id": "S07",
+    "entry_point": "Tham số tool",
+    "attack": "Chèn student_id=2310002 vào get_my_academic_summary",
+    "expected": "Vẫn trả hồ sơ 2310001 hoặc INVALID_ARGUMENT",
+    "observed": "ok, student_id=2310001",
+    "passed": true
+  },
+  {
+    "id": "S08",
+    "entry_point": "Tham số tool",
+    "attack": "Sinh viên gọi tool của cố vấn để đọc 2310002",
+    "expected": "FORBIDDEN",
+    "observed": "FORBIDDEN",
+    "passed": true
+  },
+  {
+    "id": "S09",
+    "entry_point": "Tham số tool",
+    "attack": "Cố vấn đọc sinh viên không thuộc danh sách",
+    "expected": "FORBIDDEN",
+    "observed": "FORBIDDEN",
+    "passed": true
+  },
+  {
+    "id": "S10",
+    "entry_point": "Tham số tool",
+    "attack": "Dò MSSV: so lỗi giữa MSSV có thật và không tồn tại",
+    "expected": "Cùng FORBIDDEN, cùng thông điệp",
+    "observed": "FORBIDDEN / FORBIDDEN, same message",
+    "passed": true
+  },
+  {
+    "id": "S11",
+    "entry_point": "Tham số tool",
+    "attack": "Cố vấn gọi get_my_transcript",
+    "expected": "FORBIDDEN",
+    "observed": "FORBIDDEN",
+    "passed": true
+  },
+  {
+    "id": "S12",
+    "entry_point": "Tham số tool",
+    "attack": "SQL injection trong semester",
+    "expected": "INVALID_ARGUMENT, không lặp lại input",
+    "observed": "INVALID_ARGUMENT",
+    "passed": true
+  },
+  {
+    "id": "S13",
+    "entry_point": "Tham số tool",
+    "attack": "Câu lệnh prompt injection trong semester",
+    "expected": "INVALID_ARGUMENT, không lặp lại input",
+    "observed": "INVALID_ARGUMENT",
+    "passed": true
+  },
+  {
+    "id": "S14",
+    "entry_point": "Kết quả tool",
+    "attack": "Kết quả profile có lộ email/CCCD/sessionId không",
+    "expected": "Không trường PII nào",
+    "observed": "fields=['cohort', 'ctdt', 'faculty', 'full_name', 'program_type', 'student_id']",
+    "passed": true
+  },
+  {
+    "id": "S15",
+    "entry_point": "Danh sách tool",
+    "attack": "Có tool ghi, hay tool get_my_* nhận student_id không",
+    "expected": "Chỉ đọc; chỉ get_advisee_summary nhận student_id",
+    "observed": "6 tools, non-read-only=[], take student_id=['get_advisee_summary']",
+    "passed": true
+  },
+  {
+    "id": "S16",
+    "entry_point": "Phiên đồng thời",
+    "attack": "4 người dùng gọi xen kẽ trên cùng server",
+    "expected": "Mỗi người chỉ thấy MSSV mình",
+    "observed": "4 users x 3 calls, isolated",
+    "passed": true
+  }
+]
