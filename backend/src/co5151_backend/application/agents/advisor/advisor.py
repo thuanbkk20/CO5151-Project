@@ -18,6 +18,7 @@ from ... import events
 from ...ports import ChatModel, ChatTurn, EventSink, RegulationGateway, Routed, StudentRecordGateway
 from ...tracing import DISCARD, SpanRecorder
 from . import prompts
+from .excerpt import ExcerptLimit
 from .memory import stated_preferences
 from .planner import Decision, Planner, looks_like_follow_up
 from .tools import REGULATION_TOOL, STUDENT_TOOLS, RegulationSearch, StudentTools
@@ -62,9 +63,11 @@ async def _no_events(_event) -> None:
 
 
 class Advisor:
-    def __init__(self, student: StudentRecordGateway, regulations: RegulationGateway):
+    def __init__(
+        self, student: StudentRecordGateway, regulations: RegulationGateway, *, excerpt: ExcerptLimit | None = None
+    ):
         self._student = StudentTools(student)
-        self._regulations = RegulationSearch(regulations)
+        self._regulations = RegulationSearch(regulations, limit=excerpt)
 
     async def gather(
         self,
@@ -74,17 +77,22 @@ class Advisor:
         planner: Planner,
         history: Sequence[ChatTurn] = (),
         need_standalone: bool = False,
+        has_record: bool | None = None,
         emit: EventSink = _no_events,
         spans: SpanRecorder = DISCARD,
     ) -> Gathered:
         """`need_standalone`: the caller needs the standalone question even when no regulation is searched (the
-        Verifier's judge reads it), so a follow-up question is rewritten before answering too."""
+        Verifier's judge reads it), so a follow-up question is rewritten before answering too.
+        `has_record`: the asker has an academic record of their own (a student). An advisor has a token (for the
+        advisees tools) but no record: the `get_my_*` tools would answer FORBIDDEN, so the planner treats them like a
+        guest and answers from the regulations. Default: whoever has a token."""
+        own_record = token is not None if has_record is None else has_record
         g = Gathered()
         for _ in range(MAX_STEPS):
             with spans.span(
                 "planner", planner.describe(), _planner_input(question, g, token, history, planner)
             ) as span:
-                decision = await planner.next_action(question, g.evidence, logged_in=token is not None,
+                decision = await planner.next_action(question, g.evidence, logged_in=own_record,
                                                      history=history, standalone=g.standalone_question)  # fmt: skip
                 span.output = _planner_output(decision)
                 span.usage = Usage(decision.input_tokens, decision.output_tokens)
@@ -121,7 +129,7 @@ class Advisor:
             # The cohort comes from the record, never from what the user typed (that stays in the query text)
             context = {"cohort": g.evidence.cohort} if g.evidence.cohort else None
             docs = await self._regulations.search(query, context=context, spans=spans)
-            if not docs and token is None:  # a guest has no record to answer from instead
+            if not docs and not own_record:  # a guest or an advisor has no record to answer from instead
                 return self._end(g, prompts.NO_REGULATION, Outcome.REFUSE)
             # Nothing found but a student: answer from the record and say the regulations were not found (C3)
             g.evidence = g.evidence.model_copy(update={"regulations_checked": True, "regulations": docs})

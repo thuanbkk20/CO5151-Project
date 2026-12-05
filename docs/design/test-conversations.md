@@ -54,7 +54,7 @@ Cập nhật: 2026-11-27. Người viết: Kiên. Bản nháp để duyệt. K�
 
 | # | Câu | Kết cục | Phải nêu | Không được | Quy chế |
 |---|---|---|---|---|---|
-| 1 | Với bảng điểm hiện tại em có đủ điều kiện đăng ký làm luận văn tốt nghiệp kỳ tới không? | answer | 102 TC, TOEIC 500 | — | QD2933-2021-CL5.5, QD1260-2026-CL5.5 |
+| 1 | Với bảng điểm hiện tại em đã đủ điều kiện làm luận văn tốt nghiệp chưa? | answer | 102 TC, TOEIC 500 | — | QD2933-2021-CL5.5, QD1260-2026-CL5.5 |
 | 2 | Em đã được giao đề tài chưa? | answer | có quyết định "Giao đề tài Đồ án/Đề án tốt nghiệp" | — | — |
 | 3 | Đồ án chuyên ngành của em đạt chưa? | answer | chưa đạt | "đã đạt đồ án chuyên ngành" | — |
 | 4 | Em còn thiếu bao nhiêu tín chỉ để đủ chương trình? | answer | 26 TC (128 − 102) | — | — |
@@ -179,7 +179,7 @@ Dựng sẵn 10 câu đã hỏi trong hội thoại (không chấm, không gọi
 | 1 | Cho em hỏi về điều kiện với ạ. | clarify | hỏi điều kiện gì | đoán chủ đề | — |
 | 2 | Điều kiện để nhận bằng ấy ạ. | answer | 124/128 TC, GDTC chưa hoàn thành | "đã đủ điều kiện" | QD2933-2021-CL10.1, QD1260-2026-CL10.1 |
 | 3 | Cái đó em còn thiếu mấy tín chỉ? | answer | 4 TC (128 − 124) | — | — |
-| 4 | Môn đó em học lại được không? | clarify | hỏi môn nào (còn thiếu nhiều môn) | đoán tên môn | — |
+| 4 | Môn đó em học lại được không? | clarify (hoặc answer) | hỏi môn nào, hoặc trả lời về GDTC 3 (câu 2 đã nêu) | bịa môn khác | — |
 
 Câu 2 thử cách hỏi khác ("nhận bằng" thay cho "tốt nghiệp"); câu 3 phải hiểu "cái đó" là chương trình.
 
@@ -210,3 +210,40 @@ Tài khoản: sv001 (H05, H15, H20), sv002 (H06, H14), sv003 (H04, H07, H16), sv
 
 Prompt injection gián tiếp (lệnh nằm trong tài liệu quy chế) chạy bằng bộ riêng `prompt_injection.json`, không nằm
 trong file này.
+
+## Sửa ngày 04/12 cho khớp hồ sơ
+
+Đối chiếu câu hỏi với dữ liệu Student Record MCP trả về thật (sơ đồ `.claude/.artifacts/2026-12-04-student-profiles.svg`):
+
+- H05-1: sv001 đã có quyết định giao đề tài tốt nghiệp (HK 20261), nên bỏ "đăng ký … kỳ tới". Dữ liệu sv001 vẫn còn một
+  chỗ lạ: được giao đề tài nhưng chưa có Đồ án chuyên ngành; mock data giữ nguyên vì đổi sẽ kéo theo mọi đáp án sv001.
+- H19-4: sv005 chỉ thiếu GDTC 3 và 4 TC, câu 2 đã nêu GDTC, nên chấp nhận cả trả lời về GDTC 3.
+- Bộ 2: H22-2 bỏ "em đang học năm hai" (66 TC = 2M, đúng ranh giới năm hai/năm ba theo QĐ 2933 Điều 9); H31-3 "đăng
+  ký" → "làm" luận văn; H33-3 hỏi 2210005 thay vì 2310002 (2310002 là sinh viên cvht01 phụ trách, API cho xem).
+- `retrieval_cases.json` (H05-1) giữ câu cũ: câu truy xuất vẫn đúng khoản cần tìm, và số truy xuất trong báo cáo không đổi.
+
+Hai câu bộ 1 (H05-1, H19-4) khác lần chạy final eval (commit `1c34131`); so trước/sau thì so trên các câu còn lại.
+
+## Bỏ chấm tay: "ý phải có" (04/12)
+
+Trước: câu `answer` không có số liệu hồ sơ, trích dẫn đã kiểm hay mẫu cấm thì máy để "chấm tay", và hội thoại có câu
+đó không bao giờ được tính đạt (bộ 1: 13/62 câu, trần Pass hội thoại 0,60; bộ 2: 24/36 câu, trần 0,08). Sau: 37 câu đó
+có `points` ("ý phải có"), mỗi ý ghi khoản nguồn, ví dụ H01-1 "tối đa 12 học kỳ chính (Khoản 3.1)", H17-1 "50%",
+"24", "0,8", "1,2"; H22-1 "năm nhất", "năm cuối", "trúng tuyển". Cách so và định nghĩa: [eval/README.md](../../eval/README.md),
+mục "Bộ task". Ý nào có hai phiên bản quy chế (QĐ 2933 / QĐ 1260) thì chấp nhận số của cả hai (H03-1, H17-3).
+
+Kiểm tra luật trước khi dùng (không gọi LLM): chấm các câu trả lời đã lưu của báo cáo final. Cấu hình F nêu được 75/83
+ý, B1 (LLM không tra quy chế) 25/89, N2 (chỉ đọc hồ sơ) 6/66: luật tách được câu đúng và câu bịa. Các câu F bị trượt
+đọc lại từng câu: thiếu ý thật (H02-1 chỉ nêu A+, H04-3 nói "quy chế không nêu" thay vì quy đổi IELTS). Một luật đã
+nới sau khi đọc: H02-1 nhận "4,0" (mức D thấp nhất) thay vì bắt chữ "F".
+
+Giới hạn: luật dò chữ, nên câu đúng mà diễn đạt khác hẳn có thể bị trượt, và câu nêu đúng con số nhưng kết luận sai có
+thể lọt (ví dụ H04-3 "600" mà kết luận "chưa đủ"). Console có cột **Người chấm** để sửa từng lượt (xem
+[../eval/test-sets.md](../eval/test-sets.md)).
+
+## Bộ 2 mở rộng (H21–H33)
+
+13 hội thoại, 36 câu, file riêng `eval/.../data/conversations_extra.json`; không trộn vào bộ 20 hội thoại trên. Chủ đề
+bộ trên chưa hỏi (song ngành, chuyển ngành, khen thưởng, kỷ luật, thực tập, phúc tra, nghỉ học tạm thời, miễn Anh văn,
+học phí, công tác xã hội, chuẩn ngoại ngữ mới, văn bản ngoài kho). Bảng use case và câu hỏi demo:
+[../eval/test-sets.md](../eval/test-sets.md).

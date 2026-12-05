@@ -6,10 +6,19 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from ..container import Container
-from ..domain.errors import AnswerFailed, InvalidCredentials, InvalidRequest, NotFound, Unauthenticated, Unavailable
+from ..domain.errors import (
+    AnswerFailed,
+    Forbidden,
+    InvalidCredentials,
+    InvalidRequest,
+    NotFound,
+    Unauthenticated,
+    Unavailable,
+)
 from .routes import router
 
-STATUS = {InvalidCredentials: 401, Unauthenticated: 401, NotFound: 404, InvalidRequest: 422, Unavailable: 503}
+STATUS = {InvalidCredentials: 401, Unauthenticated: 401, Forbidden: 403, NotFound: 404, InvalidRequest: 422,
+          Unavailable: 503}  # fmt: skip
 DETAIL = {InvalidCredentials: "invalid credentials", Unauthenticated: "not signed in", NotFound: "not found"}
 
 

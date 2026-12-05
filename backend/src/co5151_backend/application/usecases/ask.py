@@ -138,7 +138,7 @@ class AskQuestion:
         try:
             prompt_set = await active_prompts(self._prompts)
             turn = await self._answer(question, history, model, self._student_token(principal), emit, spans,
-                                      prompt_set)  # fmt: skip
+                                      prompt_set, has_record=principal.role is Role.STUDENT)  # fmt: skip
         except Exception as e:
             logger.exception("trace=%s failed", trace_id)
             failed = Trace(trace_id=trace_id, conversation_id=conversation_id, user_message_id=asked.id,
@@ -194,12 +194,14 @@ class AskQuestion:
         emit: EventSink,
         spans: SpanRecorder,
         prompt_set: PromptSet,
+        *,
+        has_record: bool,
     ) -> "_Turn":
         verifier = self._verifier_for(model, prompt_set)
         router = self._router_for(model, prompt_set)
         gathered = await self._advisor.gather(question, token=token, planner=Planner(router),
                                               history=history, need_standalone=bool(getattr(verifier, "judges", False)),
-                                              emit=emit, spans=spans)  # fmt: skip
+                                              has_record=has_record, emit=emit, spans=spans)  # fmt: skip
         turn = _Turn(gathered.steps, gathered.tool_calls, gathered.citations, gathered.usage, list(gathered.llm_errors))
         if gathered.final_text is not None:  # refusal or clarification of the planner: nothing to verify
             turn.text, turn.outcome = gathered.final_text, gathered.final_outcome

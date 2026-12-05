@@ -1,12 +1,13 @@
 """Question sets: create, import the default 24 tasks, add or edit a task from the form, delete. Conversation sets:
-import the test conversations of `co5151_eval` (edited in `conversations.json`, not here), show, delete."""
+import the test conversations of `co5151_eval` (edited in `conversations.json`, not here), show, bring an imported
+set up to the code the console runs (`refresh`), delete."""
 
 import json
 from dataclasses import dataclass
 
 from pydantic import ValidationError
 
-from co5151_eval.conversations import load_conversations
+from co5151_eval.conversations import Conversation, load_conversations, load_extra_conversations
 from co5151_eval.tasks import Group, Outcome, Task, load_tasks
 
 from ..models import ConversationSet, ConversationSetSummary, InvalidInput, QuestionSet, QuestionSetSummary
@@ -14,6 +15,7 @@ from ..ports import ConversationSetStore, QuestionSetStore
 
 DEFAULT_SET_NAME = "Bộ mặc định (eval/tasks.json)"
 CONVERSATION_SET_NAME = "Bộ hội thoại (eval/conversations.json)"
+EXTRA_CONVERSATION_SET_NAME = "Bộ 2 mở rộng (eval/conversations_extra.json)"
 GROUPS = [g.value for g in Group]
 OUTCOMES = [o.value for o in Outcome]
 
@@ -127,6 +129,34 @@ class ConversationSets:
     def import_default(self) -> int:
         """A copy of the test conversations of `co5151_eval` as they are in the code the console runs."""
         return self._store.create_conversation_set(CONVERSATION_SET_NAME, load_conversations())
+
+    def import_extra(self) -> int:
+        """Set 2 of `co5151_eval` (topics the first set does not ask), as in the code the console runs."""
+        return self._store.create_conversation_set(EXTRA_CONVERSATION_SET_NAME, load_extra_conversations())
+
+    def source(self, conversation_set: ConversationSet) -> list[Conversation] | None:
+        """The eval's conversations a set was imported from, as in the code the console runs; None: not imported."""
+        loader = {CONVERSATION_SET_NAME: load_conversations,
+                  EXTRA_CONVERSATION_SET_NAME: load_extra_conversations}.get(conversation_set.name)  # fmt: skip
+        return loader() if loader else None
+
+    def outdated(self, conversation_set: ConversationSet) -> bool:
+        """An imported set that differs from the eval's conversations now (questions, gold)."""
+        source = self.source(conversation_set)
+        return source is not None and [c.model_dump() for c in source] != [
+            c.model_dump() for c in conversation_set.conversations
+        ]
+
+    def refresh(self, set_id: int) -> None:
+        """Replace an imported set's conversations with the eval's in the code the console runs. Runs already made
+        keep their answers; rescore them to grade with the new gold. Raises InvalidInput."""
+        conversation_set = self._store.get_conversation_set(set_id)
+        if conversation_set is None:
+            raise InvalidInput("Không có bộ hội thoại này.")
+        source = self.source(conversation_set)
+        if source is None:
+            raise InvalidInput("Chỉ cập nhật được bộ nhập từ eval.")
+        self._store.replace_conversations(set_id, source)
 
     def delete(self, set_id: int) -> None:
         self._store.delete_conversation_set(set_id)

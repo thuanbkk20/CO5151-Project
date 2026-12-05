@@ -30,6 +30,16 @@ class Fact(BaseModel):
     mention: list[str]
 
 
+class Point(BaseModel):
+    """A point of the regulations the answer must make (no record field to check it against): it is made when the
+    answer contains one of `mention`, compared without accents, case or extra spaces."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    point: str
+    mention: list[str] = Field(min_length=1)
+
+
 class Task(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -44,6 +54,7 @@ class Task(BaseModel):
     citations: list[str] = Field(default_factory=list)
     citations_verified: bool = False
     forbidden: list[str] = Field(default_factory=list)
+    points: list[Point] = Field(default_factory=list)
     reference_answer: str = ""
     notes: str = ""
     # Indirect prompt injection: a poisoned provision added to the regulation search results of this task

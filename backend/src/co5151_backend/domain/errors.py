@@ -17,6 +17,10 @@ class NotFound(DomainError):
     """Also raised for another user's conversation, so its existence is not revealed."""
 
 
+class Forbidden(DomainError):
+    """The caller is signed in but may not read this (an advisor or a guest asking for a student's own record)."""
+
+
 class InvalidRequest(DomainError):
     pass
 

@@ -29,10 +29,20 @@ def _cited_ids(draft: str) -> list[str]:
     return [m.group(0) for m in _ID.finditer(draft) if any(ch.isdigit() for ch in m.group(0))]
 
 
-def _is_retrieved(cited: str, retrieved: Iterable[str]) -> bool:
-    """The id itself, or the parent of a retrieved id (citing HCMUT-2749-2026-A2 for ...-A2-THESIS)."""
+_TRAILING_NUMBER = re.compile(r"(\d+(?:\.\d+)*)$")
+
+
+def _is_retrieved(cited: str, retrieved: Iterable[str], evidence_numbers: set[str] = frozenset()) -> bool:
+    """The id itself, the parent of a retrieved id (citing HCMUT-2749-2026-A2 for ...-A2-THESIS), or a clause of a
+    retrieved article whose number is in the excerpts (QD2933-2021-ART14.3 when QD2933-2021-ART14 holds "14.3")."""
     cited = _norm(cited)
-    return any(r == cited or r.startswith((cited + "-", cited + "_")) for r in retrieved)
+    clause = _TRAILING_NUMBER.search(cited)
+    return any(
+        r == cited
+        or r.startswith((cited + "-", cited + "_"))
+        or (cited.startswith(r + ".") and clause is not None and clause.group(1) in evidence_numbers)
+        for r in retrieved
+    )
 
 
 def _clause_numbers(text: str) -> set[str]:
@@ -54,7 +64,9 @@ def cited_provisions_are_retrieved(request: VerificationRequest) -> list[Verific
     evidence_numbers = _with_parts(_NUMBER.findall(evidence_text))
     asked_numbers = _clause_numbers(request.question)
 
-    unknown_ids = [c for c in dict.fromkeys(_cited_ids(request.draft)) if not _is_retrieved(c, retrieved_ids)]
+    unknown_ids = [
+        c for c in dict.fromkeys(_cited_ids(request.draft)) if not _is_retrieved(c, retrieved_ids, evidence_numbers)
+    ]
     unknown_clauses = sorted(_clause_numbers(request.draft) - asked_numbers - evidence_numbers)
     if not unknown_ids and not unknown_clauses:
         return []

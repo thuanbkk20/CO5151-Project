@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .application.agents.advisor.advisor import Advisor
+from .application.agents.advisor.excerpt import ExcerptLimit
 from .application.agents.advisor.planner import LLMActionRouter
 from .application.agents.advisor.prompts import CANARY
 from .application.agents.verifier import ComplianceVerifier, LLMJudge, rule_checks
@@ -25,6 +26,7 @@ from .application.ports import (
 from .application.usecases.ask import AskQuestion
 from .application.usecases.auth import Authenticate, AuthenticateOperator, SignIn
 from .application.usecases.conversations import Conversations
+from .application.usecases.my_record import ReadMyRecord
 from .application.usecases.operator import OperatorTraces
 from .application.usecases.prompts import ManagePrompts
 from .application.usecases.provisions import ReadProvision
@@ -65,6 +67,7 @@ class Container:
     operator_traces: OperatorTraces
     manage_prompts: ManagePrompts
     read_provision: ReadProvision
+    read_my_record: ReadMyRecord
     chats: ConversationRepository
     models: ChatModels
     _sql: SqlChatRepository | None = field(default=None, repr=False)
@@ -144,7 +147,10 @@ def build_container(settings: Settings, adapters: Adapters | None = None) -> Con
     accounts = a.accounts or DemoAccountDirectory(settings.accounts_file)
     access_tokens = JwtAccessTokens(settings.token_secret, settings.token_ttl)
     regulations = a.regulations or McpRegulationGateway(settings.regulation_mcp_url)
-    advisor = Advisor(a.student or McpStudentRecordGateway(settings.student_mcp_url), regulations)
+    excerpt = ExcerptLimit(settings.regulation_max_chars, settings.regulation_excerpt)
+    student = a.student or McpStudentRecordGateway(settings.student_mcp_url)
+    student_tokens = SignedStudentTokens(settings.student_token_secret, settings.student_token_ttl)
+    advisor = Advisor(student, regulations, excerpt=excerpt)
     return Container(
         settings=settings,
         sign_in=SignIn(accounts, access_tokens, settings.guest_login),
@@ -155,7 +161,7 @@ def build_container(settings: Settings, adapters: Adapters | None = None) -> Con
             chats=chats,
             traces=traces,
             accounts=accounts,
-            student_tokens=SignedStudentTokens(settings.student_token_secret, settings.student_token_ttl),
+            student_tokens=student_tokens,
             models=models,
             advisor=advisor,
             router_for=router_factory(settings),
@@ -168,6 +174,7 @@ def build_container(settings: Settings, adapters: Adapters | None = None) -> Con
         operator_traces=OperatorTraces(traces),
         manage_prompts=ManagePrompts(prompts),
         read_provision=ReadProvision(regulations),
+        read_my_record=ReadMyRecord(accounts, student_tokens, student),
         chats=chats,
         models=models,
         _sql=sql,

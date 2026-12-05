@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ {{ card.user }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ base }}/students">← Hồ sơ demo</a>
+{% include "_student_body.html" %}
+{% endblock %}

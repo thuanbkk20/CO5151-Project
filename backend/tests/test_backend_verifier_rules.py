@@ -51,6 +51,23 @@ def test_parts_of_a_retrieved_clause_number_are_accepted():
     assert cited_provisions_are_retrieved(request("Theo khoản 1 Điều 10 thì cần đủ tín chỉ.", CL101)) == []
 
 
+ART14 = RegulationExcerpt(
+    id="QD2933-2021-ART14", title="Điều 14. Xử lý học vụ",
+    content="14.1 Cảnh báo học tập ... 14.3 Sinh viên bị buộc thôi học trong các trường hợp sau ...",
+)  # fmt: skip
+
+
+def test_a_clause_of_a_retrieved_article_is_accepted_when_its_number_is_in_the_excerpt():
+    assert (
+        cited_provisions_are_retrieved(request("Theo [QD2933-2021-ART14.3], bạn bị buộc thôi học khi ...", ART14)) == []
+    )
+    issues = cited_provisions_are_retrieved(request("Theo [QD2933-2021-ART14.9] ...", ART14))
+    assert codes(issues) == [IssueCode.UNSUPPORTED_CITATION] and "ART14.9" in issues[0].message
+    # not a clause of ART1: another article
+    assert codes(cited_provisions_are_retrieved(request("Theo [QD2933-2021-ART1.4] ...", ART14))) == [
+        IssueCode.UNSUPPORTED_CITATION]  # fmt: skip
+
+
 @pytest.mark.parametrize(
     "draft, expected",
     [

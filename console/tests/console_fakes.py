@@ -36,6 +36,32 @@ ITEM = {"trace": TRACE, "owner_id": "sv002", "question": "Điều kiện tốt n
 PROMPT_DEFAULTS = {"advisor.system": "Bạn là Cố vấn học tập.\nViết gọn.", "verifier.system": "Bạn là Verifier."}
 
 
+# What GET /me/record returns for a student (shape of the Student Record tools, values of sv003)
+RECORD = {
+    "get_my_profile": {"student_id": "2310003", "full_name": "Lê Văn Cường", "faculty": "Khoa KH&KT Máy tính",
+                       "program_type": "CQ", "cohort": 2023, "ctdt": "2023"},
+    "get_my_academic_summary": {"student_id": "2310003", "cohort": 2023, "ctdt": "2023", "program_credits": 128,
+                                "credits_earned": 78, "cgpa": 1.71, "cgpa10": 5.56, "capstone_project_passed": False,
+                                "toeic": None, "english_cert": None, "gdtc_completed": True, "gdqp_completed": False,
+                                "currently_warned": True, "consecutive_warnings": 1, "retake_credits": 8,
+                                "last_semester": "20252"},
+    "get_my_semester_summary": {"student_id": "2310003", "semesters": [
+        {"semester": "20252", "label": "Năm học 2025 - 2026 / Học kỳ 2", "credits_semester": 7, "gpa10_semester": 5.26,
+         "credits_cumulative": 78, "gpa10_cumulative": 5.56, "updated": "30/06/2026 18:10"}]},
+    "get_my_academic_decisions": {"student_id": "2310003", "currently_warned": True, "consecutive_warnings": 1,
+                                  "decisions": [{"semester": "20252", "semester_label": "Học kỳ 2 (2025 - 2026)",
+                                                 "decision_no": "1/QĐ", "decision_date": "01/08/2026",
+                                                 "type": "Cảnh báo học tập", "content": "Cảnh báo học tập",
+                                                 "reason": "", "student_status": "Đang theo học", "is_warning": True,
+                                                 "updated": "01/08/2026"}]},
+    "get_my_transcript": {"student_id": "2310003", "semester": None, "courses": [
+        {"semester": "20232", "course": "MI1003", "name": "Giáo dục quốc phòng", "credits": 0, "letter": "F",
+         "score10": 3.0, "passed": False, "status": None, "in_gpa": False, "note": None},
+        {"semester": "20231", "course": "MT1003", "name": "Giải tích 1", "credits": 4, "letter": "B", "score10": 7.2,
+         "passed": True, "status": None, "in_gpa": True, "note": None}]},
+}  # fmt: skip
+
+
 class FakeBackend:
     def __init__(self, admin_enabled: bool = True, answers: dict[str, str] | None = None,
                  fail_questions: tuple[str, ...] = ()):  # fmt: skip
@@ -74,6 +100,11 @@ class FakeBackend:
             answer = self.answers.get(question, "Theo Điều 22...")
             return httpx.Response(200, json={"message": {"id": "m2", "content": answer},
                                              "trace": {**TRACE, "conversation_id": conversation}})  # fmt: skip
+        if path == "/me/record":  # a student's own record; an advisor has none
+            user = request.headers["authorization"].removeprefix("Bearer user-")
+            if not user.startswith("sv"):
+                return httpx.Response(403, json={"detail": "only a student has an academic record"})
+            return httpx.Response(200, json={"user_id": user, "tools": RECORD})
         if path.startswith("/traces/") and path.endswith("/spans"):  # a user's own trace
             return httpx.Response(200, json={"trace_id": path.split("/")[2], "spans": SPANS})
         if path.startswith("/admin/prompts"):

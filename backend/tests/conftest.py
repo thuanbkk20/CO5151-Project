@@ -39,6 +39,12 @@ def _serve(app):
 
 
 @pytest.fixture
+def student_secret():
+    """The secret `student_mcp_url` checks Student Record tokens with, for a backend built against it."""
+    return STUDENT_SECRET
+
+
+@pytest.fixture
 def student_token():
     """A Student Record token for a demo account, signed with the secret of `student_mcp_url`."""
     from co5151_backend.infrastructure.identity import DemoAccountDirectory, SignedStudentTokens

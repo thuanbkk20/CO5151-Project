@@ -19,6 +19,8 @@ async def test_student_tools_return_typed_data(student_mcp_url, student_token):
     assert res.ok and isinstance(res.data, AcademicSummary) and res.data.student_id == "2310003"
     decisions = await gateway.call("get_my_academic_decisions", token("sv003"))
     assert decisions.ok and decisions.data.currently_warned is True
+    transcript = await gateway.call("get_my_transcript", token("sv003"))  # courses whose null fields were dropped
+    assert transcript.ok and any(c.course == "MI1003" and c.passed is False for c in transcript.data.courses)
 
 
 async def test_student_errors_survive_the_transport(student_mcp_url, student_token):

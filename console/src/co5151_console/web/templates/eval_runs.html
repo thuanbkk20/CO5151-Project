@@ -31,7 +31,7 @@
     <tr>
       <td><a href="{{ base }}/eval/runs/{{ r.id }}">#{{ r.id }}</a></td>
       <td>{{ r.set_name }}</td>
-      <td>{% if r.kind == "conversations" %}hội thoại × {{ r.repeats }}{% else %}câu đơn{% endif %}</td>
+      <td>{% if r.kind == "conversations" %}hội thoại × {{ r.repeats }}{% if r.rescored_from %} · chấm lại từ #{{ r.rescored_from }}{% endif %}{% else %}câu đơn{% endif %}</td>
       <td><span class="badge {{ {'done': 'ok', 'running': 'warn'}.get(r.status, 'error') }}">{{ r.status }}</span></td>
       <td>{{ r.done }}/{{ r.total }}</td>
       <td>{{ r.created_at }}</td>

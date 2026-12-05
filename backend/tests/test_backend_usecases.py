@@ -275,6 +275,14 @@ async def test_guest_has_no_record_and_no_student_token():
     assert answer.trace.tool_calls == ["search_regulations"]
 
 
+async def test_an_advisor_asking_about_warnings_gets_the_regulations_not_a_forbidden_record_call():
+    app = App("Sinh viên bị cảnh báo khi ĐTB học kỳ thấp.")
+    principal, conv = await started(app, "cvht01")
+    answer = await app.ask.execute(principal, conv.id, "Sinh viên bị cảnh báo học tập trong những trường hợp nào?")
+    assert principal.role is Role.ADVISOR and app.student.calls == []
+    assert answer.trace.tool_calls == ["search_regulations"] and answer.trace.outcome != "refuse"
+
+
 async def test_conversation_of_another_user_and_bad_questions():
     app = App("x")
     _, conv = await started(app, "sv001")

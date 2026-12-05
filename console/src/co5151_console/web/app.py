@@ -9,7 +9,7 @@ from fastapi.templating import Jinja2Templates
 from ..container import Container
 from ..ports import BackendError
 from ..services.traces import overview
-from . import auth, evaluation, prompts, question_sets, sessions, traces
+from . import auth, evaluation, prompts, question_sets, sessions, students, traces
 from .render import render
 
 HERE = Path(__file__).parent
@@ -21,6 +21,8 @@ FEATURES: list[tuple[str, str, str, str]] = [
     ("/prompts", "Prompts", "edit", "Sửa prompt của Advisor, Router, Verifier; lưu là lượt chat sau dùng ngay."),
     ("/eval", "Đánh giá", "check", "Chạy một bộ câu hỏi qua backend, chấm điểm từng câu và tổng, link sang trace."),
     ("/question-sets", "Bộ câu hỏi", "list", "Tạo, sửa bộ câu hỏi đánh giá; nhập bộ mặc định 24 câu."),
+    ("/students", "Hồ sơ demo", "user",
+     "Hồ sơ từng tài khoản demo (Student Record MCP trả về): xem câu hỏi test đang hỏi trên dữ liệu nào."),
 ]  # fmt: skip
 NAV: list[tuple[str, str, str]] = [("/", "Tổng quan", "home")] + [(p, n, i) for p, n, i, _ in FEATURES]
 RECENT = 100  # answers the home page summarises
@@ -34,7 +36,7 @@ def create_app(container: Container) -> FastAPI:
     templates.env.globals.update(nav=NAV, base=container.settings.root_path)
     app.state.templates = templates
     auth.install(app, auth.Sessions(container.settings.username, container.settings.password))
-    for module in (traces, sessions, prompts, question_sets, evaluation):
+    for module in (traces, sessions, prompts, question_sets, evaluation, students):
         app.include_router(module.router)
 
     @app.get("/")

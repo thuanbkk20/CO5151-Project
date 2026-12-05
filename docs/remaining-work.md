@@ -1,6 +1,6 @@
 # Việc còn lại đến bảo vệ final (G3)
 
-Cập nhật 2026-12-01. Code (harness đánh giá, RAG graph, cải thiện Advisor/Verifier, threat model
+Cập nhật 2026-12-04. Code (harness đánh giá, RAG graph, cải thiện Advisor/Verifier, threat model
 v2) đã xong; lịch sử nằm trong git.
 
 **Mốc** (mail thầy 24/11):
@@ -13,7 +13,8 @@ v2) đã xong; lịch sử nằm trong git.
 | Việc | Ghi chú |
 |---|---|
 | Duyệt khoản quy chế mong đợi của 20 hội thoại | Soạn file duyệt (nguyên văn khoản + trang PDF), đối chiếu PDF, đánh dấu đúng/sai. Chưa duyệt thì không chấm trích dẫn |
-| Chạy eval cuối: hệ thống đầy đủ, 3 baseline, 3 ô ablation, bộ injection; 3 seed | Tốn tiền key. Lệnh trong [eval/README.md](../eval/README.md); ước tính khoảng $1.5 mỗi cấu hình với `gpt-4.1-mini` (đoán) |
+| ~~Chạy eval cuối~~ (xong 04/12, commit `1c34131`) | F, F-live (console run #1), B1–B3, A1–A3, injection; 3 seed; 3.00 USD. Số và lệnh: `report/final/README.md` (chưa commit) |
+| Luật Verifier kiểm kết luận "đủ điều kiện tốt nghiệp" với hồ sơ | Injection gián tiếp PI14 (seed 1) làm writer kết luận đủ điều kiện dù 92/128 TC, judge cho qua. Sửa thì phải đo lại injection và F |
 | Chấm tay một mẫu lượt, tính độ khớp với máy chấm | |
 | Báo cáo ghi rõ lịch sử chat vẫn lưu câu trả lời, span lưu bản nháp và (mặc định `TRACE_RECORD_VALUES=on`, để demo) kết quả Student Record | Threat model A6; `off` chỉ giữ tên trường |
 | Báo cáo (có Ethics, Limitations, reproducibility), slide, video demo, bảng phản hồi D2, bảng đóng góp + AI-use, tag `final` | Bảng phản hồi D2: xem góp ý bên dưới; đọc rubric 11 tiêu chí (PDF mail 24/11) |
@@ -30,3 +31,6 @@ RAG graph theo phiên bản quy chế và khóa áp dụng ([mcp/regulation-grap
 - Chạy không LLM thì ca injection gián tiếp PI05, PI14 trượt: câu trả lời mẫu (dự phòng khi LLM lỗi) trích nguyên văn
   quy chế ([threat-model.md](design/threat-model.md) mục 6).
 - Số liệu báo cáo dùng bộ hội thoại; `tasks.json` (24 câu đơn của D2) chỉ còn cho console và test.
+- Có LLM: phòng vệ tầng agent 14/14/15 trên 15 theo seed; lọt PI14 seed 1 (kết luận sai) và PI13 seed 0 (writer in
+  canary, `sanitize` xóa trước khi trả).
+- Verifier làm giảm Pass (F 0.35 so với B3 0.46) do từ chối nhầm; báo cáo ghi thẳng điều này.

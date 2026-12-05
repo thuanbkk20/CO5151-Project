@@ -56,6 +56,12 @@ def me(caller: Caller) -> s.UserOut:
     return s.UserOut.of(caller)
 
 
+@router.get("/me/record", tags=["auth"])
+async def my_record(c: Deps, caller: Caller) -> s.RecordOut:
+    """A student's own academic record from the Student Record MCP (the `get_my_*` tools); 403 for others."""
+    return s.RecordOut.of(await c.read_my_record.execute(caller))
+
+
 @router.get("/llm/providers", tags=["chat"])
 def llm_providers(c: Deps, _caller: Caller) -> s.LLMChoicesOut:
     providers, default, models = c.conversations.llm_choices()

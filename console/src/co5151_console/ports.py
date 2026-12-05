@@ -10,7 +10,16 @@ from co5151_eval.conversations import Conversation
 from co5151_eval.runner import Record
 from co5151_eval.tasks import Task
 
-from .models import ConversationSet, ConversationSetSummary, QuestionSet, QuestionSetSummary, Run, RunResult, TurnResult
+from .models import (
+    ConversationSet,
+    ConversationSetSummary,
+    QuestionSet,
+    QuestionSetSummary,
+    Run,
+    RunResult,
+    TurnResult,
+    TurnReview,
+)
 
 
 class BackendError(Exception):
@@ -44,6 +53,15 @@ class BackendAdmin(Protocol):
         """`version` None: back to the default in code. Raises BackendError."""
 
 
+class StudentRecords(Protocol):
+    """A demo account's own academic record, read through the backend signed in as that account (`GET /me/record`),
+    so the Student Record MCP decides what is shown, as in the chat."""
+
+    def record(self, user: str) -> dict[str, Any] | None:
+        """What each Student Record tool returned, keyed by tool name; None for an account without a record (an
+        advisor). Raises BackendError."""
+
+
 class QuestionSetStore(Protocol):
     def list_sets(self) -> list[QuestionSetSummary]:
         """Newest first."""
@@ -73,6 +91,9 @@ class ConversationSetStore(Protocol):
         """Raises InvalidInput when the name is taken."""
 
     def delete_conversation_set(self, set_id: int) -> None: ...
+
+    def replace_conversations(self, set_id: int, conversations: list[Conversation]) -> None:
+        """The set's conversations become `conversations` (name and id kept)."""
 
 
 @dataclass(frozen=True)
@@ -131,3 +152,15 @@ class RunStore(Protocol):
 
     def turn_results(self, run_id: int) -> list[TurnResult]:
         """In the order the turns ran."""
+
+    def create_rescored_run(self, source: Run, results: list[TurnResult]) -> int:
+        """A finished conversation run holding `results` (the turns of `source` graded again, same positions), with
+        the reviews of `source` copied."""
+
+    def reviews(self, run_id: int) -> dict[int, TurnReview]:
+        """By position."""
+
+    def save_review(self, review: TurnReview) -> None:
+        """Add, or replace the review of the same turn."""
+
+    def delete_review(self, run_id: int, position: int) -> None: ...

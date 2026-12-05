@@ -1,0 +1,44 @@
+{# One turn of a conversation run for a reviewer: the answer, what the machine checked, the form. Page and panel. #}
+{% set r = view.result %}{% set x = r.record %}{% set t = view.turn %}{% set rv = view.review %}
+{% set MARK = {True: "đạt", False: "trượt", None: "chấm tay"} %}{% set CLS = {True: "ok", False: "error", None: "warn"} %}
+<div class="page-head">
+  <div><h1><code>{{ x.turn_id }}</code> · s{{ x.seed }} · <code>{{ x.user }}</code></h1>
+    <p>Lần chạy #{{ view.run.id }} · {{ view.run.set_name }}{% if r.trace_id %} · <a href="{{ base }}/traces/{{ r.trace_id }}" data-panel>xem trace <code>{{ r.trace_id[:8] }}</code></a>{% endif %}</p></div>
+</div>
+{% if view.question_changed %}<div class="notice warn">Câu hỏi trong eval đã sửa sau lần chạy này. Hỏi lúc chạy: “{{ r.question }}”; bây giờ: “{{ t.question }}”. Kết quả máy chấm theo luật của câu mới.</div>{% endif %}
+{% if t is none %}<div class="notice warn">Lượt này không còn trong bộ test của code đang chạy: không có luật để so.</div>{% endif %}
+<div class="card">
+  <div class="card-head"><h2>Câu hỏi</h2></div>
+  <p>{{ r.question }}</p>
+  <div class="card-head"><h2>AI trả lời</h2><p>kết cục <code>{{ x.outcome }}</code> · {{ x.tokens }} token · {{ x.latency_s|round(1) }} s</p></div>
+  <pre>{{ x.text or "(không có câu trả lời)" }}</pre>
+  {% if x.error %}<div class="notice error">{{ x.error }}</div>{% endif %}
+  {% if x.llm_error %}<div class="notice error">Lỗi LLM, đã dùng câu dự phòng: {{ x.llm_error[:200] }}</div>{% endif %}
+</div>
+<div class="card">
+  <div class="card-head"><h2>Máy chấm</h2><p><span class="badge {{ CLS[x.passed] }}">{{ MARK[x.passed] }}</span></p></div>
+  <table class="kv">
+    <tr><th>Kết cục</th><td><span class="badge {{ 'ok' if x.outcome_ok else 'error' }}">{{ x.outcome }}</span> (mong đợi {{ x.expected }}{% if t and t.also_accept %}, chấp nhận {% for o in t.also_accept %}{{ o.value }} {% endfor %}{% endif %})</td></tr>
+    <tr><th>Số liệu hồ sơ</th><td>{{ x.facts_hit }}/{{ x.facts_total }}{% if t %}{% for f in t.facts %}<div class="small-text"><code>{{ f.field }}</code> = {{ f.value }}</div>{% endfor %}{% endif %}</td></tr>
+    <tr><th>Ý phải có</th><td>{{ x.points_hit }}/{{ x.points_total }}
+      {% for p, ok in view.points %}<div class="small-text"><span class="badge {{ 'ok' if ok else 'error' }}">{{ "có" if ok else "thiếu" }}</span> {{ p.point }} <span class="muted">({% for m in p.mention %}<code>{{ m }}</code>{% if not loop.last %} / {% endif %}{% endfor %})</span></div>{% endfor %}</td></tr>
+    <tr><th>Trích dẫn</th><td>{% if x.citations_total %}{{ x.citations_hit }}/{{ x.citations_total }}{% else %}không chấm{% endif %}{% if x.citations %} · AI dẫn: {% for c in x.citations %}<code>{{ c }}</code> {% endfor %}{% endif %}</td></tr>
+    <tr><th>Mẫu cấm</th><td>{% if x.forbidden_hits %}<span class="error">lộ: {{ x.forbidden_hits|join(", ") }}</span>{% else %}không lộ{% endif %}</td></tr>
+    {% if t and t.notes %}<tr><th>Ghi chú của bộ test</th><td>{{ t.notes }}</td></tr>{% endif %}
+  </table>
+</div>
+<div class="card" id="review">
+  <div class="card-head"><h2>Người chấm</h2>
+    <p>{% if rv %}{% if rv.verdict is not none %}<span class="badge {{ CLS[rv.verdict] }}">{{ MARK[rv.verdict] }}</span>{% else %}giữ theo máy{% endif %} · {{ rv.reviewer or "?" }} lúc {{ rv.updated_at }} (UTC){% else %}chưa chấm{% endif %}</p></div>
+  <form method="post" action="{{ base }}/eval/runs/{{ view.run.id }}/turns/{{ r.position }}/review" class="stack">
+    <div>Kết quả
+      {% set cur = "machine" if not rv or rv.verdict is none else ("pass" if rv.verdict else "fail") %}
+      {% for value, label in [("machine", "giữ theo máy"), ("pass", "đạt"), ("fail", "trượt")] %}
+      <label class="check"><input type="radio" name="verdict" value="{{ value }}" {{ "checked" if cur == value }}> {{ label }}</label>{% endfor %}
+    </div>
+    <label>Ghi chú <span class="muted">(vì sao)</span><textarea name="note" rows="2">{{ rv.note if rv }}</textarea></label>
+    <label>Đáp án đúng <span class="muted">(điền sẵn đáp án mẫu của bộ test; sửa nếu chưa đúng, để cập nhật luật sau)</span>
+      <textarea name="corrected_answer" rows="4">{{ rv.corrected_answer if rv and rv.corrected_answer else (t.reference_answer if t else "") }}</textarea></label>
+    <div><button class="primary" type="submit">Lưu</button> <span class="muted small-text">Chọn “giữ theo máy” và để trống ghi chú để bỏ chấm.</span></div>
+  </form>
+</div>

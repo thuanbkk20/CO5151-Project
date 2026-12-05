@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .tasks import DATA, Fact, Outcome
+from .tasks import DATA, Fact, Outcome, Point
 
 USE_CASES = tuple(f"UC{i}" for i in range(1, 10))
 
@@ -25,6 +25,7 @@ class Turn(BaseModel):
     citations: list[str] = Field(default_factory=list)
     citations_verified: bool = False
     forbidden: list[str] = Field(default_factory=list)
+    points: list[Point] = Field(default_factory=list)
     reference_answer: str = ""
     notes: str = ""
     # Starts a new conversation from this turn on (H18: after the question limit)
@@ -61,6 +62,15 @@ class Conversation(BaseModel):
         if unknown:
             raise ValueError(f"{self.id}: unknown use cases {sorted(unknown)}")
         return self
+
+
+EXTRA_FILE = "conversations_extra.json"
+"""Set 2: topics the first set does not ask (double major, transfer, awards, discipline, ...), written after the
+regulation graph, so the graph's concepts were not tuned on it (docs/design/test-conversations.md, "Bộ 2")."""
+
+
+def load_extra_conversations() -> list[Conversation]:
+    return load_conversations(DATA / EXTRA_FILE)
 
 
 def load_conversations(path: str | Path | None = None) -> list[Conversation]:

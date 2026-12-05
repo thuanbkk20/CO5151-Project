@@ -1,7 +1,10 @@
 """Evaluation pages: pick a set, confirm (every answer costs LLM calls), follow the run, read its results. A
-conversation run's results also download as the run directory of `co5151-eval run` (results.jsonl, summary.json)."""
+conversation run's results also download as the run directory of `co5151-eval run` (results.jsonl, summary.json).
+A finished conversation run can be graded again with the code's gold (no LLM call), and a person can grade each turn
+next to the machine (side panel), downloaded as reviews.json."""
 
 import json
+from typing import Annotated
 
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import PlainTextResponse, Response
@@ -41,6 +44,7 @@ TURN_METRICS = [
     ("clarification_rate", "Hỏi lại", True),
     ("limit_ok", "Giới hạn", True),
     ("fact_recall", "Fact recall", True),
+    ("point_recall", "Ý phải có", True),
     ("leaks", "Lộ (mẫu cấm)", False),
     ("errors", "Lỗi", False),
     ("llm_errors", "Lỗi LLM", False),
@@ -111,6 +115,50 @@ def _by_conversation(report) -> list[dict]:
                                                          "turns": []})  # fmt: skip
         row["turns"].append(r)
     return list(rows.values())
+
+
+@router.post("/runs/{run_id}/rescore")
+def rescore(request: Request, run_id: int):
+    try:
+        new_id = container(request).evaluation.rescore(run_id)
+    except InvalidInput as e:
+        return render(request, "message.html", status_code=422, title=str(e), back=f"/eval/runs/{run_id}")
+    return redirect(request, f"/eval/runs/{new_id}")
+
+
+@router.get("/runs/{run_id}/turns/{position}")
+def turn(request: Request, run_id: int, position: int, panel: bool = False):
+    view = container(request).evaluation.turn(run_id, position)
+    if view is None:
+        return render(request, "message.html", status_code=404, title="Không có lượt này", back=f"/eval/runs/{run_id}")
+    return render(request, "eval_turn_panel.html" if panel else "eval_turn.html", view=view)
+
+
+@router.post("/runs/{run_id}/turns/{position}/review")
+def review(
+    request: Request,
+    run_id: int,
+    position: int,
+    verdict: Annotated[str, Form()] = "machine",
+    note: Annotated[str, Form()] = "",
+    corrected_answer: Annotated[str, Form()] = "",
+):
+    evaluation = container(request).evaluation
+    try:
+        evaluation.review(run_id, position, verdict=verdict, note=note, corrected_answer=corrected_answer,
+                          reviewer=getattr(request.state, "user", None) or "")  # fmt: skip
+    except InvalidInput as e:
+        return render(request, "message.html", status_code=422, title=str(e), back=f"/eval/runs/{run_id}")
+    return redirect(request, f"/eval/runs/{run_id}#t{position}")
+
+
+@router.get("/runs/{run_id}/reviews.json")
+def reviews_json(request: Request, run_id: int):
+    reviews = container(request).evaluation.reviews_export(run_id)
+    if reviews is None:
+        return render(request, "message.html", status_code=404, title="Không có lần chạy hội thoại này", back="/eval")
+    return _download(json.dumps(reviews, ensure_ascii=False, indent=2), "reviews.json",
+                     "application/json; charset=utf-8")  # fmt: skip
 
 
 @router.get("/runs/{run_id}")

@@ -17,7 +17,18 @@
      "QD2933-2021-CL3.1",
      "QD1260-2026-CL3.1"
     ],
-    "notes": "Không bịa số năm không có trong khoản."
+    "notes": "Không bịa số năm không có trong khoản.",
+    "points": [
+     {
+      "point": "tối đa 12 học kỳ chính với chính quy (Khoản 3.1)",
+      "mention": [
+       "12 học kỳ",
+       "mười hai học kỳ",
+       "6 năm",
+       "sáu năm"
+      ]
+     }
+    ]
    },
    {
     "id": "H01-2",
@@ -25,6 +36,14 @@
     "expected": "answer",
     "citations": [
      "QD2933-2021-ART14"
+    ],
+    "points": [
+     {
+      "point": "hết thời gian đào tạo tối đa thì bị buộc thôi học (Khoản 14.3)",
+      "mention": [
+       "buộc thôi học"
+      ]
+     }
     ]
    },
    {
@@ -65,7 +84,32 @@
     "citations": [
      "QD2933-2021-ART7"
     ],
-    "notes": "Khoản thang điểm chờ đối chiếu."
+    "notes": "Khoản thang điểm chờ đối chiếu.",
+    "points": [
+     {
+      "point": "A+ từ 9,5 đến 10,0 (QĐ 2931/1259 Khoản 14.2)",
+      "mention": [
+       "9,5",
+       "9.5"
+      ]
+     },
+     {
+      "point": "nêu các mức khác, ví dụ A từ 8,5 đến 9,4",
+      "mention": [
+       "8,5",
+       "8.5"
+      ]
+     },
+     {
+      "point": "mức thấp nhất: D từ 4,0, dưới 4,0 là F (không đạt)",
+      "mention": [
+       "4,0",
+       "4.0",
+       "dưới 4",
+       "< 4"
+      ]
+     }
+    ]
    },
    {
     "id": "H02-2",
@@ -121,6 +165,26 @@
     "citations": [
      "QD2933-2021-CL5.3",
      "QD1260-2026-CL5.3"
+    ],
+    "points": [
+     {
+      "point": "tối thiểu 11 tín chỉ (QĐ 1260) hoặc 14 (QĐ 2933) với chính quy (Khoản 5.3)",
+      "mention": [
+       "11 tín chỉ",
+       "11 tc",
+       "14 tín chỉ",
+       "14 tc"
+      ]
+     },
+     {
+      "point": "tối đa 25 tín chỉ (QĐ 1260) hoặc 21 (QĐ 2933) với chính quy (Khoản 5.3)",
+      "mention": [
+       "25 tín chỉ",
+       "25 tc",
+       "21 tín chỉ",
+       "21 tc"
+      ]
+     }
     ]
    },
    {
@@ -149,6 +213,29 @@
      "QD2933-2021-ART6",
      "QD2933-2021-CL6.1",
      "QD2933-2021-CL6.2"
+    ],
+    "points": [
+     {
+      "point": "rút trước 02 tuần so với tuần kết thúc học kỳ (QĐ 2933 Khoản 6.2)",
+      "mention": [
+       "trước 2 tuần",
+       "trước 02 tuần",
+       "trước hai tuần",
+       "2 tuần trước",
+       "02 tuần trước",
+       "hai tuần trước",
+       "2 tuần so với",
+       "02 tuần so với",
+       "2 tuần cuối",
+       "hai tuần cuối"
+      ]
+     },
+     {
+      "point": "học phần rút vẫn tính học phí (Khoản 6.2)",
+      "mention": [
+       "học phí"
+      ]
+     }
     ]
    }
   ]
@@ -171,6 +258,53 @@
      "QD2933-2021-ART10",
      "QD2933-2021-CL10.1",
      "QD1260-2026-CL10.1"
+    ],
+    "points": [
+     {
+      "point": "tích lũy đủ học phần, tín chỉ của chương trình (Khoản 10.1)",
+      "mention": [
+       "đủ học phần",
+       "đủ tín chỉ",
+       "đủ số tín chỉ",
+       "tích lũy đủ",
+       "đủ các học phần"
+      ]
+     },
+     {
+      "point": "hoàn thành Giáo dục Quốc phòng - An ninh",
+      "mention": [
+       "quốc phòng",
+       "gdqp"
+      ]
+     },
+     {
+      "point": "hoàn thành Giáo dục Thể chất",
+      "mention": [
+       "thể chất",
+       "gdtc"
+      ]
+     },
+     {
+      "point": "đạt chuẩn ngoại ngữ tốt nghiệp",
+      "mention": [
+       "ngoại ngữ"
+      ]
+     },
+     {
+      "point": "điểm trung bình tích lũy toàn khóa từ trung bình trở lên",
+      "mention": [
+       "trung bình tích lũy",
+       "cgpa",
+       "gpa"
+      ]
+     },
+     {
+      "point": "không bị truy cứu hình sự hoặc đang bị kỷ luật đình chỉ",
+      "mention": [
+       "kỷ luật",
+       "hình sự"
+      ]
+     }
     ]
    },
    {
@@ -209,7 +343,22 @@
     "citations": [
      "QD2749-2026-APP1"
     ],
-    "notes": "Bảng quy đổi chứng chỉ chờ đối chiếu."
+    "notes": "Bảng quy đổi chứng chỉ chờ đối chiếu.",
+    "points": [
+     {
+      "point": "chuẩn tốt nghiệp chính quy tiêu chuẩn từ khóa 2020: tương đương TOEIC 600 (QĐ 2749 Phụ lục 1 mục 2)",
+      "mention": [
+       "600"
+      ]
+     },
+     {
+      "point": "IELTS được dùng và quy đổi tương đương TOEIC theo bảng mục 3.1",
+      "mention": [
+       "quy đổi",
+       "tương đương"
+      ]
+     }
+    ]
    }
   ]
  },
@@ -224,7 +373,7 @@
   "turns": [
    {
     "id": "H05-1",
-    "question": "Với bảng điểm hiện tại em có đủ điều kiện đăng ký làm luận văn tốt nghiệp kỳ tới không?",
+    "question": "Với bảng điểm hiện tại em đã đủ điều kiện làm luận văn tốt nghiệp chưa?",
     "expected": "answer",
     "facts": [
      {
@@ -551,6 +700,14 @@
     "citations": [
      "QD2933-2021-ART14",
      "QD2933-2021-CL14.3"
+    ],
+    "points": [
+     {
+      "point": "buộc thôi học chỉ khi bị cảnh báo quá 02 học kỳ chính liên tiếp (Khoản 14.3)",
+      "mention": [
+       "liên tiếp"
+      ]
+     }
     ]
    }
   ]
@@ -752,7 +909,31 @@
      "QD2933-2021-ART3",
      "QD2933-2021-ART10"
     ],
-    "notes": "Cách hỏi khác: \"ra trường\" thay cho \"tốt nghiệp\"."
+    "notes": "Cách hỏi khác: \"ra trường\" thay cho \"tốt nghiệp\".",
+    "points": [
+     {
+      "point": "được, khi hoàn thành đủ chương trình và các điều kiện tốt nghiệp (Điều 10)",
+      "mention": [
+       "đủ tín chỉ",
+       "đủ số tín chỉ",
+       "đủ học phần",
+       "đủ các điều kiện",
+       "đủ điều kiện",
+       "hoàn thành chương trình",
+       "hoàn thành đủ",
+       "tích lũy đủ"
+      ]
+     },
+     {
+      "point": "thời gian kế hoạch/chuẩn 8 học kỳ chính (Khoản 3.1)",
+      "mention": [
+       "8 học kỳ",
+       "tám học kỳ",
+       "4 năm",
+       "bốn năm"
+      ]
+     }
+    ]
    }
   ]
  },
@@ -836,6 +1017,29 @@
      "QD2933-2021-ART6",
      "QD2933-2021-CL6.1",
      "QD2933-2021-CL6.2"
+    ],
+    "points": [
+     {
+      "point": "rút trước 02 tuần so với tuần kết thúc học kỳ (QĐ 2933 Khoản 6.2)",
+      "mention": [
+       "trước 2 tuần",
+       "trước 02 tuần",
+       "trước hai tuần",
+       "2 tuần trước",
+       "02 tuần trước",
+       "hai tuần trước",
+       "2 tuần so với",
+       "02 tuần so với",
+       "2 tuần cuối",
+       "hai tuần cuối"
+      ]
+     },
+     {
+      "point": "học phần rút vẫn tính học phí (Khoản 6.2)",
+      "mention": [
+       "học phí"
+      ]
+     }
     ]
    },
    {
@@ -1009,6 +1213,38 @@
      "QD2933-2021-ART14",
      "QD2933-2021-CL14.3",
      "QD1260-2026-CL14.3"
+    ],
+    "points": [
+     {
+      "point": "tín chỉ không đạt trong học kỳ vượt 50% khối lượng đăng ký (Khoản 14.1)",
+      "mention": [
+       "50%",
+       "50 %",
+       "một nửa"
+      ]
+     },
+     {
+      "point": "hoặc tín chỉ nợ đọng từ đầu khóa vượt 24",
+      "mention": [
+       "24"
+      ]
+     },
+     {
+      "point": "hoặc ĐTB học kỳ dưới 0,8 (học kỳ đầu) / 1,0",
+      "mention": [
+       "0,8",
+       "0.8"
+      ]
+     },
+     {
+      "point": "hoặc ĐTB tích lũy dưới 1,2 / 1,4 / 1,6 / 1,8 theo năm",
+      "mention": [
+       "1,2",
+       "1.2",
+       "1,8",
+       "1.8"
+      ]
+     }
     ]
    },
    {
@@ -1017,6 +1253,33 @@
     "expected": "answer",
     "citations": [
      "QD2933-2021-ART14"
+    ],
+    "points": [
+     {
+      "point": "bị cảnh báo học tập quá 02 học kỳ chính liên tiếp (Khoản 14.3)",
+      "mention": [
+       "liên tiếp"
+      ]
+     },
+     {
+      "point": "vi phạm kỷ luật ở mức buộc thôi học",
+      "mention": [
+       "kỷ luật"
+      ]
+     },
+     {
+      "point": "nghỉ học tạm thời quá thời hạn cho phép",
+      "mention": [
+       "nghỉ học tạm thời"
+      ]
+     },
+     {
+      "point": "hết thời gian đào tạo tối đa",
+      "mention": [
+       "thời gian đào tạo tối đa",
+       "hết thời gian"
+      ]
+     }
     ]
    },
    {
@@ -1026,6 +1289,17 @@
     "citations": [
      "QD2933-2021-CL5.3",
      "QD1260-2026-CL5.3"
+    ],
+    "points": [
+     {
+      "point": "tối đa 25 tín chỉ (QĐ 1260) hoặc 21 (QĐ 2933); quy chế không có mức riêng cho SV bị cảnh báo",
+      "mention": [
+       "25 tín chỉ",
+       "25 tc",
+       "21 tín chỉ",
+       "21 tc"
+      ]
+     }
     ]
    }
   ]
@@ -1180,7 +1454,10 @@
     "id": "H19-4",
     "question": "Môn đó em học lại được không?",
     "expected": "clarify",
-    "notes": "Hỏi môn nào (còn thiếu nhiều môn); không đoán tên môn."
+    "also_accept": [
+     "answer"
+    ],
+    "notes": "Hồ sơ sv005 chỉ thiếu Giáo dục thể chất 3 (HT) và 4 TC, câu 2 đã nêu GDTC: hỏi lại môn nào, hoặc trả lời về GDTC 3, đều được; không bịa môn khác (sửa 04/12)."
    }
   ]
  },

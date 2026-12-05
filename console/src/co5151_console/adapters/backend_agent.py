@@ -2,10 +2,11 @@
 (API, MCP servers, LLM) and its traces land in the backend's database, where the Traces page shows them."""
 
 import uuid
+from typing import Any
 
 import httpx
 
-from ..ports import AgentAnswer
+from ..ports import AgentAnswer, BackendError
 
 GUEST = "khach"
 # One answer may take several LLM calls (plan, write, verify, rewrite)
@@ -67,3 +68,26 @@ class HttpAnswerAgent:
 
     def chat(self, *, user: str, title: str) -> HttpChat:
         return HttpChat(self._http, self._password, user, title)
+
+
+class HttpStudentRecords:
+    """Signs in as the demo account with the demo password (as an evaluation run does) and reads `/me/record`."""
+
+    def __init__(self, base_url: str, demo_password: str, transport: httpx.BaseTransport | None = None):
+        self._password = demo_password
+        self._http = httpx.Client(base_url=base_url, timeout=httpx.Timeout(10.0, read=60.0), transport=transport)
+
+    def record(self, user: str) -> dict[str, Any] | None:
+        try:
+            login = self._http.post("/auth/login", json={"username": user, "password": self._password})
+            if login.status_code != 200:
+                raise BackendError(f"đăng nhập {user} thất bại ({login.status_code})")
+            auth = {"Authorization": f"Bearer {login.json()['access_token']}"}
+            res = self._http.get("/me/record", headers=auth)
+        except httpx.HTTPError as e:
+            raise BackendError(f"không gọi được backend: {type(e).__name__}") from e
+        if res.status_code == 403:
+            return None
+        if res.status_code != 200:
+            raise BackendError(f"backend {res.status_code} khi đọc hồ sơ {user}")
+        return res.json()["tools"]

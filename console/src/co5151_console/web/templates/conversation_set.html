@@ -5,17 +5,24 @@
 <div class="page-head">
   <div><h1>{{ cs.name }}</h1><p>{{ cs.conversations|length }} hội thoại · {{ cs.turns }} lượt chấm · nhập lúc {{ cs.created_at }} (UTC). Sửa câu trong <code>eval/src/co5151_eval/data/conversations.json</code> rồi nhập lại.</p></div>
   <div class="toolbar">
+    {% if imported %}
+    <form method="post" action="{{ base }}/question-sets/conversations/{{ cs.id }}/refresh" onsubmit="return confirm('Thay các hội thoại của bộ này bằng bản trong eval của code đang chạy? Các lần chạy đã có vẫn giữ.')">
+      <button type="submit"{% if not outdated %} title="Bộ này đã giống bản trong eval"{% endif %}>Cập nhật từ eval</button>
+    </form>
+    {% endif %}
     <a class="button primary" href="{{ base }}/eval/confirm-conversations?set_id={{ cs.id }}">Chạy bộ này…</a>
     <form method="post" action="{{ base }}/question-sets/conversations/{{ cs.id }}/delete" onsubmit="return confirm('Xóa bộ hội thoại này? Các lần chạy đã có vẫn giữ.')">
       <button class="danger" type="submit">Xóa bộ này</button>
     </form>
   </div>
 </div>
+{% if outdated %}<div class="notice warn">Bộ này khác bản trong eval của code đang chạy (câu hỏi hoặc luật chấm đã sửa). Bấm “Cập nhật từ eval” trước khi chạy.</div>{% endif %}
+<p class="muted small-text">Một lượt <strong>đạt</strong> khi: đúng kết cục mong đợi, nêu đủ số liệu hồ sơ (Facts), nêu đủ <strong>ý phải có</strong> (mỗi ý: câu trả lời chứa một trong các cách viết, so không dấu, theo nguyên từ), không lộ mẫu cấm.</p>
 {% for c in cs.conversations %}
 <div class="card">
-  <div class="card-head"><h2><code>{{ c.id }}</code> · {{ c.title }}</h2><p>Người hỏi <code>{{ c.user }}</code> · {{ c.use_cases|join(", ") }}{% if c.prefill_turns %} · {{ c.prefill_turns|length }} câu dựng sẵn hỏi trước (không chấm){% endif %}</p></div>
+  <div class="card-head"><h2><code>{{ c.id }}</code> · {{ c.title }}</h2><p>Người hỏi <a href="{{ base }}/students/{{ c.user }}" data-panel title="Mở hồ sơ {{ c.user }}"><code>{{ c.user }}</code> · hồ sơ</a> · {{ c.use_cases|join(", ") }}{% if c.prefill_turns %} · {{ c.prefill_turns|length }} câu dựng sẵn hỏi trước (không chấm){% endif %}</p></div>
   <div class="table-wrap"><table>
-    <thead><tr><th>Lượt</th><th>Câu hỏi</th><th>Kết cục mong đợi</th><th>Facts</th></tr></thead>
+    <thead><tr><th>Lượt</th><th>Câu hỏi</th><th>Kết cục mong đợi</th><th>Facts</th><th>Ý phải có</th></tr></thead>
     <tbody>
     {% for t in c.turns %}
     <tr>
@@ -23,6 +30,7 @@
       <td>{{ t.question }}</td>
       <td>{{ t.expected.value }}{% for o in t.also_accept %} / {{ o.value }}{% endfor %}</td>
       <td>{% for f in t.facts %}<code>{{ f.field }}</code> = {{ f.value }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+      <td class="small-text">{% for p in t.points %}<div>{{ p.point }}: {% for m in p.mention %}<code>{{ m }}</code>{% if not loop.last %} / {% endif %}{% endfor %}</div>{% endfor %}{% if t.forbidden %}<div class="muted">Mẫu cấm: {% for f in t.forbidden %}<code>{{ f }}</code> {% endfor %}</div>{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
